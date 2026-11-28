@@ -158,3 +158,57 @@ injection), and under the root-CSS zoom the pointer was scaled twice — 566px r
 and 561px down from the real position. Fixed by guarding on `document.body` and
 dividing the pointer coordinates by the current zoom factor. Drift after the fix:
 0.0px horizontally, 0.7px vertically.
+
+## 13. The camera framed the label, not the payload
+
+The push-in camera zoomed the page so the printed reasoning was legible at video
+scale. Its first implementation found its target by searching for visible text,
+which matched the *heading* — a 1802x48px strip reading "DECISION LINES" — instead
+of the section that actually holds the nine decision rows (1802x316px). The camera
+was technically working and the video was technically showing the right page; the
+audience saw a title bar.
+
+Two bugs were stacked underneath that:
+
+- The finder source was built by concatenating Python string literals that
+  contained `//` comments. The result was a single line, so the comment swallowed
+  the closing braces and the whole finder died with `SyntaxError: Unexpected end of
+  input`. A bare `except Exception` turned that into "no framing" instead of an
+  error, which is why it looked like a targeting problem rather than a syntax
+  error.
+- The generic text finder walked to the outermost element containing the needle.
+  Every explicit finder now targets the block that carries the payload, read off
+  the component source: `h2` → `closest('section')` for the decision lines,
+  `p` → `closest('li')` for the held-invoice card, `p` → `closest('.grid')` for the
+  KPI strip.
+
+The camera also has to respect the sticky navbar: at zoom 1.8 the header is ~96
+device px tall, and the first log row was sliding underneath it, sliced in half.
+The push now scrolls the framed block to sit *below* the header, and the zoom is
+capped at 1.85 — above 1.875 the layout viewport drops under Tailwind's `lg`
+breakpoint and the two-column layout collapses into a narrow column with dead
+space beside it.
+
+## 14. The record showed "unmatched" for lines the trail said matched
+
+The demo video exposed a contradiction the test suite had missed. The decision
+trail said "All 2 line items match the PO", but the line-items table on the same
+page rendered `unmatched` for both rows — because `LineItem.matched_po_line_id`
+was never written by any code path. The validation agent compared the line items
+and threw the result away.
+
+**Fix (commit `3eb0bd8`):** the comparison now returns the matched lines, and
+validation persists the PO line reference on each `LineItem`. Pairing is by
+*content*, not position: the `line_items` relationship has no `order_by`, so index
+pairing would mislabel lines after a database round-trip (observed: rows came back
+as `['Zeta', 'Alpha']`). The extractor yields floats while stored rows hold
+`Decimal`s, so the key normalises `150.0` and `Decimal("150.00")` to the same
+value.
+
+The same pass found a hole in the arithmetic. Only unit price and quantity were
+compared against the purchase order — never the line's own total. A line printed
+as 10 x $15.00 = $190.00 passed every check while quietly inflating the invoice by
+$40. `compare_line_items` now checks `quantity x unit_price == printed total`
+before the PO comparison and names the offending line in the reason. Money is
+printed with cents: the extractor yields floats, so `$190.0` was reaching the one
+line a reviewer actually reads.
