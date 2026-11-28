@@ -41,6 +41,7 @@ PLAN = [
     {"kind": "scene", "name": "register", "narration": "register"},
     {"kind": "scene", "name": "settle", "narration": "settle"},
     {"kind": "scene", "name": "record", "narration": "record"},
+    {"kind": "scene", "name": "lines", "narration": "lines"},
     {"kind": "scene", "name": "duplicate", "narration": "duplicate"},
     {"kind": "scene", "name": "hold", "narration": "hold"},
     {"kind": "scene", "name": "held", "narration": "held"},

@@ -130,6 +130,18 @@ RECORD_LINES_FINDER = """
 }
 """
 
+# 1b. The line-items table on the invoice record page: the <h2> says "Line
+#     items" and the table (with the MATCH column) lives in the same
+#     <section>. Framed separately because it is the panel that shows the
+#     purchase-order match state of every extracted line.
+LINE_ITEMS_FINDER = """
+() => {
+  const h = [...document.querySelectorAll('h2')].find(e =>
+    (e.innerText || '').trim().toLowerCase() === 'line items');
+  return h ? (h.closest('section') || h.parentElement) : null;
+}
+"""
+
 # 2. The held invoice on the approvals page: the caption "Reason for hold"
 #    sits inside the <li> card that carries vendor, amount and the buttons.
 HELD_CARD_FINDER = """
@@ -640,6 +652,26 @@ async def scene_record(runner: SceneRunner, page: Page) -> dict:
     return {"record_path": path, "audit_lines": audit, "framing": framing}
 
 
+async def scene_lines(runner: SceneRunner, page: Page) -> dict:
+    """The extracted lines against the purchase order, line by line.
+
+    This is the panel where a reviewer checks the arithmetic: every line says
+    whether it matched a PO line, and the total is printed with cents.
+    """
+    path = runner.state.get("last_invoice_path")
+    if not path:
+        raise RuntimeError("scene_lines needs scene_settle to run first")
+    await goto(page, runner.base, path)
+    await settle(page, 1500)
+    framing = await push_in_finder(page, LINE_ITEMS_FINDER)
+    await settle(page, 1800)
+    await shot(page, runner.out / "shots", "lines_table")
+    match_cells = await page.evaluate(
+        """() => [...document.querySelectorAll('table tbody tr')]
+             .map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim()))""")
+    return {"record_path": path, "match_cells": match_cells, "framing": framing}
+
+
 async def scene_duplicate(runner: SceneRunner, page: Page) -> dict:
     """The same invoice arriving twice is caught by the duplicate rule."""
     await goto(page, runner.base, "/upload")
@@ -709,6 +741,7 @@ SCENES = {
     "register": scene_register,
     "settle": scene_settle,
     "record": scene_record,
+    "lines": scene_lines,
     "duplicate": scene_duplicate,
     "hold": scene_hold,
     "held": scene_held,

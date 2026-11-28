@@ -4,8 +4,8 @@ Every claim below is checked against a real run of the live deployment
 (https://hermes-vm.tailfd1655.ts.net) recorded with scripts/record_demo.py.
 Scene keys match the recorder's scene names.
 
-Measured footage for the seven live scenes is 106s; at 133 words per minute the
-script below is ~340 words (~154s of speech), so the builder pads each scene to
+Measured footage for the eight live scenes is ~120s; at 133 words per minute the
+script below is ~375 words (~169s of speech), so the builder pads each scene to
 its narration length instead of cutting a sentence in half.
 
 
@@ -40,6 +40,13 @@ This is the record it wrote.
 Not a status badge - a decision.
 Which rule fired, how confident the agent was, and the sentence that explains it.
 Served from the audit table, not reconstructed afterwards.
+
+
+[lines]      35 words
+Here are the extracted lines against the purchase order.
+Each line says whether it matched a PO line.
+The totals are printed with cents, and they add up.
+Nothing here was reconstructed after the fact.
 
 
 [duplicate]  41 words
