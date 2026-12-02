@@ -1,4 +1,5 @@
 // Formatting helpers.
+import { decodeRuleSentence } from "@/lib/rules";
 
 export function fmtMoney(n: number, currency = "USD"): string {
   return new Intl.NumberFormat("en-US", {
@@ -118,43 +119,6 @@ export function shortRef(id: string): string {
   return id.replace(/-/g, "").slice(0, 8).toUpperCase();
 }
 
-const RULE_DECODE_SUMMARY: Record<string, string> = {
-  auto_approve:
-    "Amount sits within the auto-approval threshold (< $500) and passed all checks.",
-  "auto-approve":
-    "Amount sits within the auto-approval threshold (< $500) and passed all checks.",
-  manager:
-    "Amount falls in the $500-$4,999.99 band; routed to a manager for sign-off.",
-  admin:
-    "Amount falls in the $5,000-$9,999.99 band; routed to an administrator for sign-off.",
-  dual: "Amount is $10,000 or more; routed for dual-control approval.",
-  new_vendor:
-    "First invoice recorded for this vendor; no prior baseline exists.",
-  new_vendor_verification:
-    "New vendor requires manual verification before payment can be scheduled.",
-  po_match: "Purchase order verified against the open purchase order register.",
-  po_mismatch:
-    "Referenced purchase order could not be matched to an open PO record.",
-  line_items_match:
-    "Extracted line items match purchase order quantities and unit prices.",
-  line_item_mismatch:
-    "One or more line items differ from the purchase order quantities or prices.",
-  line_sum_mismatch:
-    "Sum of extracted line items does not equal the invoice total.",
-  duplicate_detected:
-    "Duplicate invoice number or matching vendor/amount signature detected.",
-  amount_3x_average:
-    "Invoice amount exceeds 3x this vendor's historical average.",
-  not_an_invoice:
-    "Intake did not classify the uploaded document as a payable invoice.",
-  validation_failed:
-    "One or more validation checks failed; held for human review.",
-  llm_unavailable:
-    "Extraction model was unavailable; deterministic fallback applied at low confidence.",
-  human_approval: "Approved by a human reviewer on the approval desk.",
-  human_rejection: "Rejected and voided by a human reviewer.",
-};
-
 function normalizeWords(text: string): string[] {
   return text
     .toLowerCase()
@@ -213,8 +177,7 @@ export function resolveRuleTraceDisplay(
   if (!trimmed || !rule) {
     return { decode: Boolean(rule), reasoning: trimmed };
   }
-  const decoded =
-    RULE_DECODE_SUMMARY[rule] ?? `Rule "${rule.replace(/[_-]+/g, " ")}" fired.`;
+  const decoded = decodeRuleSentence(rule) ?? rule;
   if (!areNearDuplicateReasons(decoded, trimmed)) {
     return { decode: true, reasoning: trimmed };
   }

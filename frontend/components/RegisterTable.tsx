@@ -10,6 +10,12 @@ import {
   sealToneForStatus,
 } from "@/components/decisionHelpers";
 
+import {
+  RULE_BADGE_CLASS,
+  RULE_BAR_FILL,
+  classifyRuleTone,
+} from "@/lib/rules";
+
 export type RegisterSortKey =
   | "created_at"
   | "invoice_number"
@@ -18,67 +24,6 @@ export type RegisterSortKey =
   | "confidence_score";
 
 export type RegisterSortDir = "asc" | "desc";
-
-type RuleTone = "settled" | "hold" | "caution" | "neutral";
-
-const HOLD_RULES = new Set([
-  "po_mismatch",
-  "line_item_mismatch",
-  "line_sum_mismatch",
-  "duplicate_detected",
-  "amount_3x_average",
-  "not_an_invoice",
-  "validation_failed",
-  "human_rejection",
-]);
-
-const CAUTION_RULES = new Set([
-  "manager",
-  "admin",
-  "dual",
-  "new_vendor",
-  "new_vendor_verification",
-  "llm_unavailable",
-]);
-
-const SETTLED_RULES = new Set([
-  "auto_approve",
-  "auto-approve",
-  "po_match",
-  "line_items_match",
-  "human_approval",
-]);
-
-const BAR_FILL: Record<RuleTone, string> = {
-  settled: "var(--settled)",
-  hold: "var(--hold)",
-  caution: "var(--caution)",
-  neutral: "var(--ink-2)",
-};
-
-const BADGE_TONE: Record<RuleTone, string> = {
-  settled: "border-settled/40 bg-settled-wash text-settled",
-  hold: "border-hold/40 bg-hold-wash text-hold",
-  caution: "border-caution/45 bg-caution-wash text-caution",
-  neutral: "border-rule-paper bg-ground/60 text-ink-2",
-};
-
-function classifyRuleTone(
-  rule: string | null,
-  confidence: number | null,
-): RuleTone {
-  if (rule) {
-    if (HOLD_RULES.has(rule)) return "hold";
-    if (CAUTION_RULES.has(rule)) return "caution";
-    if (SETTLED_RULES.has(rule)) return "settled";
-  }
-  if (confidence !== null) {
-    if (confidence < 0.6) return "hold";
-    if (confidence < 0.85) return "caution";
-    return "settled";
-  }
-  return "neutral";
-}
 
 function SortHeader({
   label,
@@ -394,7 +339,7 @@ export default function RegisterTable({
                   </td>
                   <td className="px-2 py-1">
                     <span
-                      className={`inline-block max-w-full truncate rounded-[2px] border px-1.5 py-[1px] font-mono text-[11px] leading-[1.2] ${BADGE_TONE[ruleTone]}`}
+                      className={`inline-block max-w-full truncate rounded-[2px] border px-1.5 py-[1px] font-mono text-[11px] leading-[1.2] ${RULE_BADGE_CLASS[ruleTone]}`}
                       title={rule ?? "No rule fired"}
                     >
                       {rule ?? "no_rule"}
@@ -425,7 +370,7 @@ export default function RegisterTable({
                               width={barWidth}
                               height="5"
                               rx="1"
-                              fill={BAR_FILL[ruleTone]}
+                              fill={RULE_BAR_FILL[ruleTone]}
                             />
                           )}
                         </svg>
