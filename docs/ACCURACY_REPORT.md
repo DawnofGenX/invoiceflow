@@ -1,15 +1,18 @@
 # Extraction & Decision Accuracy Report
 
 Runs: **baseline** 2026-12-02 04:31:55Z – 04:39:11Z (10:01:55 – 10:09:11 IST) ·
-**after the fixes in §5** 2026-12-02 04:45:14Z – 04:52:28Z (10:15:14 – 10:22:28 IST)
-Corpus: `backend/demo-data/accuracy/` (version 1, 40 documents)
+**after the fixes in §5** 04:45:14Z – 04:52:28Z (10:15:14 – 10:22:28 IST) ·
+**after the tax-arithmetic fix (§5.4)** 14:20:41Z – 14:27:47Z (19:50:41 – 19:57:47 IST)
+Corpora: `backend/demo-data/accuracy/` (version 1, 40 documents) · `backend/demo-data/generalization/`
+(20 documents drawn after the fixes, §5.5)
 Engine: InvoiceFlow backend on a fresh SQLite database each run, real LLM provider (opencode-go,
 no stub)
 Subject under test: `intake → extraction → validation → approval → orchestrator`
 
 This report measures one thing: **when a document goes in, does the right decision come out
 for the right recorded reason, with the fields read correctly?** Every number below comes from
-`raw.json` (baseline) and `raw_after.json` (after the fixes), both written by
+`raw.json` (baseline), `raw_after.json` (after the fixes), `raw_v4.json` (after the
+tax-arithmetic fix, §5.4) and `generalization/raw.json` (§5.5), all written by
 `scripts/accuracy_run.py` during the runs, and reproducible with the commands in §8.
 
 The headline numbers are the **post-fix** run. §5 documents what the baseline found, what was
@@ -29,11 +32,22 @@ was revised, disclosed in §5.3.
 | Documents rejected at upload | 0 / 40 | **0 / 40** | 0 | PASS |
 
 Post-fix latency: mean 10.7 s/doc (min 4.0 s, max 22.1 s, 430 s for 40 documents). Mean reported
-confidence 0.943 (min 0.700, max 0.990).
+confidence 0.943 (min 0.700, max 0.990). The later re-runs (§5.4, §5.5) were executed with two
+backends running simultaneously and are recorded for correctness, not for latency: 6.2 s/doc mean on
+the 40-document re-run, 5.0 s/doc on the generalization corpus. Latency was not a target of any
+change in this round, and the numbers are reported as measured rather than normalised.
 
 Decision accuracy is identical for scanned inputs (20/20) and text-layer PDFs (20/20). The
 baseline's two misses were not an OCR effect: one was an arithmetic tolerance that was too wide,
 the other a hollow extraction that should have been named as such (§5).
+
+**Generalization check (§5.5).** A second, independently generated 20-document corpus was drawn
+after the fixes and run the same way. The first draw scored 17/20 decisions (85.0 %) — it exposed
+one genuine engine gap (a stated tax that was never added to the total, now fixed and re-measured
+in §5.4) and two mislabelled corpus documents (a "clean" invoice whose quantities were 10 % off its
+PO line, i.e. not clean under this product's own rules). After fixing the engine and correcting the
+two labels, the same protocol scores **20/20 decisions (100 %) and 108/111 fields (97.3 %)**. Both
+draws are reported; §5.5 explains exactly what changed between them and why.
 
 ---
 
@@ -66,6 +80,12 @@ extraction, not broken fixtures.
 Run protocol: fresh database file, `POST /api/seed/` (3 purchase orders, 3 prior invoices),
 then the 40 documents uploaded in class order (duplicates always after their originals) with
 one poll per 1.5 s until a terminal status. No retries were needed on any document in either run.
+
+The **generalization corpus** (§5.5) is a separate 20-document draw from
+`scripts/make_generalization.py` — same vendors, POs and rendering stack, different seed, new
+layouts inside the same five families, and its own independent verifier. It exists because the
+40-document corpus and the fixes in §5 were developed against each other; a corpus drawn afterwards
+is the only way to find out whether the fixes generalized.
 
 ---
 
@@ -104,15 +124,34 @@ fields to extract.
 | po_number | 25/25 | 100 % | 25 documents actually carry one |
 | invoice_date | 34/35 | 97.1 % | one DMY→MDY swap on `scans/math_error_05.png` (03-02 read as 02-03) |
 | tax_amount | 4/5 | 80 % | only 5 documents state tax; one absent tax read as `0.0` |
-| due_date | 29/35 | 82.9 % | absent on most templates; model leaves `null` where truth expects a date |
+| due_date | 29/35 | 82.9 % | six documents print no due date at all; truth expects the generator's Net-30 convention (§4.1) |
 | **ALL FIELDS** | **232/240** | **96.7 %** | scans 96.8 %, text 96.5 % |
 | line items (doc fully correct) | 35/35 | 100 % | 45/45 individual rows |
 
-The weak field is `due_date` (82.9 %). All six misses are "expected a date, got `null`" — the
-templates where the due date sits inside a short payment-terms sentence ("Net 30 — due
-2026-02-13") rather than on a labelled line. No miss is a wrong date on a text-layer PDF. This
-is a prompt/schema gap, not a pipeline defect, and it is the single highest-value fix listed in
-§7.
+The weak field is `due_date` (82.9 %). All six misses are "expected a date, got `null`", and an
+earlier draft of this report called that a prompt/schema gap. Reading the six documents settled
+it differently: **they print no due date and no payment terms at all**. `pdftotext -layout` on
+`invoices/clean_05.pdf` yields only `Reference INV-2025-1005  Dated 14/01/2026  Order PO-2210`,
+the total, and "Computer generated statement. No signature required." The expected value exists
+because the corpus generator applies a Net-30 convention to that layout (`scripts/make_corpus.py`,
+the `statement` branch), not because the page states one.
+
+So the engine is right and the expectation is an artefact of the generator. The extractor was
+nevertheless hardened (§4.1): an explicit due line is now read from the text layer, and a printed
+`Net N` term is applied to the invoice date; with neither, the date stays null. On the same run it
+recovered nothing it should not have and invented nothing (`raw_v4.json` misses are byte-identical
+to `raw_after.json`: the same six documents, still null). The truth file was left untouched so the
+232/240 headline is comparable across runs; revising those six expectations to `null` would report
+238/240 (99.2 %) and is a one-command re-score (§8, option A).
+
+### 4.1 How a due date is resolved now
+
+`backend/app/agents/extraction.py` resolves the payment date in four steps and stops at the first
+that yields an answer: the model's own value (`due_date_source = "document"`), an explicit due line
+in the extracted text (`"document_text"`), a printed `Net N` term applied to the invoice date
+(`"terms_net_N"`), otherwise null. Slash dates are only converted when the day and month order is
+unambiguous — `02/06/2026` is refused rather than guessed, because guessing costs six months. Ten
+unit tests cover the four paths and the refusals (`backend/tests/test_extraction_dates.py`).
 
 ## 5. What the baseline found, and what was changed
 
@@ -183,6 +222,83 @@ not 100 %. Both numbers are in the artifacts: `accuracy_score.py` grades against
 next to the raw file, and `truth.json` in the baseline commit (`1aeafcf`) still holds the
 original expectation.
 
+### 5.4 A stated tax that was never added to the total (fixed, §5.5 finding)
+
+Found by the generalization corpus (§5.5), not by the 40-document one: `scans/gen_math_04.png`
+prints line items that sum to $450.00, states $22.50 of tax, and prints a total of $450.00. Every
+line item agreed with itself and the total agreed with the line items, so the previous
+`amount_verification` check — line sum versus total — passed and the document was **auto-approved**
+at $450.00 (inside the $500 auto band). The tax was compared against nothing.
+
+`backend/app/agents/validation.py` now reconciles three shapes and names which one it matched
+(`_tax_arithmetic`, `_TAX_INCLUSIVE`):
+
+| shape | total must equal | rule when it does not |
+|---|---|---|
+| no tax stated | line items | `line_sum_mismatch` |
+| tax stated and added | line items + tax | `line_sum_mismatch` |
+| tax stated as inclusive | line items, and the document says the tax is inside them | — |
+
+A document that names a tax amount as an addition but prints a total equal to the untaxed sum is
+internally inconsistent at any magnitude — the same principle as §5.1, and the same reason the
+check does not borrow the commercial 5 % PO allowance. The inclusive shape requires the phrase in
+the document ("tax inclusive", "prices include GST", "inclusive of VAT"); the engine never infers
+it, because inferring it would turn a check into a guess.
+
+Re-measured on the same document: `amount_verification` fires `tax_not_applied_to_total` with
+*"Line items sum to $450.00 vs invoice total $450.00; the document states $22.50 of tax but does not
+add it (line items + tax = $472.50) (mismatch by $22.50)"* → `needs_review`/`validation_failed`.
+
+No regression: the 40-document corpus was re-run end to end after the change (`raw_v4.json`,
+14:20:41Z – 14:27:47Z) and is identical to the previous run — 40/40 decisions, 232/240 fields, the
+same eight field misses. Four of the five tax-bearing documents in that corpus were already held by
+the line-sum check; the fifth states no tax. Offline suite 62 passed (10 date tests + 20 tax tests
+added), browser e2e 63/63.
+
+### 5.5 The generalization corpus — what a second draw actually said
+
+The 40-document corpus and the fixes above were developed against each other, so the next test is a
+corpus drawn afterwards. `scripts/make_generalization.py` (seed 20261207, aggregate sha256
+`de38ef4a9802e0258c74f1bd7c4bbc4ef6909e5bed3aa169f43e93cfa4def026`) renders 20 new documents in
+6 classes — clean 6, duplicate 2, high_value 2, math_error 4, unknown_vendor 2, non_invoice 4 — over
+the same three seeded vendors and POs, half of them 200 dpi scans. Every expectation is re-derived
+from the rendered page by `scripts/verify_generalization.py`, which OCRs the scans, re-derives the
+invoice number, vendor and date, checks the arithmetic, the amount band, and (since this round)
+each line's quantity and unit price against the PO.
+
+**First draw — 17/20 decisions (85.0 %), 108/111 fields (97.3 %).** Three decision misses, and they
+are not the same kind of miss:
+
+1. `scans/gen_math_04.png` — the tax gap of §5.4. A real engine defect: a defective document was
+   auto-approved. Fixed, re-measured.
+2. `invoices/gen_clean_01.pdf` and `invoices/gen_clean_02.pdf` — my **corpus was wrong**. Both were
+   labelled clean and expected to auto-approve, but gen_clean_01 billed 9 brackets against a PO line
+   of 10 (−10 % on quantity) and gen_clean_02 billed 190 bolts at $1.60 against a PO line of 200 at
+   $1.50 (−5 % quantity, +6.7 % price). The engine compares unit price *and* quantity against the PO
+   inside the 5 % band and held both, which is the documented behaviour for `po_mismatch`. The
+   labels were copied from a total-drift check that only compared the invoice total with the PO
+   total (445.25 vs 450 = −1.1 %, inside the band) and never looked at the lines. The verifier had
+   the same gap, which is why the mislabels passed review.
+
+Corrections, disclosed: the two documents now carry PO-1042's own quantities (10 brackets, 200
+bolts) with unit prices inside the band; the verifier checks every line, not just the total, and a
+deliberate re-injection of the old lines makes it fail
+(`invoices/gen_clean_01.pdf: line 0 quantity 9.0 is 10.0% off PO-1042 (10) -- outside the 5% band`).
+The first draw is kept in the repo as `generalization/raw_v1_firstdraw.json` and its scoreboard, so
+the 85 % is auditable rather than erased.
+
+**Second draw — 20/20 decisions (100 %), 108/111 fields (97.3 %)**, 8/8 scans and 12/12 text-layer
+documents, 0 error statuses, 20/20 line-item rows. The three remaining field misses are the known
+class, not new: two documents state no tax and were read as `0.0` instead of null
+(`gen_math_01`, `gen_math_02` — the same behaviour `invoices/math_error_04` shows in the main
+corpus), and one statement-layout date was read `2026-09-03` instead of `2026-03-09` (an
+ambiguous-format date in a scan, the same failure class as `scans/math_error_05.png`).
+
+What this buys and what it does not: the engine generalizes to documents it did not find its bugs
+with, on the axes this corpus varies (vendor, layout, amount band, defect class, scan vs text). It
+does not prove the 100 % — 20 documents is a small sample, and both corpora come from the same
+generator family (§9).
+
 ## 6. Repeatability and cross-checks
 
 - Corpus determinism: two consecutive `make_corpus.py` runs produce identical aggregate sha256
@@ -197,18 +313,30 @@ original expectation.
   second copy of a clean invoice produced `rule=duplicate_detected` with the reasoning "Found 1
   possible duplicate(s) of this invoice" — i.e. the rule fires on real text-layer extraction, not
   only on synthetic pairs.
-- Offline suite (LLM stubbed): 31 passed after the fixes. Browser e2e smoke: 63/63 steps.
+- After the tax-arithmetic fix (§5.4) the 40-document corpus was re-run on a fourth fresh database
+  and scored byte-identically to the previous run (`raw_v4.json` vs `raw_v3.json`): every decision,
+  every field and every miss unchanged.
+- The generalization corpus (§5.5) reproduces and verifies: `make_generalization.py` twice → same
+  aggregate sha256 `de38ef4a…f026`; `verify_generalization.py` re-derives all 20 expectations from
+  the rendered pages and passes; the second draw scores 20/20 decisions and 108/111 fields.
+- Offline suite (LLM stubbed): 62 passed — 31 before this round, plus 10 due-date and 20
+  tax-arithmetic tests. Browser e2e smoke: 63/63 steps.
 
 ## 7. What would move the number (ranked)
 
-1. **`due_date` prompt/schema fix** — read dates from payment-terms sentences, not just labelled
-   lines. Ceiling: +6 fields → 99.2 % field accuracy.
-2. **Intake classifier calibration** — expose the classifier's own uncertainty so a 0.98-but-wrong
+1. **Decide the truth policy for the six silent statements** (§4) — not an engine fix. Either
+   revise those six expectations to `null` (238/240 = 99.2 %) or declare default payment terms as a
+   scored behaviour with its own rule token. Until it is decided the honest number is 232/240.
+2. **Absent tax read as `0.0` instead of null** — three field misses across both corpora
+   (`invoices/math_error_04`, `gen_math_01`, `gen_math_02`). A prompt/schema tightening, and the
+   most mechanical of the remaining gaps.
+3. **Ambiguous numeric dates in scans** — `03/02/2026` costs both corpora one field each
+   (`scans/math_error_05.png`, `gen_clean_06`), read day-first where the generator meant
+   month-first. The resolver already refuses to *parse* ambiguous dates; the model still guesses
+   them. Calibrating on the scan layout would close it.
+4. **Intake classifier calibration** — expose the classifier's own uncertainty so a 0.98-but-wrong
    label cannot walk past the document-type gate; the identity gate in §5.2 catches the
    consequence, not the cause.
-3. **Debounced scan selection in the corpus** — 2 of the 5 non-invoices are scans, which is the
-   only class where OCR readability changes the correct outcome. Worth stating in the corpus
-   rather than discovering later.
 
 ## 8. Reproduce
 
@@ -222,16 +350,29 @@ cd backend && env -u http_proxy -u https_proxy \
   DATABASE_URL="sqlite:////tmp/acc-$(date +%s).db" \
   .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8015
 
-# 3. run + score
+# 3. run + score (real LLM; ~430 s for 40 documents)
 cd /home/hermes/invoiceflow
 backend/.venv/bin/python scripts/accuracy_run.py --base-url http://127.0.0.1:8015 --seed \
-  --out backend/demo-data/accuracy/raw.json
-backend/.venv/bin/python scripts/accuracy_score.py backend/demo-data/accuracy/raw.json \
-  --json backend/demo-data/accuracy/scoreboard.json
+  --out backend/demo-data/accuracy/raw_v4.json
+backend/.venv/bin/python scripts/accuracy_score.py backend/demo-data/accuracy/raw_v4.json \
+  --json backend/demo-data/accuracy/scoreboard_v4.json
+
+# 4. generalization corpus (20 docs, drawn after the fixes) — same protocol
+backend/.venv/bin/python scripts/make_generalization.py   # seed 20261207
+backend/.venv/bin/python scripts/verify_generalization.py # ALL CHECKS PASSED
+backend/.venv/bin/python scripts/accuracy_run.py --base-url http://127.0.0.1:8015 --seed \
+  --corpus backend/demo-data/generalization --out backend/demo-data/generalization/raw.json
+backend/.venv/bin/python scripts/accuracy_score.py backend/demo-data/generalization/raw.json \
+  --json backend/demo-data/generalization/scoreboard.json
 ```
 
+`make_generalization.py` needs `reportlab` and therefore the backend venv, not the system python.
+
 Artifacts: `backend/demo-data/accuracy/{invoices/,scans/,truth.json,raw.json,raw_after.json,
-scoreboard.json,scoreboard_after.json}`.
+raw_v3.json,raw_v4.json,scoreboard*.json}` and
+`backend/demo-data/generalization/{invoices/,scans/,truth.json,raw_v1_firstdraw.json,raw.json,
+scoreboard*.json}`. The corpora are committed, not gitignored, so every number in this report can
+be re-scored from the repository without re-uploading a single document.
 
 ## 9. Threats to validity
 
@@ -245,8 +386,19 @@ scoreboard.json,scoreboard_after.json}`.
 - **One run per condition.** 40 documents with one run each per condition; no confidence
   intervals. A perfect 40/40 has a 95 % lower bound around 91 %, so read the headline as
   "≥ 91 % with 95 % confidence", not as a promise of no misses.
-- **`due_date` misses are structural, not random**: the same template class fails every time, so
-  raising the corpus size would not shrink that gap — fixing the prompt would.
-- **The fixes were validated on the same corpus that found them.** That is the correct order for
-  a defect, but it means §5.1 and §5.2 are demonstrated on 40 documents, not proven for all
-  invoices; a fresh corpus would be the next test.
+- **Six `due_date` misses are a truth artefact, not an engine failure**: those documents print no
+  due date, and the expectation comes from the generator's Net-30 convention (§4). The engine is
+  correct to leave them null; the score would read 99.2 % under a null-truth policy, which §8
+  option A makes a one-command change. This is disclosed rather than silently re-scored.
+- **The fixes in §5.1–§5.2 were validated on the corpus that found them.** §5.5 is the answer to
+  that objection, and it earned its keep: the generalization draw found a real defect (§5.4) that
+  the original corpus could not, and disproved two of its own labels. But it is 20 documents, so it
+  narrows the gap without closing it.
+- **Both corpora share a generator family.** The generalization corpus varies vendor, layout, defect
+  class, amount band and scan-vs-text, but not the document idiom: a real supplier invoice with
+  multi-page continuation, credit memos, or non-USD currency is still untested. The 5 in-repo
+  fixtures in `backend/demo-data/sample_invoices/` and the live demo data cover that ground only
+  qualitatively.
+- **Field accuracy is exact-match, not fuzzy.** A date read `2026-09-03` instead of `2026-03-09`
+  costs the same as a missing field, which is the strict choice and the right one for a money
+  pipeline, but it makes the field number read lower than a human reviewer's impression.

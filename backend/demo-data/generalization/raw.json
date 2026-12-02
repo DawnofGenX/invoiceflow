@@ -1,0 +1,2589 @@
+{
+ "meta": {
+  "started_at": "2026-12-02T14:20:42+00:00",
+  "base_url": "http://127.0.0.1:8052",
+  "corpus": "invoiceflow-generalization",
+  "corpus_version": 1,
+  "database": "fresh database: POST /api/seed/ once, then upload every entry",
+  "model": "backend default",
+  "llm_stub": null,
+  "planned": 20,
+  "finished_at": "2026-12-02T14:23:44+00:00"
+ },
+ "records": [
+  {
+   "file": "invoices/gen_clean_01.pdf",
+   "class": "clean",
+   "variant": "text",
+   "template": "classic",
+   "pair_with": null,
+   "expect": {
+    "outcome": "auto_approve",
+    "status": "payment_scheduled",
+    "rule_fired": "auto_approve"
+   },
+   "truth_fields": {
+    "vendor_name": "Acme Industrial Supply",
+    "invoice_number": "INV-2026-3001",
+    "amount": 445.8,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-02",
+    "due_date": "2026-04-01",
+    "po_number": "PO-1042"
+   },
+   "truth_line_items": [
+    {
+     "description": "Steel Bracket",
+     "quantity": 10.0,
+     "unit_price": 14.78,
+     "total": 147.8
+    },
+    {
+     "description": "Hex Bolts M8",
+     "quantity": 200.0,
+     "unit_price": 1.49,
+     "total": 298.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "a27b8754-a642-4250-9c7d-a2fe5b459729",
+   "status": "payment_scheduled",
+   "rule_fired": "auto_approve",
+   "confidence_score": 0.99,
+   "fields": {
+    "invoice_number": "INV-2026-3001",
+    "vendor_name": "Acme Industrial Supply",
+    "vendor_email": null,
+    "amount": 445.8,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-02",
+    "due_date": "2026-04-01",
+    "po_number": "PO-1042"
+   },
+   "line_items": [
+    {
+     "description": "Steel Bracket",
+     "quantity": 10.0,
+     "unit_price": 14.78,
+     "total": 147.8
+    },
+    {
+     "description": "Hex Bolts M8",
+     "quantity": 200.0,
+     "unit_price": 1.49,
+     "total": 298.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 2030,
+     "reasoning": "Document is explicitly labeled INVOICE and contains invoice number, dates, PO reference, line items, and total amount.",
+     "created_at": "2026-12-02T14:20:44.964088"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.99,
+     "duration_ms": 5172,
+     "reasoning": "All key invoice fields are clearly present except vendor email and tax amount. Line items and totals match the stated invoice total.",
+     "created_at": "2026-12-02T14:20:50.146953"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": "po_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice PO 'PO-1042' fuzzy-matches 'PO-1042' (100%)",
+     "created_at": "2026-12-02T14:20:50.161363"
+    },
+    {
+     "agent_name": "validation",
+     "action": "line_item_compare",
+     "rule_fired": "line_items_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "All 2 line items match the PO",
+     "created_at": "2026-12-02T14:20:50.161369"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-3001 for $445.80 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:20:50.161372"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:20:50.161375"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $445.80 vs invoice total $445.80 (match)",
+     "created_at": "2026-12-02T14:20:50.161378"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:20:50.161380"
+    },
+    {
+     "agent_name": "approval",
+     "action": "route_approval",
+     "rule_fired": "auto_approve",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Amount $445.80 is within auto-approval threshold 'auto-approve'",
+     "created_at": "2026-12-02T14:20:50.170169"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "auto_approve",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Auto-approved within threshold",
+     "created_at": "2026-12-02T14:20:50.179935"
+    }
+   ],
+   "elapsed_s": 10.03,
+   "error": null
+  },
+  {
+   "file": "invoices/gen_clean_02.pdf",
+   "class": "clean",
+   "variant": "text",
+   "template": "modern",
+   "pair_with": null,
+   "expect": {
+    "outcome": "auto_approve",
+    "status": "payment_scheduled",
+    "rule_fired": "auto_approve"
+   },
+   "truth_fields": {
+    "vendor_name": "Acme Industrial Supply",
+    "invoice_number": "INV-2026-3002",
+    "amount": 458.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-03",
+    "due_date": "2026-04-02",
+    "po_number": "PO-1042"
+   },
+   "truth_line_items": [
+    {
+     "description": "Steel Bracket",
+     "quantity": 10.0,
+     "unit_price": 15.0,
+     "total": 150.0
+    },
+    {
+     "description": "Hex Bolts M8",
+     "quantity": 200.0,
+     "unit_price": 1.54,
+     "total": 308.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "8d3f5ca6-91e8-4bee-b748-b467effbc41f",
+   "status": "payment_scheduled",
+   "rule_fired": "auto_approve",
+   "confidence_score": 0.98,
+   "fields": {
+    "invoice_number": "INV-2026-3002",
+    "vendor_name": "Acme Industrial Supply",
+    "vendor_email": null,
+    "amount": 458.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-03",
+    "due_date": "2026-04-02",
+    "po_number": "PO-1042"
+   },
+   "line_items": [
+    {
+     "description": "Steel Bracket",
+     "quantity": 10.0,
+     "unit_price": 15.0,
+     "total": 150.0
+    },
+    {
+     "description": "Hex Bolts M8",
+     "quantity": 200.0,
+     "unit_price": 1.54,
+     "total": 308.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.99,
+     "duration_ms": 2034,
+     "reasoning": "The document explicitly labels itself as an invoice and includes invoice number, issue/due dates, PO reference, line items, and total due.",
+     "created_at": "2026-12-02T14:20:54.611866"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.98,
+     "duration_ms": 6153,
+     "reasoning": "Extracted vendor, invoice, dates, PO, and line items directly from invoice text. Amount matches stated total due.",
+     "created_at": "2026-12-02T14:21:00.775075"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": "po_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice PO 'PO-1042' fuzzy-matches 'PO-1042' (100%)",
+     "created_at": "2026-12-02T14:21:00.785231"
+    },
+    {
+     "agent_name": "validation",
+     "action": "line_item_compare",
+     "rule_fired": "line_items_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "All 2 line items match the PO",
+     "created_at": "2026-12-02T14:21:00.785237"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-3002 for $458.00 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:21:00.785240"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:21:00.785243"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $458.00 vs invoice total $458.00 (match)",
+     "created_at": "2026-12-02T14:21:00.785245"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:21:00.785247"
+    },
+    {
+     "agent_name": "approval",
+     "action": "route_approval",
+     "rule_fired": "auto_approve",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Amount $458.00 is within auto-approval threshold 'auto-approve'",
+     "created_at": "2026-12-02T14:21:00.793897"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "auto_approve",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Auto-approved within threshold",
+     "created_at": "2026-12-02T14:21:00.800557"
+    }
+   ],
+   "elapsed_s": 10.02,
+   "error": null
+  },
+  {
+   "file": "scans/gen_clean_03.png",
+   "class": "clean",
+   "variant": "scan",
+   "template": "compact",
+   "pair_with": null,
+   "expect": {
+    "outcome": "manager_approval",
+    "status": "awaiting_approval",
+    "rule_fired": "manager"
+   },
+   "truth_fields": {
+    "vendor_name": "Baker Manufacturing",
+    "invoice_number": "INV-2026-3003",
+    "amount": 1180.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-04",
+    "due_date": "2026-04-03",
+    "po_number": "PO-2210"
+   },
+   "truth_line_items": [
+    {
+     "description": "Aluminum Sheet 4x8",
+     "quantity": 5.0,
+     "unit_price": 236.0,
+     "total": 1180.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "81fea9f4-5f59-473c-945f-320243ee9f86",
+   "status": "awaiting_approval",
+   "rule_fired": "manager",
+   "confidence_score": 0.98,
+   "fields": {
+    "invoice_number": "INV-2026-3003",
+    "vendor_name": "Baker Manufacturing",
+    "vendor_email": null,
+    "amount": 1180.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-04",
+    "due_date": "2026-04-03",
+    "po_number": "PO-2210"
+   },
+   "line_items": [
+    {
+     "description": "Aluminum Sheet 4x8",
+     "quantity": 5.0,
+     "unit_price": 236.0,
+     "total": 1180.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 2148,
+     "reasoning": "The document is explicitly labeled INVOICE and includes invoice number, date, due date, line items, and total amount.",
+     "created_at": "2026-12-02T14:21:05.016840"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.98,
+     "duration_ms": 5314,
+     "reasoning": "Extracted vendor, invoice number, dates, PO number, and line items directly from the invoice text. No vendor email or tax amount was present.",
+     "created_at": "2026-12-02T14:21:10.342274"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": "po_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice PO 'PO-2210' fuzzy-matches 'PO-2210' (100%)",
+     "created_at": "2026-12-02T14:21:10.351686"
+    },
+    {
+     "agent_name": "validation",
+     "action": "line_item_compare",
+     "rule_fired": "line_items_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "All 1 line items match the PO",
+     "created_at": "2026-12-02T14:21:10.351693"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-3003 for $1180.00 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:21:10.351696"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:21:10.351699"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $1180.00 vs invoice total $1180.00 (match)",
+     "created_at": "2026-12-02T14:21:10.351702"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:21:10.351705"
+    },
+    {
+     "agent_name": "approval",
+     "action": "route_approval",
+     "rule_fired": "manager",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Amount $1180.00 requires 'manager' approval (rule 'manager')",
+     "created_at": "2026-12-02T14:21:10.359244"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "manager",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Routed to manager for approval",
+     "created_at": "2026-12-02T14:21:10.367125"
+    }
+   ],
+   "elapsed_s": 8.52,
+   "error": null
+  },
+  {
+   "file": "invoices/gen_clean_04.pdf",
+   "class": "clean",
+   "variant": "text",
+   "template": "letterhead",
+   "pair_with": null,
+   "expect": {
+    "outcome": "manager_approval",
+    "status": "awaiting_approval",
+    "rule_fired": "manager"
+   },
+   "truth_fields": {
+    "vendor_name": "Baker Manufacturing",
+    "invoice_number": "INV-2026-3004",
+    "amount": 1245.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-05",
+    "due_date": "2026-04-04",
+    "po_number": "PO-2210"
+   },
+   "truth_line_items": [
+    {
+     "description": "Aluminum Sheet 4x8",
+     "quantity": 5.0,
+     "unit_price": 249.0,
+     "total": 1245.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "cb36b697-c4d4-4fc0-ac29-c228c19c0ca0",
+   "status": "awaiting_approval",
+   "rule_fired": "manager",
+   "confidence_score": 0.98,
+   "fields": {
+    "invoice_number": "INV-2026-3004",
+    "vendor_name": "Baker Manufacturing",
+    "vendor_email": null,
+    "amount": 1245.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-05",
+    "due_date": "2026-04-04",
+    "po_number": "PO-2210"
+   },
+   "line_items": [
+    {
+     "description": "Aluminum Sheet 4x8",
+     "quantity": 5.0,
+     "unit_price": 249.0,
+     "total": 1245.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.99,
+     "duration_ms": 2485,
+     "reasoning": "The document explicitly says INVOICE and includes invoice number, date, due date, line items, total, remit-to information, and payment terms.",
+     "created_at": "2026-12-02T14:21:13.889342"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.98,
+     "duration_ms": 4845,
+     "reasoning": "Extracted all core invoice fields directly from the invoice text, with a single line item matching the stated total.",
+     "created_at": "2026-12-02T14:21:18.745225"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": "po_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice PO 'PO-2210' fuzzy-matches 'PO-2210' (100%)",
+     "created_at": "2026-12-02T14:21:18.757207"
+    },
+    {
+     "agent_name": "validation",
+     "action": "line_item_compare",
+     "rule_fired": "line_items_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "All 1 line items match the PO",
+     "created_at": "2026-12-02T14:21:18.757213"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-3004 for $1245.00 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:21:18.757217"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:21:18.757220"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $1245.00 vs invoice total $1245.00 (match)",
+     "created_at": "2026-12-02T14:21:18.757223"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:21:18.757226"
+    },
+    {
+     "agent_name": "approval",
+     "action": "route_approval",
+     "rule_fired": "manager",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Amount $1245.00 requires 'manager' approval (rule 'manager')",
+     "created_at": "2026-12-02T14:21:18.765924"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "manager",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Routed to manager for approval",
+     "created_at": "2026-12-02T14:21:18.773046"
+    }
+   ],
+   "elapsed_s": 8.52,
+   "error": null
+  },
+  {
+   "file": "invoices/gen_clean_05.pdf",
+   "class": "clean",
+   "variant": "text",
+   "template": "classic",
+   "pair_with": null,
+   "expect": {
+    "outcome": "admin_approval",
+    "status": "awaiting_approval",
+    "rule_fired": "admin"
+   },
+   "truth_fields": {
+    "vendor_name": "Cobalt Logistics",
+    "invoice_number": "INV-2026-3005",
+    "amount": 8450.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-06",
+    "due_date": "2026-04-05",
+    "po_number": "PO-3301"
+   },
+   "truth_line_items": [
+    {
+     "description": "Freight - LTL shipment",
+     "quantity": 1.0,
+     "unit_price": 8450.0,
+     "total": 8450.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "36857da2-96c7-41f3-b21c-b19f192e0661",
+   "status": "awaiting_approval",
+   "rule_fired": "admin",
+   "confidence_score": 0.98,
+   "fields": {
+    "invoice_number": "INV-2026-3005",
+    "vendor_name": "Cobalt Logistics",
+    "vendor_email": null,
+    "amount": 8450.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-06",
+    "due_date": "2026-04-05",
+    "po_number": "PO-3301"
+   },
+   "line_items": [
+    {
+     "description": "Freight - LTL shipment",
+     "quantity": 1.0,
+     "unit_price": 8450.0,
+     "total": 8450.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.99,
+     "duration_ms": 1931,
+     "reasoning": "The document is explicitly labeled INVOICE and includes invoice number, invoice date, due date, PO number, line items, and total amount.",
+     "created_at": "2026-12-02T14:21:21.869244"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.98,
+     "duration_ms": 5852,
+     "reasoning": "Extracted all key fields from the invoice text; no vendor email or tax amount was present.",
+     "created_at": "2026-12-02T14:21:27.732276"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": "po_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice PO 'PO-3301' fuzzy-matches 'PO-3301' (100%)",
+     "created_at": "2026-12-02T14:21:27.742675"
+    },
+    {
+     "agent_name": "validation",
+     "action": "line_item_compare",
+     "rule_fired": "line_items_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "All 1 line items match the PO",
+     "created_at": "2026-12-02T14:21:27.742682"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-3005 for $8450.00 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:21:27.742686"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:21:27.742689"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $8450.00 vs invoice total $8450.00 (match)",
+     "created_at": "2026-12-02T14:21:27.742692"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:21:27.742695"
+    },
+    {
+     "agent_name": "approval",
+     "action": "route_approval",
+     "rule_fired": "admin",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Amount $8450.00 requires 'admin' approval (rule 'admin')",
+     "created_at": "2026-12-02T14:21:27.750672"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "admin",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Routed to admin for approval",
+     "created_at": "2026-12-02T14:21:27.756368"
+    }
+   ],
+   "elapsed_s": 10.03,
+   "error": null
+  },
+  {
+   "file": "invoices/gen_clean_06.pdf",
+   "class": "clean",
+   "variant": "text",
+   "template": "statement",
+   "pair_with": null,
+   "expect": {
+    "outcome": "admin_approval",
+    "status": "awaiting_approval",
+    "rule_fired": "admin"
+   },
+   "truth_fields": {
+    "vendor_name": "Cobalt Logistics",
+    "invoice_number": "INV-2026-3006",
+    "amount": 9080.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-09",
+    "due_date": null,
+    "po_number": "PO-3301"
+   },
+   "truth_line_items": [
+    {
+     "description": "Freight - LTL shipment",
+     "quantity": 1.0,
+     "unit_price": 9080.0,
+     "total": 9080.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "fb30d10f-75f9-40d4-b2fa-c8be60bf730a",
+   "status": "awaiting_approval",
+   "rule_fired": "admin",
+   "confidence_score": 0.98,
+   "fields": {
+    "invoice_number": "INV-2026-3006",
+    "vendor_name": "Cobalt Logistics",
+    "vendor_email": null,
+    "amount": 9080.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-09-03",
+    "due_date": null,
+    "po_number": "PO-3301"
+   },
+   "line_items": [
+    {
+     "description": "Freight - LTL shipment",
+     "quantity": 1.0,
+     "unit_price": 9080.0,
+     "total": 9080.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 2043,
+     "reasoning": "Document explicitly labeled INVOICE with invoice reference, date, PO reference, line items, and total amount.",
+     "created_at": "2026-12-02T14:21:32.020349"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.98,
+     "duration_ms": 6181,
+     "reasoning": "Extracted vendor, invoice number, amount, date, PO number, and single line item from invoice text. Date interpreted as MM/DD/YYYY based on US vendor address. No email, tax, or due date present.",
+     "created_at": "2026-12-02T14:21:38.212972"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": "po_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice PO 'PO-3301' fuzzy-matches 'PO-3301' (100%)",
+     "created_at": "2026-12-02T14:21:38.222445"
+    },
+    {
+     "agent_name": "validation",
+     "action": "line_item_compare",
+     "rule_fired": "line_items_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "All 1 line items match the PO",
+     "created_at": "2026-12-02T14:21:38.222452"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-3006 for $9080.00 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:21:38.222455"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:21:38.222458"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $9080.00 vs invoice total $9080.00 (match)",
+     "created_at": "2026-12-02T14:21:38.222461"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:21:38.222463"
+    },
+    {
+     "agent_name": "approval",
+     "action": "route_approval",
+     "rule_fired": "admin",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Amount $9080.00 requires 'admin' approval (rule 'admin')",
+     "created_at": "2026-12-02T14:21:38.229751"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "admin",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Routed to admin for approval",
+     "created_at": "2026-12-02T14:21:38.235735"
+    }
+   ],
+   "elapsed_s": 10.03,
+   "error": null
+  },
+  {
+   "file": "scans/gen_dup_01.png",
+   "class": "duplicate",
+   "variant": "scan",
+   "template": "modern",
+   "pair_with": "scans/gen_clean_03.png",
+   "expect": {
+    "outcome": "hold_review",
+    "status": "needs_review",
+    "rule_fired": "validation_failed"
+   },
+   "truth_fields": {
+    "vendor_name": "Baker Manufacturing",
+    "invoice_number": "INV-2026-3003",
+    "amount": 1180.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-04",
+    "due_date": "2026-04-03",
+    "po_number": "PO-2210"
+   },
+   "truth_line_items": [
+    {
+     "description": "Aluminum Sheet 4x8",
+     "quantity": 5.0,
+     "unit_price": 236.0,
+     "total": 1180.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "19855014-0d87-438a-ba1f-99297e8d2830",
+   "status": "needs_review",
+   "rule_fired": "validation_failed",
+   "confidence_score": 0.99,
+   "fields": {
+    "invoice_number": "INV-2026-3003",
+    "vendor_name": "Baker Manufacturing",
+    "vendor_email": null,
+    "amount": 1180.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-04",
+    "due_date": "2026-04-03",
+    "po_number": "PO-2210"
+   },
+   "line_items": [
+    {
+     "description": "Aluminum Sheet 4x8",
+     "quantity": 5.0,
+     "unit_price": 236.0,
+     "total": 1180.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.99,
+     "duration_ms": 2071,
+     "reasoning": "The document explicitly contains an invoice number, issue and due dates, purchase order reference, itemized charges, and a total due amount.",
+     "created_at": "2026-12-02T14:21:42.361931"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 6357,
+     "reasoning": "Extracted all invoice fields directly from the document text.",
+     "created_at": "2026-12-02T14:21:48.728637"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": "po_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice PO 'PO-2210' fuzzy-matches 'PO-2210' (100%)",
+     "created_at": "2026-12-02T14:21:48.737129"
+    },
+    {
+     "agent_name": "validation",
+     "action": "line_item_compare",
+     "rule_fired": "line_items_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "All 1 line items match the PO",
+     "created_at": "2026-12-02T14:21:48.737134"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-3003 for $1180.00 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:21:48.737137"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": "duplicate_detected",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Found 1 possible duplicate(s) of this invoice",
+     "created_at": "2026-12-02T14:21:48.737139"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $1180.00 vs invoice total $1180.00 (match)",
+     "created_at": "2026-12-02T14:21:48.737141"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:21:48.737143"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "validation_failed",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "1 validation issue(s) \u2014 flagged for review",
+     "created_at": "2026-12-02T14:21:48.747661"
+    }
+   ],
+   "elapsed_s": 10.02,
+   "error": null
+  },
+  {
+   "file": "scans/gen_dup_02.png",
+   "class": "duplicate",
+   "variant": "scan",
+   "template": "letterhead",
+   "pair_with": "invoices/gen_clean_05.pdf",
+   "expect": {
+    "outcome": "hold_review",
+    "status": "needs_review",
+    "rule_fired": "validation_failed"
+   },
+   "truth_fields": {
+    "vendor_name": "Cobalt Logistics",
+    "invoice_number": "INV-2026-3005",
+    "amount": 8450.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-06",
+    "due_date": "2026-04-05",
+    "po_number": "PO-3301"
+   },
+   "truth_line_items": [
+    {
+     "description": "Freight - LTL shipment",
+     "quantity": 1.0,
+     "unit_price": 8450.0,
+     "total": 8450.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "56fbf6d4-5cf0-4b12-8583-344eb2d8df00",
+   "status": "needs_review",
+   "rule_fired": "validation_failed",
+   "confidence_score": 0.95,
+   "fields": {
+    "invoice_number": "INV-2026-3005",
+    "vendor_name": "Cobalt Logistics",
+    "vendor_email": null,
+    "amount": 8450.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-06",
+    "due_date": "2026-04-05",
+    "po_number": "PO-3301"
+   },
+   "line_items": [
+    {
+     "description": "Freight - LTL shipment",
+     "quantity": 1.0,
+     "unit_price": 8450.0,
+     "total": 8450.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.99,
+     "duration_ms": 1823,
+     "reasoning": "The document is explicitly labeled INVOICE and includes invoice number, date, due date, line items, total, remit-to, and payment terms.",
+     "created_at": "2026-12-02T14:21:52.452056"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.95,
+     "duration_ms": 6327,
+     "reasoning": "Extracted from invoice header, line item, and totals. Vendor email and tax amount are not present in the document.",
+     "created_at": "2026-12-02T14:21:58.789832"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": "po_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice PO 'PO-3301' fuzzy-matches 'PO-3301' (100%)",
+     "created_at": "2026-12-02T14:21:58.800140"
+    },
+    {
+     "agent_name": "validation",
+     "action": "line_item_compare",
+     "rule_fired": "line_items_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "All 1 line items match the PO",
+     "created_at": "2026-12-02T14:21:58.800146"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-3005 for $8450.00 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:21:58.800149"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": "duplicate_detected",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Found 1 possible duplicate(s) of this invoice",
+     "created_at": "2026-12-02T14:21:58.800151"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $8450.00 vs invoice total $8450.00 (match)",
+     "created_at": "2026-12-02T14:21:58.800154"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:21:58.800156"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "validation_failed",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "1 validation issue(s) \u2014 flagged for review",
+     "created_at": "2026-12-02T14:21:58.807009"
+    }
+   ],
+   "elapsed_s": 10.03,
+   "error": null
+  },
+  {
+   "file": "scans/gen_high_01.png",
+   "class": "high_value",
+   "variant": "scan",
+   "template": "classic",
+   "pair_with": null,
+   "expect": {
+    "outcome": "dual_approval",
+    "status": "awaiting_approval",
+    "rule_fired": "dual"
+   },
+   "truth_fields": {
+    "vendor_name": "Cobalt Logistics",
+    "invoice_number": "INV-2026-4001",
+    "amount": 11650.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-10",
+    "due_date": "2026-04-09",
+    "po_number": null
+   },
+   "truth_line_items": [
+    {
+     "description": "Container demurrage - March",
+     "quantity": 1.0,
+     "unit_price": 11650.0,
+     "total": 11650.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "77bcbb28-e4c0-4fbd-a72f-2482c2279fb1",
+   "status": "awaiting_approval",
+   "rule_fired": "dual",
+   "confidence_score": 0.9,
+   "fields": {
+    "invoice_number": "INV-2026-4001",
+    "vendor_name": "Cobalt Logistics",
+    "vendor_email": null,
+    "amount": 11650.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-10",
+    "due_date": "2026-04-09",
+    "po_number": null
+   },
+   "line_items": [
+    {
+     "description": "Container demurrage - March",
+     "quantity": 1.0,
+     "unit_price": 11650.0,
+     "total": 11650.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.99,
+     "duration_ms": 2299,
+     "reasoning": "The document explicitly labels itself as an invoice and includes an invoice number, dates, line items, and total amount due.",
+     "created_at": "2026-12-02T14:22:03.259654"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.9,
+     "duration_ms": 6509,
+     "reasoning": "Invoice data extracted from structured header and line items. Vendor email, tax, and PO number are not present in the document. Quantity was interpreted as 1 because the line item shows a single unit price equal to the total amount.",
+     "created_at": "2026-12-02T14:22:09.779267"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No PO number present on the invoice",
+     "created_at": "2026-12-02T14:22:09.788314"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-4001 for $11650.00 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:22:09.788323"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:22:09.788326"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $11650.00 vs invoice total $11650.00 (match)",
+     "created_at": "2026-12-02T14:22:09.788329"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:22:09.788331"
+    },
+    {
+     "agent_name": "approval",
+     "action": "route_approval",
+     "rule_fired": "dual",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Amount $11650.00 requires 'dual' approval (rule 'dual')",
+     "created_at": "2026-12-02T14:22:09.795562"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "dual",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Routed to dual for approval",
+     "created_at": "2026-12-02T14:22:09.803107"
+    }
+   ],
+   "elapsed_s": 10.03,
+   "error": null
+  },
+  {
+   "file": "invoices/gen_high_02.pdf",
+   "class": "high_value",
+   "variant": "text",
+   "template": "modern",
+   "pair_with": null,
+   "expect": {
+    "outcome": "dual_approval",
+    "status": "awaiting_approval",
+    "rule_fired": "dual"
+   },
+   "truth_fields": {
+    "vendor_name": "Cobalt Logistics",
+    "invoice_number": "INV-2026-4002",
+    "amount": 14900.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-11",
+    "due_date": "2026-04-10",
+    "po_number": null
+   },
+   "truth_line_items": [
+    {
+     "description": "Reefer monitoring - March",
+     "quantity": 1.0,
+     "unit_price": 14900.0,
+     "total": 14900.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "95b86894-f078-416d-bb25-6624d27d508a",
+   "status": "awaiting_approval",
+   "rule_fired": "dual",
+   "confidence_score": 0.98,
+   "fields": {
+    "invoice_number": "INV-2026-4002",
+    "vendor_name": "Cobalt Logistics",
+    "vendor_email": null,
+    "amount": 14900.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-11",
+    "due_date": "2026-04-10",
+    "po_number": null
+   },
+   "line_items": [
+    {
+     "description": "Reefer monitoring - March",
+     "quantity": 1.0,
+     "unit_price": 14900.0,
+     "total": 14900.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.99,
+     "duration_ms": 2018,
+     "reasoning": "The document explicitly states 'Invoice', includes an invoice number, issue and due dates, line item charges, and a total due amount.",
+     "created_at": "2026-12-02T14:22:13.017932"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.98,
+     "duration_ms": 4913,
+     "reasoning": "Extracted vendor, invoice number, dates, and single line item from invoice text. No tax, email, or PO number present.",
+     "created_at": "2026-12-02T14:22:17.943326"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No PO number present on the invoice",
+     "created_at": "2026-12-02T14:22:17.952171"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-4002 for $14900.00 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:22:17.952177"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:22:17.952180"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $14900.00 vs invoice total $14900.00 (match)",
+     "created_at": "2026-12-02T14:22:17.952182"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:22:17.952185"
+    },
+    {
+     "agent_name": "approval",
+     "action": "route_approval",
+     "rule_fired": "dual",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Amount $14900.00 requires 'dual' approval (rule 'dual')",
+     "created_at": "2026-12-02T14:22:17.958028"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "dual",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Routed to dual for approval",
+     "created_at": "2026-12-02T14:22:17.963585"
+    }
+   ],
+   "elapsed_s": 8.52,
+   "error": null
+  },
+  {
+   "file": "invoices/gen_math_01.pdf",
+   "class": "math_error",
+   "variant": "text",
+   "template": "classic",
+   "pair_with": null,
+   "expect": {
+    "outcome": "hold_review",
+    "status": "needs_review",
+    "rule_fired": "validation_failed"
+   },
+   "truth_fields": {
+    "vendor_name": "Acme Industrial Supply",
+    "invoice_number": "INV-2026-5001",
+    "amount": 472.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-12",
+    "due_date": "2026-04-11",
+    "po_number": "PO-1042"
+   },
+   "truth_line_items": [
+    {
+     "description": "Steel Bracket",
+     "quantity": 10.0,
+     "unit_price": 15.0,
+     "total": 150.0
+    },
+    {
+     "description": "Hex Bolts M8",
+     "quantity": 200.0,
+     "unit_price": 1.5,
+     "total": 300.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "1883f000-0f37-417f-9dce-a04fe5cc48d2",
+   "status": "needs_review",
+   "rule_fired": "validation_failed",
+   "confidence_score": 0.95,
+   "fields": {
+    "invoice_number": "INV-2026-5001",
+    "vendor_name": "Acme Industrial Supply",
+    "vendor_email": null,
+    "amount": 472.0,
+    "currency": "USD",
+    "tax_amount": 0.0,
+    "invoice_date": "2026-03-12",
+    "due_date": "2026-04-11",
+    "po_number": "PO-1042"
+   },
+   "line_items": [
+    {
+     "description": "Steel Bracket",
+     "quantity": 10.0,
+     "unit_price": 15.0,
+     "total": 150.0
+    },
+    {
+     "description": "Hex Bolts M8",
+     "quantity": 200.0,
+     "unit_price": 1.5,
+     "total": 300.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.99,
+     "duration_ms": 2715,
+     "reasoning": "Document is labeled INVOICE and includes invoice number, dates, PO reference, line items, subtotal, tax, and total.",
+     "created_at": "2026-12-02T14:22:22.251995"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.95,
+     "duration_ms": 6715,
+     "reasoning": "Extracted vendor, invoice number, dates, PO number, and line items from the invoice text. The total amount shown is $472.00, while the sum of line items is $450.00 and tax is $0.00; this discrepancy is noted in the source document and the stated invoice total was used as amount.",
+     "created_at": "2026-12-02T14:22:28.980269"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": "po_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice PO 'PO-1042' fuzzy-matches 'PO-1042' (100%)",
+     "created_at": "2026-12-02T14:22:28.993361"
+    },
+    {
+     "agent_name": "validation",
+     "action": "line_item_compare",
+     "rule_fired": "line_items_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "All 2 line items match the PO",
+     "created_at": "2026-12-02T14:22:28.993369"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-5001 for $472.00 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:22:28.993374"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:22:28.993379"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": "line_sum_mismatch",
+     "confidence": 0.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $450.00 vs invoice total $472.00 (match) (mismatch by $22.00)",
+     "created_at": "2026-12-02T14:22:28.993383"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:22:28.993386"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "validation_failed",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "1 validation issue(s) \u2014 flagged for review",
+     "created_at": "2026-12-02T14:22:29.001364"
+    }
+   ],
+   "elapsed_s": 11.53,
+   "error": null
+  },
+  {
+   "file": "scans/gen_math_02.png",
+   "class": "math_error",
+   "variant": "scan",
+   "template": "modern",
+   "pair_with": null,
+   "expect": {
+    "outcome": "hold_review",
+    "status": "needs_review",
+    "rule_fired": "validation_failed"
+   },
+   "truth_fields": {
+    "vendor_name": "Baker Manufacturing",
+    "invoice_number": "INV-2026-5002",
+    "amount": 1230.5,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-13",
+    "due_date": "2026-04-12",
+    "po_number": "PO-2210"
+   },
+   "truth_line_items": [
+    {
+     "description": "Aluminum Sheet 4x8",
+     "quantity": 5.0,
+     "unit_price": 240.1,
+     "total": 1200.5
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "d4e82c7a-5c01-4856-a0a4-10c7e63fc748",
+   "status": "needs_review",
+   "rule_fired": "validation_failed",
+   "confidence_score": 0.82,
+   "fields": {
+    "invoice_number": "INV-2026-5002",
+    "vendor_name": "Baker Manufacturing",
+    "vendor_email": null,
+    "amount": 1230.5,
+    "currency": "USD",
+    "tax_amount": 0.0,
+    "invoice_date": "2026-03-13",
+    "due_date": "2026-04-12",
+    "po_number": "PO-2210"
+   },
+   "line_items": [
+    {
+     "description": "Aluminum Sheet 4x8",
+     "quantity": 5.0,
+     "unit_price": 240.1,
+     "total": 1200.5
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.99,
+     "duration_ms": 2087,
+     "reasoning": "The document explicitly contains the word 'Invoice', an invoice number, issue and due dates, line items, subtotal, tax, and total due.",
+     "created_at": "2026-12-02T14:22:33.467753"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.82,
+     "duration_ms": 9022,
+     "reasoning": "Extracted from invoice text. Total due is $1,230.50, but listed subtotal plus tax equals $1,200.50, indicating a possible unlisted $30.00 charge or data discrepancy. Amount uses the stated total due.",
+     "created_at": "2026-12-02T14:22:42.498301"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": "po_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice PO 'PO-2210' fuzzy-matches 'PO-2210' (100%)",
+     "created_at": "2026-12-02T14:22:42.509506"
+    },
+    {
+     "agent_name": "validation",
+     "action": "line_item_compare",
+     "rule_fired": "line_items_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "All 1 line items match the PO",
+     "created_at": "2026-12-02T14:22:42.509511"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-5002 for $1230.50 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:22:42.509515"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:22:42.509518"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": "line_sum_mismatch",
+     "confidence": 0.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $1200.50 vs invoice total $1230.50 (match) (mismatch by $30.00)",
+     "created_at": "2026-12-02T14:22:42.509520"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:22:42.509523"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "validation_failed",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "1 validation issue(s) \u2014 flagged for review",
+     "created_at": "2026-12-02T14:22:42.516405"
+    }
+   ],
+   "elapsed_s": 13.03,
+   "error": null
+  },
+  {
+   "file": "invoices/gen_math_03.pdf",
+   "class": "math_error",
+   "variant": "text",
+   "template": "compact",
+   "pair_with": null,
+   "expect": {
+    "outcome": "hold_review",
+    "status": "needs_review",
+    "rule_fired": "validation_failed"
+   },
+   "truth_fields": {
+    "vendor_name": "Cobalt Logistics",
+    "invoice_number": "INV-2026-5003",
+    "amount": 9200.0,
+    "currency": "USD",
+    "tax_amount": 350.0,
+    "invoice_date": "2026-03-16",
+    "due_date": "2026-04-15",
+    "po_number": "PO-3301"
+   },
+   "truth_line_items": [
+    {
+     "description": "Freight - LTL shipment",
+     "quantity": 1.0,
+     "unit_price": 8750.0,
+     "total": 8750.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "51aa9806-08be-41e1-bee2-61b200e0083e",
+   "status": "needs_review",
+   "rule_fired": "validation_failed",
+   "confidence_score": 0.97,
+   "fields": {
+    "invoice_number": "INV-2026-5003",
+    "vendor_name": "Cobalt Logistics",
+    "vendor_email": null,
+    "amount": 9200.0,
+    "currency": "USD",
+    "tax_amount": 350.0,
+    "invoice_date": "2026-03-16",
+    "due_date": "2026-04-15",
+    "po_number": "PO-3301"
+   },
+   "line_items": [
+    {
+     "description": "Freight - LTL shipment",
+     "quantity": 1.0,
+     "unit_price": 8750.0,
+     "total": 8750.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.99,
+     "duration_ms": 2036,
+     "reasoning": "Document explicitly labeled INVOICE with invoice number, date, due date, PO reference, line items, subtotal, tax, and total.",
+     "created_at": "2026-12-02T14:22:46.459218"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.97,
+     "duration_ms": 4872,
+     "reasoning": "Extracted vendor, invoice number, dates, PO number, line item, and totals from invoice text.",
+     "created_at": "2026-12-02T14:22:51.340648"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": "po_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice PO 'PO-3301' fuzzy-matches 'PO-3301' (100%)",
+     "created_at": "2026-12-02T14:22:51.351043"
+    },
+    {
+     "agent_name": "validation",
+     "action": "line_item_compare",
+     "rule_fired": "line_items_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "All 1 line items match the PO",
+     "created_at": "2026-12-02T14:22:51.351051"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-5003 for $9200.00 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:22:51.351055"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:22:51.351058"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": "line_sum_mismatch",
+     "confidence": 0.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $8750.00 vs invoice total $9200.00; with $350.00 of stated tax the expected total is $9100.00 (mismatch by $100.00)",
+     "created_at": "2026-12-02T14:22:51.351061"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:22:51.351065"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "validation_failed",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "1 validation issue(s) \u2014 flagged for review",
+     "created_at": "2026-12-02T14:22:51.357525"
+    }
+   ],
+   "elapsed_s": 8.52,
+   "error": null
+  },
+  {
+   "file": "scans/gen_math_04.png",
+   "class": "math_error",
+   "variant": "scan",
+   "template": "letterhead",
+   "pair_with": null,
+   "expect": {
+    "outcome": "hold_review",
+    "status": "needs_review",
+    "rule_fired": "validation_failed"
+   },
+   "truth_fields": {
+    "vendor_name": "Acme Industrial Supply",
+    "invoice_number": "INV-2026-5004",
+    "amount": 450.0,
+    "currency": "USD",
+    "tax_amount": 22.5,
+    "invoice_date": "2026-03-17",
+    "due_date": "2026-04-16",
+    "po_number": "PO-1042"
+   },
+   "truth_line_items": [
+    {
+     "description": "Steel Bracket",
+     "quantity": 10.0,
+     "unit_price": 15.0,
+     "total": 150.0
+    },
+    {
+     "description": "Hex Bolts M8",
+     "quantity": 200.0,
+     "unit_price": 1.5,
+     "total": 300.0
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "d7ffc1f7-7548-462c-a193-adf5065846d9",
+   "status": "needs_review",
+   "rule_fired": "validation_failed",
+   "confidence_score": 0.85,
+   "fields": {
+    "invoice_number": "INV-2026-5004",
+    "vendor_name": "Acme Industrial Supply",
+    "vendor_email": null,
+    "amount": 450.0,
+    "currency": "USD",
+    "tax_amount": 22.5,
+    "invoice_date": "2026-03-17",
+    "due_date": "2026-04-16",
+    "po_number": "PO-1042"
+   },
+   "line_items": [
+    {
+     "description": "Steel Bracket",
+     "quantity": 10.0,
+     "unit_price": 15.0,
+     "total": 150.0
+    },
+    {
+     "description": "Hex Bolts M8",
+     "quantity": 200.0,
+     "unit_price": 1.5,
+     "total": 300.0
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.98,
+     "duration_ms": 2452,
+     "reasoning": "The document explicitly contains 'Invoice No', itemized charges, subtotal, tax, total, payment terms, and remit-to information.",
+     "created_at": "2026-12-02T14:22:55.733647"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.85,
+     "duration_ms": 10791,
+     "reasoning": "Extracted fields from invoice header and line-item table. Total field is 450.00, matching the subtotal; tax is listed separately as 22.50, creating an inconsistency with typical totals.",
+     "created_at": "2026-12-02T14:23:06.534348"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": "po_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice PO 'PO-1042' fuzzy-matches 'PO-1042' (100%)",
+     "created_at": "2026-12-02T14:23:06.545842"
+    },
+    {
+     "agent_name": "validation",
+     "action": "line_item_compare",
+     "rule_fired": "line_items_match",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "All 2 line items match the PO",
+     "created_at": "2026-12-02T14:23:06.545848"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-5004 for $450.00 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:23:06.545851"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:23:06.545854"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": "tax_not_applied_to_total",
+     "confidence": 0.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $450.00 vs invoice total $450.00; the document states $22.50 of tax but does not add it (line items + tax = $472.50) (mismatch by $22.50)",
+     "created_at": "2026-12-02T14:23:06.545857"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No anomalies detected",
+     "created_at": "2026-12-02T14:23:06.545859"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "validation_failed",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "1 validation issue(s) \u2014 flagged for review",
+     "created_at": "2026-12-02T14:23:06.554048"
+    }
+   ],
+   "elapsed_s": 14.54,
+   "error": null
+  },
+  {
+   "file": "invoices/gen_unknown_01.pdf",
+   "class": "unknown_vendor",
+   "variant": "text",
+   "template": "classic",
+   "pair_with": null,
+   "expect": {
+    "outcome": "manager_approval",
+    "status": "awaiting_approval",
+    "rule_fired": "new_vendor_verification"
+   },
+   "truth_fields": {
+    "vendor_name": "Nova Robotics LLC",
+    "invoice_number": "INV-2026-6001",
+    "amount": 289.5,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-18",
+    "due_date": "2026-04-17",
+    "po_number": null
+   },
+   "truth_line_items": [
+    {
+     "description": "Servo actuator",
+     "quantity": 2.0,
+     "unit_price": 144.75,
+     "total": 289.5
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "c5d40f27-a600-4076-99ef-51543d541c27",
+   "status": "awaiting_approval",
+   "rule_fired": "new_vendor_verification",
+   "confidence_score": 0.98,
+   "fields": {
+    "invoice_number": "INV-2026-6001",
+    "vendor_name": "Nova Robotics LLC",
+    "vendor_email": null,
+    "amount": 289.5,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-18",
+    "due_date": "2026-04-17",
+    "po_number": null
+   },
+   "line_items": [
+    {
+     "description": "Servo actuator",
+     "quantity": 2.0,
+     "unit_price": 144.75,
+     "total": 289.5
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 1948,
+     "reasoning": "The document is explicitly labeled INVOICE and includes an invoice number, invoice date, due date, line items, quantities, unit prices, and a total amount.",
+     "created_at": "2026-12-02T14:23:09.779588"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.98,
+     "duration_ms": 5415,
+     "reasoning": "Extracted vendor, invoice number, dates, and one line item from the invoice text. No tax, email, or PO number was present.",
+     "created_at": "2026-12-02T14:23:15.203696"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No PO number present on the invoice",
+     "created_at": "2026-12-02T14:23:15.212913"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-6001 for $289.50 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:23:15.212919"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:23:15.212921"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $289.50 vs invoice total $289.50 (match)",
+     "created_at": "2026-12-02T14:23:15.212924"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": "new_vendor",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "First invoice from vendor 'Nova Robotics LLC' \u2014 no transaction history",
+     "created_at": "2026-12-02T14:23:15.212926"
+    },
+    {
+     "agent_name": "approval",
+     "action": "route_approval",
+     "rule_fired": "new_vendor_verification",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "New vendor 'Nova Robotics LLC' requires manual verification before payment",
+     "created_at": "2026-12-02T14:23:15.221491"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "new_vendor_verification",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Routed to manager for approval",
+     "created_at": "2026-12-02T14:23:15.227834"
+    }
+   ],
+   "elapsed_s": 8.52,
+   "error": null
+  },
+  {
+   "file": "scans/gen_unknown_02.png",
+   "class": "unknown_vendor",
+   "variant": "scan",
+   "template": "modern",
+   "pair_with": null,
+   "expect": {
+    "outcome": "manager_approval",
+    "status": "awaiting_approval",
+    "rule_fired": "new_vendor_verification"
+   },
+   "truth_fields": {
+    "vendor_name": "Trident Fasteners Inc",
+    "invoice_number": "INV-2026-6002",
+    "amount": 2150.01,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-19",
+    "due_date": "2026-04-18",
+    "po_number": null
+   },
+   "truth_line_items": [
+    {
+     "description": "Anchor bolt assembly",
+     "quantity": 3.0,
+     "unit_price": 716.67,
+     "total": 2150.01
+    }
+   ],
+   "upload_http": 201,
+   "invoice_id": "1da10cb7-b5e1-456d-bc62-a3e4ad3b7f4a",
+   "status": "awaiting_approval",
+   "rule_fired": "new_vendor_verification",
+   "confidence_score": 0.98,
+   "fields": {
+    "invoice_number": "INV-2026-6002",
+    "vendor_name": "Trident Fasteners Inc",
+    "vendor_email": null,
+    "amount": 2150.01,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": "2026-03-19",
+    "due_date": "2026-04-18",
+    "po_number": null
+   },
+   "line_items": [
+    {
+     "description": "Anchor bolt assembly",
+     "quantity": 3.0,
+     "unit_price": 716.67,
+     "total": 2150.01
+    }
+   ],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.99,
+     "duration_ms": 1780,
+     "reasoning": "The document is explicitly labeled 'Invoice', includes an invoice number, issue and due dates, itemized charges, and a total due amount.",
+     "created_at": "2026-12-02T14:23:18.443633"
+    },
+    {
+     "agent_name": "extraction",
+     "action": "extract_fields",
+     "rule_fired": null,
+     "confidence": 0.98,
+     "duration_ms": 4931,
+     "reasoning": "Extracted vendor, invoice number, dates, and single line item frominvoice text. Amount matches total due.",
+     "created_at": "2026-12-02T14:23:23.384980"
+    },
+    {
+     "agent_name": "validation",
+     "action": "po_match",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No PO number present on the invoice",
+     "created_at": "2026-12-02T14:23:23.396064"
+    },
+    {
+     "agent_name": "validation",
+     "action": "invoice_identity",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Invoice INV-2026-6002 for $2150.01 carries both an identifier and a payable total",
+     "created_at": "2026-12-02T14:23:23.396071"
+    },
+    {
+     "agent_name": "validation",
+     "action": "duplicate_check",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "No duplicate found",
+     "created_at": "2026-12-02T14:23:23.396074"
+    },
+    {
+     "agent_name": "validation",
+     "action": "amount_verification",
+     "rule_fired": null,
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Line items sum to $2150.01 vs invoice total $2150.01 (match)",
+     "created_at": "2026-12-02T14:23:23.396077"
+    },
+    {
+     "agent_name": "validation",
+     "action": "anomaly_check",
+     "rule_fired": "new_vendor",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "First invoice from vendor 'Trident Fasteners Inc' \u2014 no transaction history",
+     "created_at": "2026-12-02T14:23:23.396080"
+    },
+    {
+     "agent_name": "approval",
+     "action": "route_approval",
+     "rule_fired": "new_vendor_verification",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "New vendor 'Trident Fasteners Inc' requires manual verification before payment",
+     "created_at": "2026-12-02T14:23:23.403773"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "new_vendor_verification",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Routed to manager for approval",
+     "created_at": "2026-12-02T14:23:23.411344"
+    }
+   ],
+   "elapsed_s": 8.52,
+   "error": null
+  },
+  {
+   "file": "invoices/gen_non_01.pdf",
+   "class": "non_invoice",
+   "variant": "text",
+   "template": "statement",
+   "pair_with": null,
+   "expect": {
+    "outcome": "reject",
+    "status": "rejected",
+    "rule_fired": "not_an_invoice"
+   },
+   "truth_fields": {
+    "vendor_name": "Acme Industrial Supply",
+    "invoice_number": null,
+    "amount": null,
+    "currency": null,
+    "tax_amount": null,
+    "invoice_date": null,
+    "due_date": null,
+    "po_number": null
+   },
+   "truth_line_items": [],
+   "upload_http": 201,
+   "invoice_id": "31862405-3500-4137-9089-acf5d51cfa76",
+   "status": "rejected",
+   "rule_fired": "not_an_invoice",
+   "confidence_score": 0.98,
+   "fields": {
+    "invoice_number": "",
+    "vendor_name": "",
+    "vendor_email": null,
+    "amount": 0.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": null,
+    "due_date": null,
+    "po_number": null
+   },
+   "line_items": [],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.98,
+     "duration_ms": 2208,
+     "reasoning": "The document explicitly identifies itself as a purchase order and includes a PO reference number, order date, and acknowledgement language.",
+     "created_at": "2026-12-02T14:23:27.407223"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "not_an_invoice",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Document classified as 'po', not an invoice \u2014 rejected",
+     "created_at": "2026-12-02T14:23:27.417137"
+    }
+   ],
+   "elapsed_s": 4.02,
+   "error": null
+  },
+  {
+   "file": "invoices/gen_non_02.pdf",
+   "class": "non_invoice",
+   "variant": "text",
+   "template": "classic",
+   "pair_with": null,
+   "expect": {
+    "outcome": "reject",
+    "status": "rejected",
+    "rule_fired": "not_an_invoice"
+   },
+   "truth_fields": {
+    "vendor_name": "Baker Manufacturing",
+    "invoice_number": null,
+    "amount": null,
+    "currency": null,
+    "tax_amount": null,
+    "invoice_date": null,
+    "due_date": null,
+    "po_number": null
+   },
+   "truth_line_items": [],
+   "upload_http": 201,
+   "invoice_id": "1fff2268-cff4-45e2-b016-9f325b873ac1",
+   "status": "rejected",
+   "rule_fired": "not_an_invoice",
+   "confidence_score": 0.98,
+   "fields": {
+    "invoice_number": "",
+    "vendor_name": "",
+    "vendor_email": null,
+    "amount": 0.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": null,
+    "due_date": null,
+    "po_number": null
+   },
+   "line_items": [],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.98,
+     "duration_ms": 2328,
+     "reasoning": "The document is a credit note, which is not an invoice, receipt, purchase order, or contract.",
+     "created_at": "2026-12-02T14:23:31.561927"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "not_an_invoice",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Document classified as 'other', not an invoice \u2014 rejected",
+     "created_at": "2026-12-02T14:23:31.568930"
+    }
+   ],
+   "elapsed_s": 4.02,
+   "error": null
+  },
+  {
+   "file": "scans/gen_non_03.png",
+   "class": "non_invoice",
+   "variant": "scan",
+   "template": "letterhead",
+   "pair_with": null,
+   "expect": {
+    "outcome": "reject",
+    "status": "rejected",
+    "rule_fired": "not_an_invoice"
+   },
+   "truth_fields": {
+    "vendor_name": "Cobalt Logistics",
+    "invoice_number": null,
+    "amount": null,
+    "currency": null,
+    "tax_amount": null,
+    "invoice_date": null,
+    "due_date": null,
+    "po_number": null
+   },
+   "truth_line_items": [],
+   "upload_http": 201,
+   "invoice_id": "3d066c9f-a5a9-4a40-8d34-2a12e2975388",
+   "status": "rejected",
+   "rule_fired": "not_an_invoice",
+   "confidence_score": 0.97,
+   "fields": {
+    "invoice_number": "",
+    "vendor_name": "",
+    "vendor_email": null,
+    "amount": 0.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": null,
+    "due_date": null,
+    "po_number": null
+   },
+   "line_items": [],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.97,
+     "duration_ms": 2284,
+     "reasoning": "The document is explicitly labeled as a delivery note, includes no charges, and states it is a reference document only, so it is not an invoice, receipt, purchase order, or contract.",
+     "created_at": "2026-12-02T14:23:35.832910"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "not_an_invoice",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Document classified as 'other', not an invoice \u2014 rejected",
+     "created_at": "2026-12-02T14:23:35.841379"
+    }
+   ],
+   "elapsed_s": 4.01,
+   "error": null
+  },
+  {
+   "file": "invoices/gen_non_04.pdf",
+   "class": "non_invoice",
+   "variant": "text",
+   "template": "compact",
+   "pair_with": null,
+   "expect": {
+    "outcome": "reject",
+    "status": "rejected",
+    "rule_fired": "not_an_invoice"
+   },
+   "truth_fields": {
+    "vendor_name": "Nova Robotics LLC",
+    "invoice_number": null,
+    "amount": null,
+    "currency": null,
+    "tax_amount": null,
+    "invoice_date": null,
+    "due_date": null,
+    "po_number": null
+   },
+   "truth_line_items": [],
+   "upload_http": 201,
+   "invoice_id": "249656ff-e251-43dd-981e-8ac89c010e8d",
+   "status": "rejected",
+   "rule_fired": "not_an_invoice",
+   "confidence_score": 0.82,
+   "fields": {
+    "invoice_number": "",
+    "vendor_name": "",
+    "vendor_email": null,
+    "amount": 0.0,
+    "currency": "USD",
+    "tax_amount": null,
+    "invoice_date": null,
+    "due_date": null,
+    "po_number": null
+   },
+   "line_items": [],
+   "audit": [
+    {
+     "agent_name": "intake",
+     "action": "classify_document",
+     "rule_fired": null,
+     "confidence": 0.82,
+     "duration_ms": 5053,
+     "reasoning": "A remittance advice confirming payment has been released and no amount is due, closest to a payment receipt among allowed categories.",
+     "created_at": "2026-12-02T14:23:42.626691"
+    },
+    {
+     "agent_name": "orchestrator",
+     "action": "finalize",
+     "rule_fired": "not_an_invoice",
+     "confidence": 1.0,
+     "duration_ms": 0,
+     "reasoning": "Document classified as 'receipt', not an invoice \u2014 rejected",
+     "created_at": "2026-12-02T14:23:42.634138"
+    }
+   ],
+   "elapsed_s": 7.02,
+   "error": null
+  }
+ ]
+}

@@ -1,7 +1,8 @@
 """Extraction agent — pulls structured invoice fields out of the raw text and
 persists them to the Invoice row so validation/approval read consistent state.
 """
-from datetime import date
+import re
+from datetime import date, timedelta
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
@@ -53,6 +54,93 @@ def _date(value) -> date | None:
         return None
 
 
+# --- Due-date recovery -------------------------------------------------------
+# The model reads an explicit "Due:" line reliably but returns null when the due
+# date is absent from the prompt's expected slot. These helpers only ever derive
+# a date the document itself supports: an explicit due line, or payment terms
+# ("Net 30") applied to the invoice date. A document that states neither yields
+# null — the system does not invent a payment date.
+
+_DUE_LABEL = r"(?:due(?:\s*date)?|payment\s+due|pay\s+by)"
+_ISO = r"(\d{4}-\d{2}-\d{2})"
+_DMY = r"(\d{1,2})/(\d{1,2})/(\d{4})"
+_WORD_DATE = r"(\d{1,2})\s+([A-Za-z]{3,9})\.?\s+(\d{4})"
+
+_MONTHS = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+
+
+def _safe_date(y: int, m: int, d: int) -> date | None:
+    try:
+        return date(y, m, d)
+    except ValueError:
+        return None
+
+
+def _slash_date(a: int, b: int, y: int) -> date | None:
+    """Resolve d/m/y vs m/d/y only when one reading is impossible.
+
+    "02/06/2026" is genuinely ambiguous, so it resolves to nothing rather than
+    guessing a payment date six months out.
+    """
+    if a > 12 and b <= 12:
+        return _safe_date(y, b, a)
+    if b > 12 and a <= 12:
+        return _safe_date(y, a, b)
+    return None
+
+
+def _explicit_due_date(raw_text: str) -> date | None:
+    text = raw_text or ""
+    m = re.search(rf"{_DUE_LABEL}\s*[:\-—]?\s*{_ISO}", text, re.I)
+    if m:
+        return _safe_date(int(m.group(1)[:4]), int(m.group(1)[5:7]), int(m.group(1)[8:10]))
+    m = re.search(rf"{_DUE_LABEL}\s*[:\-—]?\s*{_WORD_DATE}", text, re.I)
+    if m:
+        mon = _MONTHS.get(m.group(2)[:3].lower())
+        if mon:
+            return _safe_date(int(m.group(3)), mon, int(m.group(1)))
+    m = re.search(rf"{_DUE_LABEL}\s*[:\-—]?\s*{_DMY}", text, re.I)
+    if m:
+        return _slash_date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    return None
+
+
+def _explicit_invoice_date(raw_text: str) -> date | None:
+    text = raw_text or ""
+    label = r"(?:invoice\s*date|dated|date)"
+    m = re.search(rf"{label}\s*[:\-—]?\s*{_ISO}", text, re.I)
+    if m:
+        return _safe_date(int(m.group(1)[:4]), int(m.group(1)[5:7]), int(m.group(1)[8:10]))
+    m = re.search(rf"{label}\s*[:\-—]?\s*{_DMY}", text, re.I)
+    if m:
+        return _slash_date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    return None
+
+
+def _payment_term_days(raw_text: str) -> int | None:
+    m = re.search(r"\bnet\s*(\d{1,3})\b", raw_text or "", re.I)
+    return int(m.group(1)) if m else None
+
+
+def _resolve_due_date(result: dict, raw_text: str) -> tuple[date | None, str | None]:
+    """Return (due_date, source) where source explains a derived date."""
+    parsed = _date(result.get("due_date"))
+    if parsed:
+        return parsed, "document"
+    explicit = _explicit_due_date(raw_text)
+    if explicit:
+        return explicit, "document_text"
+    days = _payment_term_days(raw_text)
+    if days is not None:
+        base = _date(result.get("invoice_date")) or _explicit_invoice_date(raw_text)
+        if base:
+            return base + timedelta(days=days), f"terms_net_{days}"
+    return None, None
+
+
 def run(state: dict, db: Session) -> dict:
     invoice_id = state["invoice_id"]
     raw_text = state.get("raw_text", "")
@@ -98,7 +186,10 @@ def run(state: dict, db: Session) -> dict:
     invoice.currency = str(result.get("currency") or "USD")[:8]
     invoice.tax_amount = _dec(result.get("tax_amount"))
     invoice.invoice_date = _date(result.get("invoice_date"))
-    invoice.due_date = _date(result.get("due_date"))
+    invoice.due_date, due_source = _resolve_due_date(result, raw_text)
+    if due_source and due_source != "document":
+        result["due_date_source"] = due_source
+        result["due_date"] = invoice.due_date.isoformat() if invoice.due_date else None
     invoice.po_number = result.get("po_number")
     invoice.extracted_data = result
     invoice.confidence_score = confidence

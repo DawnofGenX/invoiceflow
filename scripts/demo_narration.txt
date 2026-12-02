@@ -1,79 +1,81 @@
-Narration script for the InvoiceFlow demo video (Zyrelyx Global AI Hackathon).
+Narration for the InvoiceFlow demo video (Zyrelyx Global AI Hackathon).
 
-Every claim below is checked against a real run of the live deployment
-(https://hermes-vm.tailfd1655.ts.net) recorded with scripts/record_demo.py.
-Scene keys match the recorder's scene names.
+Every claim below is checked against a real run of the deployment recorded with
+scripts/record_demo.py. Accuracy figures come from
+backend/demo-data/accuracy/scoreboard_v4.json (40-document corpus) and
+backend/demo-data/generalization/scoreboard.json (a fresh 20-document set drawn
+after the fixes, never used for tuning; both corpora and both scoreboards are
+committed, so the numbers can be re-scored from the repository). Scene keys match the recorder's scene names and the builder's segment
+list, so make_narration.py and build_demo_video.py need no edits.
 
-Measured footage for the eight live scenes is ~120s; at 133 words per minute the
-script below is ~375 words (~169s of speech), so the builder pads each scene to
-its narration length instead of cutting a sentence in half.
-
-
-[title]      29 words
-Accounts payable software decides whether to pay an invoice.
-BILL, Stampli, Ramp, Melio, Rossum - none of them will tell you why.
-InvoiceFlow prints the reason with every decision.
+Target: 3:00 at ~135 words per minute means ~400 words of speech. Measured live
+footage for the eight scenes is ~120s, so the builder pads each scene to its
+narration length rather than cutting a sentence in half.
 
 
-[problem]    28 words
+[title]      26 words
+An accounts payable platform that pays invoices is common.
+One that prints the reason behind every decision is not.
+InvoiceFlow is auditable automation: a register, not a queue.
+
+
+[problem]    32 words
 A controller who cannot reconstruct a decision cannot sign the batch.
-Audit standards ask for the reasoning, not the outcome.
-So InvoiceFlow is a register, not a queue.
+Auditors ask for reasoning, not outcomes.
+So every agent decision is printed with the rule that fired and the confidence behind it.
 
 
-[register]   29 words
+[register]   30 words
 This is the register.
-Every invoice the pipeline has seen, with its disposition:
-settled, held, voided, or flagged.
-Read it like a ledger, because that is what it is.
+Every instrument the pipeline has seen, with its disposition -
+settled, scheduled, held, review, or void -
+and the rule that put it there.
 
 
-[settle]     43 words
+[settle]     46 words
 Drop in an invoice. Four agents take it in turn.
-Intake classifies it, extraction pulls the fields, validation runs five checks in order.
+Intake classifies the document, extraction reads the fields, validation runs its checks in order, and the orchestrator routes the result.
 This one is clean, so it settles under the threshold.
-And every step printed its reasoning as it went.
+Every step printed its reasoning as it went.
 
 
-[record]     37 words
+[record]     42 words
 This is the record it wrote.
-Not a status badge - a decision.
-Which rule fired, how confident the agent was, and the sentence that explains it.
-Served from the audit table, not reconstructed afterwards.
+Not a status badge - a decision: the rule that fired, the confidence it carried, and the sentence that explains it.
+The seal is drawn from those same values, rule and confidence under a fixed seed, so the same decision always prints the same seal.
 
 
 [lines]      35 words
-Here are the extracted lines against the purchase order.
-Each line says whether it matched a PO line.
-The totals are printed with cents, and they add up.
+Extracted lines against the purchase order.
+Each row says whether it matched a PO line, the totals are printed with cents, and the arithmetic is shown.
 Nothing here was reconstructed after the fact.
 
 
-[duplicate]  41 words
-Now the case that should never be paid twice.
+[duplicate]  38 words
+Now the case that must never be paid twice.
 The same invoice arrives again.
-The duplicate rule catches it on the fourth check and closes it as flagged for review.
-The system did not silently reject it, and it did not silently pay it.
+The duplicate rule catches it and closes it as held for review.
+Not silently rejected, and not silently paid.
 
 
 [hold]       38 words
 This one is different.
 Every validation check passed - the document is clean.
 But the vendor is new, and a new vendor never settles on its own.
-The approval agent holds it for verification and prints the reason.
+The approval agent holds it and prints the reason.
 
 
-[held]       29 words
+[held]       28 words
 Here is the human queue.
 Every item carries the sentence that stopped it.
-Not a vague error - the actual decision, in words.
+Not an error code - the actual decision, in words.
 
 
-[evidence]   31 words
-And the whole thing is auditable.
-Every rule that has fired across the register, counted:
-po match, line items, duplicate, validation, new vendor.
-Alongside the automation rate and the average confidence.
+[evidence]   58 words
+And the whole thing is measurable.
+Every rule that has fired across the register, counted, beside the automation rate and the mean confidence.
+On a forty-document corpus the pipeline decided forty of forty correctly and extracted ninety-six point seven percent of fields exactly.
+A second corpus, drawn afterwards and never used for tuning, scored twenty of twenty.
 
 
 [architecture] 27 words

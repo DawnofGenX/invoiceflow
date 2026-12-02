@@ -1,0 +1,80 @@
+{
+ "raw": "backend/demo-data/generalization/raw.json",
+ "generated_at": "2026-12-02T14:30:03",
+ "meta": {
+  "started_at": "2026-12-02T14:20:42+00:00",
+  "base_url": "http://127.0.0.1:8052",
+  "corpus": "invoiceflow-generalization",
+  "corpus_version": 1,
+  "database": "fresh database: POST /api/seed/ once, then upload every entry",
+  "model": "backend default",
+  "llm_stub": null,
+  "planned": 20,
+  "finished_at": "2026-12-02T14:23:44+00:00"
+ },
+ "records": 20,
+ "decision": {
+  "overall_pct": 100.0,
+  "overall": "20/20",
+  "status_only_pct": 100.0,
+  "by_class": {
+   "clean": "6/6",
+   "duplicate": "2/2",
+   "high_value": "2/2",
+   "math_error": "4/4",
+   "unknown_vendor": "2/2",
+   "non_invoice": "4/4"
+  },
+  "by_variant": {
+   "text": "12/12",
+   "scan": "8/8"
+  }
+ },
+ "extraction": {
+  "all_fields_pct": 97.3,
+  "all_fields": "108/111",
+  "by_field": {
+   "invoice_number": "16/16",
+   "vendor_name": "16/16",
+   "amount": "16/16",
+   "currency": "16/16",
+   "tax_amount": "2/4",
+   "invoice_date": "15/16",
+   "due_date": "15/15",
+   "po_number": "12/12"
+  },
+  "by_variant": {
+   "text": "60/62",
+   "scan": "48/49"
+  },
+  "line_item_docs": "16/16",
+  "line_item_rows": "20/20"
+ },
+ "gates": {
+  "decision >= 90%": true,
+  "field exact-match >= 95%": true,
+  "no error status": true,
+  "all uploads accepted": true
+ },
+ "decision_misses": [],
+ "field_misses": [
+  {
+   "file": "invoices/gen_clean_06.pdf",
+   "field": "invoice_date",
+   "want": "2026-03-09",
+   "got": "2026-09-03"
+  },
+  {
+   "file": "invoices/gen_math_01.pdf",
+   "field": "tax_amount",
+   "want": null,
+   "got": 0.0
+  },
+  {
+   "file": "scans/gen_math_02.png",
+   "field": "tax_amount",
+   "want": null,
+   "got": 0.0
+  }
+ ]
+}

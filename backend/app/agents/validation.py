@@ -4,6 +4,7 @@ All checks are rule-based (not LLM) so every decision is exactly reproducible â€
 the core of the explainability wedge. Each check writes its own audit entry so
 the audit-trail UI shows precisely which rule fired and why.
 """
+import re
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -40,6 +41,87 @@ def _money(value: Decimal | int) -> str:
     "$450.0" - money printed without its cents.
     """
     return f"{value:.2f}"
+
+
+# A document may state its tax as already inside the line items. When it says so,
+# a total that equals the untaxed sum is not an arithmetic error. The phrase has
+# to be in the document: inferring it would turn a check into a guess.
+_TAX_INCLUSIVE = re.compile(
+    r"\b(?:tax|gst|vat|hst)\b[^.\n]{0,40}\b(?:includ(?:e|ed|es|ing|ive)|inclusive)\b"
+    r"|\b(?:includ(?:e|ed|es|ing|ive)|inclusive)\s+(?:of\s+)?(?:tax|gst|vat|hst)\b"
+    r"|\b(?:inclusive|incl\.?)\s+of\s+(?:tax|gst|vat|hst)\b"
+    r"|\b(?:tax|gst|vat|hst)[- ]inclusive\b",
+    re.I,
+)
+
+_CENT = Decimal("0.01")
+
+
+def _tax_arithmetic(
+    line_sum: Decimal, total: Decimal, tax: Decimal, inclusive: bool = False
+) -> dict:
+    """Reconcile the printed total with the line items and any stated tax.
+
+    Three shapes are legitimate:
+
+    * no tax stated            -> total equals the line items;
+    * tax stated and added     -> total equals line items + tax;
+    * tax stated as inclusive  -> total equals the line items and the document
+                                  says the tax is already inside them.
+
+    A document that names a tax amount as an addition but whose total equals the
+    untaxed sum is internally inconsistent at any magnitude -- the same principle
+    as the self-consistency rule in `po_matcher`. Without this check a scan whose
+    subtotal and tax summed to $472.50 while its printed total said $450.00 was
+    auto-approved: every line item agreed with itself, and the total agreed with
+    the line items, so nothing compared the tax against anything.
+    """
+    diff_untaxed = abs(total - line_sum)
+    if tax <= 0:
+        return {
+            "ok": diff_untaxed <= _CENT,
+            "shape": "untaxed",
+            "expected": line_sum,
+            "diff": diff_untaxed,
+        }
+
+    with_tax = line_sum + tax
+    diff_taxed = abs(total - with_tax)
+    if diff_taxed <= _CENT:
+        return {"ok": True, "shape": "tax_added", "expected": with_tax, "diff": diff_taxed}
+    if diff_untaxed <= _CENT:
+        if inclusive:
+            return {
+                "ok": True,
+                "shape": "tax_inclusive",
+                "expected": line_sum,
+                "diff": diff_untaxed,
+            }
+        return {
+            "ok": False,
+            "shape": "tax_not_applied",
+            "expected": with_tax,
+            "diff": diff_taxed,
+        }
+    return {"ok": False, "shape": "neither", "expected": with_tax, "diff": diff_taxed}
+
+
+def _tax_reasoning(line_sum: Decimal, amount: Decimal, tax: Decimal, shape: str) -> str:
+    """One sentence a reviewer can act on, naming the shape it matched."""
+    base = f"Line items sum to ${_money(line_sum)} vs invoice total ${_money(amount)}"
+    if tax <= 0:
+        return base + (" (match)" if shape == "untaxed" else "")
+    if shape == "tax_added":
+        return f"{base}; stated tax ${_money(tax)} is added on top (match)"
+    if shape == "tax_inclusive":
+        return f"{base}; the document states the tax is already included (match)"
+    expected = line_sum + tax
+    if shape == "tax_not_applied":
+        return (
+            f"{base}; the document states ${_money(tax)} of tax but does not add it "
+            f"(line items + tax = ${_money(expected)})"
+        )
+    return f"{base}; with ${_money(tax)} of stated tax the expected total is ${_money(expected)}"
 
 
 def _line_key(item: dict) -> tuple:
@@ -258,39 +340,63 @@ def run(state: dict, db: Session) -> dict:
     if dup["duplicate"]:
         issues.append({"check": "duplicate", "severity": "block", "reason": dup["reason"]})
 
-    # 3. Amount verification (line-item sum vs invoice total)
+    # 3. Amount verification (line-item sum, stated tax, invoice total)
     if line_items:
         line_sum = sum(
-            (po_matcher._to_decimal(li.get("total")) or Decimal("0")) for li in line_items
+            ((po_matcher._to_decimal(li.get("total")) or Decimal("0")) for li in line_items),
+            Decimal("0"),
         )
-        diff = abs(amount - line_sum)
-        amt_ok = diff <= Decimal("0.01")
+        tax = po_matcher._to_decimal(
+            (invoice.extracted_data or {}).get("tax_amount")
+        ) or Decimal("0")
+        inclusive = bool(_TAX_INCLUSIVE.search(invoice.raw_text or ""))
+        arithmetic = _tax_arithmetic(line_sum, amount, tax, inclusive=inclusive)
+        diff = arithmetic["diff"]
+        amt_ok = arithmetic["ok"]
+        shape = arithmetic["shape"]
         checks["amount_verification"] = {
             "ok": amt_ok,
             "line_sum": str(line_sum),
+            "tax": str(tax),
             "total": str(amount),
             "diff": str(diff),
+            "shape": shape,
         }
         record_audit(
             db,
             invoice_id=invoice_id,
             agent_name="validation",
             action="amount_verification",
-            reasoning=(
-                f"Line items sum to ${_money(line_sum)} vs invoice total ${_money(amount)} "
-                + ("(match)" if amt_ok else f"(mismatch by ${_money(diff)})")
+            reasoning=_tax_reasoning(line_sum, amount, tax, shape)
+            + ("" if amt_ok else f" (mismatch by ${_money(diff)})"),
+            rule_fired=(
+                None
+                if amt_ok
+                else (
+                    "tax_not_applied_to_total"
+                    if shape == "tax_not_applied"
+                    else "line_sum_mismatch"
+                )
             ),
-            rule_fired=None if amt_ok else "line_sum_mismatch",
             confidence=1.0 if amt_ok else 0.0,
-            input_data={"line_items": line_items, "total": str(amount)},
-            output_data={"line_sum": str(line_sum), "difference": str(diff)},
+            input_data={"line_items": line_items, "tax": str(tax), "total": str(amount)},
+            output_data={
+                "line_sum": str(line_sum),
+                "expected": str(arithmetic["expected"]),
+                "difference": str(diff),
+                "shape": shape,
+            },
         )
         if not amt_ok:
             issues.append(
                 {
                     "check": "amount_verification",
                     "severity": "high",
-                    "reason": f"Line items sum ${_money(line_sum)} != total ${_money(amount)}",
+                    "reason": (
+                        f"Line items sum ${_money(line_sum)}"
+                        + (f" + tax ${_money(tax)}" if tax > 0 else "")
+                        + f" != total ${_money(amount)}"
+                    ),
                 }
             )
 
