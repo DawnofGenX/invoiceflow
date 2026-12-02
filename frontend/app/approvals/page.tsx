@@ -8,7 +8,12 @@ import {
   type AuditEntry,
   type InvoiceSummary,
 } from "@/lib/api";
-import { fmtMoney, fmtStamp, shortRef } from "@/lib/format";
+import {
+  fmtMoney,
+  fmtStamp,
+  resolveRuleTraceDisplay,
+  shortRef,
+} from "@/lib/format";
 import { EncodedLine } from "@/components/EncodedLine";
 import { Guilloche, sealCode } from "@/components/Guilloche";
 import { PaperPanel } from "@/components/PaperPanel";
@@ -280,6 +285,16 @@ export default function ApprovalsPage() {
             const code = sealCode(routedRule, conf, a.invoice_id);
             const reasonText =
               a.reason || primary?.reasoning || "Routed for human review.";
+            const ruleTrace = resolveRuleTraceDisplay(routedRule, reasonText);
+            const amountDisplay = inv
+              ? fmtMoney(inv.amount, inv.currency)
+              : a.amount_threshold != null
+                ? fmtMoney(a.amount_threshold, "USD")
+                : "—";
+            const showThresholdFigure =
+              a.amount_threshold != null &&
+              inv != null &&
+              Math.abs(a.amount_threshold - inv.amount) > 0.005;
 
             return (
               <li key={a.id} id={`approval-${a.id}`}>
@@ -329,7 +344,7 @@ export default function ApprovalsPage() {
                         <div>
                           <p className="micro">Amount</p>
                           <p className="mt-1 font-display text-[34px] leading-[1.05] tabular-nums text-ink">
-                            {inv ? fmtMoney(inv.amount, inv.currency) : "—"}
+                            {amountDisplay}
                           </p>
                         </div>
                         <div>
@@ -338,7 +353,7 @@ export default function ApprovalsPage() {
                             {formatConfidenceOrVoid(conf)}
                           </p>
                         </div>
-                        {a.amount_threshold != null && (
+                        {showThresholdFigure && a.amount_threshold != null && (
                           <div>
                             <p className="micro">Threshold figure</p>
                             <p className="num mt-1 text-[15px] text-ink-2">
@@ -356,8 +371,8 @@ export default function ApprovalsPage() {
                         <RuleTrace
                           rule={routedRule}
                           confidence={conf}
-                          reasoning={reasonText}
-                          decode
+                          reasoning={ruleTrace.reasoning}
+                          decode={ruleTrace.decode}
                         />
                       </div>
                     </div>

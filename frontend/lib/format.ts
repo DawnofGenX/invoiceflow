@@ -26,6 +26,8 @@ export function fmtDateTime(iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
+    hour12: false,
+    hourCycle: "h23",
   });
 }
 
@@ -114,4 +116,115 @@ export function ageLabel(iso: string): string {
 /** Register reference: stable short handle for an invoice uuid. */
 export function shortRef(id: string): string {
   return id.replace(/-/g, "").slice(0, 8).toUpperCase();
+}
+
+const RULE_DECODE_SUMMARY: Record<string, string> = {
+  auto_approve:
+    "Amount sits within the auto-approval threshold (< $500) and passed all checks.",
+  "auto-approve":
+    "Amount sits within the auto-approval threshold (< $500) and passed all checks.",
+  manager:
+    "Amount falls in the $500-$4,999.99 band; routed to a manager for sign-off.",
+  admin:
+    "Amount falls in the $5,000-$9,999.99 band; routed to an administrator for sign-off.",
+  dual: "Amount is $10,000 or more; routed for dual-control approval.",
+  new_vendor:
+    "First invoice recorded for this vendor; no prior baseline exists.",
+  new_vendor_verification:
+    "New vendor requires manual verification before payment can be scheduled.",
+  po_match: "Purchase order verified against the open purchase order register.",
+  po_mismatch:
+    "Referenced purchase order could not be matched to an open PO record.",
+  line_items_match:
+    "Extracted line items match purchase order quantities and unit prices.",
+  line_item_mismatch:
+    "One or more line items differ from the purchase order quantities or prices.",
+  line_sum_mismatch:
+    "Sum of extracted line items does not equal the invoice total.",
+  duplicate_detected:
+    "Duplicate invoice number or matching vendor/amount signature detected.",
+  amount_3x_average:
+    "Invoice amount exceeds 3x this vendor's historical average.",
+  not_an_invoice:
+    "Intake did not classify the uploaded document as a payable invoice.",
+  validation_failed:
+    "One or more validation checks failed; held for human review.",
+  llm_unavailable:
+    "Extraction model was unavailable; deterministic fallback applied at low confidence.",
+  human_approval: "Approved by a human reviewer on the approval desk.",
+  human_rejection: "Rejected and voided by a human reviewer.",
+};
+
+function normalizeWords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function isWordSubsequence(shorter: string[], longer: string[]): boolean {
+  let i = 0;
+  for (let j = 0; j < longer.length && i < shorter.length; j++) {
+    if (shorter[i] === longer[j]) i++;
+  }
+  return i === shorter.length;
+}
+
+function lcsLength(a: string[], b: string[]): number {
+  const m = a.length;
+  const n = b.length;
+  const prev = new Array<number>(n + 1).fill(0);
+  const curr = new Array<number>(n + 1).fill(0);
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      curr[j] =
+        a[i - 1] === b[j - 1]
+          ? prev[j - 1] + 1
+          : Math.max(prev[j], curr[j - 1]);
+    }
+    for (let j = 0; j <= n; j++) prev[j] = curr[j];
+  }
+  return prev[n];
+}
+
+function areNearDuplicateReasons(aText: string, bText: string): boolean {
+  const a = normalizeWords(aText);
+  const b = normalizeWords(bText);
+  if (a.length === 0 || b.length === 0) return false;
+  const joinedA = a.join(" ");
+  const joinedB = b.join(" ");
+  if (joinedA.startsWith(joinedB) || joinedB.startsWith(joinedA)) return true;
+  if (isWordSubsequence(a, b) || isWordSubsequence(b, a)) return true;
+  const common = lcsLength(a, b);
+  return common >= 5 && common / Math.min(a.length, b.length) >= 0.7;
+}
+
+/**
+ * Avoid printing a generic decoded rule sentence right above an identical or
+ * more specific reasoning line; keep the more specific sentence only.
+ */
+export function resolveRuleTraceDisplay(
+  rule: string | null,
+  reasoning: string | null | undefined,
+): { decode: boolean; reasoning: string | null } {
+  const trimmed = reasoning?.trim() || null;
+  if (!trimmed || !rule) {
+    return { decode: Boolean(rule), reasoning: trimmed };
+  }
+  const decoded =
+    RULE_DECODE_SUMMARY[rule] ?? `Rule "${rule.replace(/[_-]+/g, " ")}" fired.`;
+  if (!areNearDuplicateReasons(decoded, trimmed)) {
+    return { decode: true, reasoning: trimmed };
+  }
+  const decodedWords = normalizeWords(decoded);
+  const reasonWords = normalizeWords(trimmed);
+  if (
+    isWordSubsequence(reasonWords, decodedWords) &&
+    !isWordSubsequence(decodedWords, reasonWords)
+  ) {
+    return { decode: true, reasoning: null };
+  }
+  return { decode: false, reasoning: trimmed };
 }

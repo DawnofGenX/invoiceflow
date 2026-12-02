@@ -5,6 +5,7 @@ import {
   fmtDateTime,
   fmtMoney,
   fmtStamp,
+  resolveRuleTraceDisplay,
   shortRef,
 } from "@/lib/format";
 import { EncodedLine } from "@/components/EncodedLine";
@@ -137,6 +138,7 @@ export default function ConfirmationSlip({
   const seed = invoiceId ?? reference;
   const tone = sealToneForStatus(status);
   const code = sealCode(primaryRule, resolvedConf, seed);
+  const ruleTrace = resolveRuleTraceDisplay(primaryRule, primary?.reasoning);
 
   return (
     <PaperPanel
@@ -193,8 +195,8 @@ export default function ConfirmationSlip({
             <RuleTrace
               rule={primaryRule}
               confidence={resolvedConf}
-              reasoning={primary?.reasoning ?? null}
-              decode
+              reasoning={ruleTrace.reasoning}
+              decode={ruleTrace.decode}
             />
           </div>
 
@@ -208,16 +210,23 @@ export default function ConfirmationSlip({
           {entries.length === 0 ? (
             <p className="px-4 py-5 text-[12.5px] text-ink-2">{emptyNote}</p>
           ) : (
-            <ol>
-              {entries.map((e, i) => (
-                <DecisionLine
-                  key={e.id ?? i}
-                  entry={e}
-                  index={i}
-                  seedPrefix={seed}
-                />
-              ))}
-            </ol>
+            <div
+              role="region"
+              aria-label="Decision lines, scrolls vertically"
+              tabIndex={0}
+              className="max-h-[min(60vh,420px)] overflow-y-auto"
+            >
+              <ol>
+                {entries.map((e, i) => (
+                  <DecisionLine
+                    key={e.id ?? i}
+                    entry={e}
+                    index={i}
+                    seedPrefix={seed}
+                  />
+                ))}
+              </ol>
+            </div>
           )}
         </>
       )}
