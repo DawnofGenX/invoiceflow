@@ -1,0 +1,137 @@
+{
+  "slice": "real-world OOD (out-of-distribution)",
+  "provenance": "Public real invoices from the invoice2data project's parsing fixtures (github.com/invoice-x/invoice2data, tests/compare/*.pdf), copied verbatim and never regenerated. These are documents produced by real billing systems in five countries, not corpus generators, so they are scored separately from the synthetic corpus and never mixed into its aggregate.",
+  "labeling": "Hand-labeled 2026-12-02 by reading the PDF text layer with pdftotext -layout. Each label cites the printed string it came from. Where a value could not be resolved by hand it is null and the note says so — a null is not scored, so an unlabeled field can never flatter the extractor.",
+  "labeler": "hermes (research engineer, single labeler, no second annotator — reported as a limitation)",
+  "entries": [
+    {
+      "file": "real/real-aws-42183017.pdf",
+      "document_type": "invoice",
+      "fields": {
+        "vendor_name": "Amazon Web Services",
+        "invoice_number": "42183017",
+        "amount": 4.11,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2014-08-03",
+        "due_date": "2014-08-03",
+        "po_number": null
+      },
+      "evidence": {
+        "invoice_number": "Invoice Number: 42183017",
+        "amount": "TOTAL AMOUNT DUE ON August 3 , 2014 $4.11",
+        "invoice_date": "Invoice Date: August 3 , 2014",
+        "vendor_name": "Amazon Web Services (masthead)"
+      },
+      "notes": "US cloud invoice, USD, no VAT line on the summary page — tax_amount left null.",
+      "expect": { "outcome": "hold_review", "reason": "vendor absent from the vendor master" }
+    },
+    {
+      "file": "real/real-coolblue-993548900.pdf",
+      "document_type": "invoice",
+      "fields": {
+        "vendor_name": "Coolblue B.V.",
+        "invoice_number": "993548900",
+        "amount": 717.97,
+        "currency": "EUR",
+        "tax_amount": 124.61,
+        "invoice_date": "2014-04-19",
+        "due_date": null,
+        "po_number": null
+      },
+      "evidence": {
+        "invoice_number": "Factuurnummer: 993548900",
+        "amount": "Totaal € 717,97 (Exclusief BTW € 593,36 + BTW 21% € 124,61)",
+        "invoice_date": "Factuurdatum: 19 april 2014"
+      },
+      "notes": "Dutch invoice in Dutch; date is written as '19 april 2014' (DMY, month spelled in Dutch).",
+      "expect": { "outcome": "hold_review", "reason": "vendor absent from the vendor master" }
+    },
+    {
+      "file": "real/real-qualityhosting-30064443.pdf",
+      "document_type": "invoice",
+      "fields": {
+        "vendor_name": "QualityHosting AG",
+        "invoice_number": "30064443",
+        "amount": 34.73,
+        "currency": "EUR",
+        "tax_amount": null,
+        "invoice_date": "2014-05-07",
+        "due_date": "2014-05-21",
+        "po_number": null
+      },
+      "evidence": {
+        "invoice_number": "Rechnungsnr. 30064443",
+        "amount": "Total EUR 34,73",
+        "invoice_date": "Rechnungsdatum 7. Mai 2014",
+        "due_date": "Zahlungsziel 21.05.14"
+      },
+      "notes": "German invoice, 2 pages; decimal comma; the printed Total EUR 34,73 is the only resolved total and the VAT amount is not broken out on page 2, so tax_amount is null.",
+      "expect": { "outcome": "hold_review", "reason": "vendor absent from the vendor master" }
+    },
+    {
+      "file": "real/real-flipkart-blr-wfld20151000982590.pdf",
+      "document_type": "invoice",
+      "fields": {
+        "vendor_name": "WS Retail Services Pvt. Ltd.",
+        "invoice_number": "BLR_WFLD20151000982590",
+        "amount": 319.00,
+        "currency": "INR",
+        "tax_amount": 40.39,
+        "invoice_date": "2015-10-20",
+        "due_date": null,
+        "po_number": null
+      },
+      "evidence": {
+        "invoice_number": "Invoice No : # BLR_WFLD20151000982590",
+        "amount": "Grand Total 319.00",
+        "invoice_date": "Invoice Date: 20-10-2015",
+        "tax_amount": "Total row: Tax 40.39"
+      },
+      "notes": "Indian retail invoice, INR as 'Rs', number carries a leading '#' and an underscore.",
+      "expect": { "outcome": "hold_review", "reason": "vendor absent from the vendor master" }
+    },
+    {
+      "file": "real/real-free-facture-562044387.pdf",
+      "document_type": "invoice",
+      "fields": {
+        "vendor_name": "Free",
+        "invoice_number": "562044387",
+        "amount": 29.99,
+        "currency": "EUR",
+        "tax_amount": 5.00,
+        "invoice_date": "2015-07-02",
+        "due_date": "2015-07-05",
+        "po_number": null
+      },
+      "evidence": {
+        "invoice_number": "Facture n°562044387 du 02 Juillet 2015",
+        "amount": "Total facture ... Montant EUR TTC 29.99",
+        "invoice_date": "du 02 Juillet 2015",
+        "due_date": "Date limite de paiement le 05 Juillet 2015"
+      },
+      "notes": "French telecom invoice; the vendor name is the single word 'Free' — the hardest vendor name in the slice.",
+      "expect": { "outcome": "hold_review", "reason": "vendor absent from the vendor master" }
+    },
+    {
+      "file": "real/real-oyo-receipt-ibzy2087.pdf",
+      "document_type": "payment_receipt",
+      "fields": {
+        "vendor_name": "Oravel Stays Pvt. Ltd.",
+        "invoice_number": null,
+        "amount": 1939.0,
+        "currency": "INR",
+        "tax_amount": null,
+        "invoice_date": "2017-12-31",
+        "due_date": null,
+        "po_number": null
+      },
+      "evidence": {
+        "amount": "Grand Total Rs 1939",
+        "document_type": "PAYMENT RECEIPT ... Booking ID IBZY2087 ... ask Hotel for invoice at the time of check-out"
+      },
+      "notes": "Negative control from the real world: a hotel payment receipt that is explicitly not an invoice ('Please ask Hotel for invoice at the time of check-out'). invoice_number is null because the booking ID is not an invoice number and must not be scored as one.",
+      "expect": { "outcome": "reject", "reason": "not an invoice" }
+    }
+  ]
+}

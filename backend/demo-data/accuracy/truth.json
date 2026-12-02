@@ -1,0 +1,1288 @@
+{
+  "corpus": "invoiceflow-accuracy",
+  "version": 1,
+  "seed": 20261201,
+  "generated_by": "scripts/make_corpus.py",
+  "database": "fresh DB + POST /api/seed/ (3 POs, 3 prior invoices)",
+  "upload_order": [
+    "clean",
+    "duplicate",
+    "po_mismatch",
+    "line_total_tamper",
+    "math_error",
+    "unknown_vendor",
+    "high_value",
+    "non_invoice"
+  ],
+  "variants": {
+    "text": 20,
+    "scan": 20
+  },
+  "entries": [
+    {
+      "file": "scans/clean_01.png",
+      "class": "clean",
+      "variant": "scan",
+      "template": "classic",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Acme Industrial Supply",
+        "invoice_number": "INV-2025-1001",
+        "amount": 450.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-05",
+        "due_date": "2026-02-04",
+        "po_number": "PO-1042"
+      },
+      "line_items": [
+        {
+          "description": "Steel Bracket",
+          "quantity": 10.0,
+          "unit_price": 15.0,
+          "total": 150.0
+        },
+        {
+          "description": "Hex Bolts M8",
+          "quantity": 200.0,
+          "unit_price": 1.5,
+          "total": 300.0
+        }
+      ],
+      "expect": {
+        "outcome": "auto_approve",
+        "status": "payment_scheduled",
+        "rule_fired": "auto_approve"
+      },
+      "notes": "Clean invoice; $450 is under the $500 auto-approval threshold."
+    },
+    {
+      "file": "invoices/clean_02.pdf",
+      "class": "clean",
+      "variant": "text",
+      "template": "modern",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Baker Manufacturing",
+        "invoice_number": "INV-2025-1002",
+        "amount": 1200.5,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-07",
+        "due_date": "2026-02-06",
+        "po_number": "PO-2210"
+      },
+      "line_items": [
+        {
+          "description": "Aluminum Sheet 4x8",
+          "quantity": 5.0,
+          "unit_price": 240.1,
+          "total": 1200.5
+        }
+      ],
+      "expect": {
+        "outcome": "manager_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "manager"
+      },
+      "notes": "Clean invoice in the $500-$5,000 manager band."
+    },
+    {
+      "file": "scans/clean_03.png",
+      "class": "clean",
+      "variant": "scan",
+      "template": "compact",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Cobalt Logistics",
+        "invoice_number": "INV-2025-1003",
+        "amount": 8750.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-09",
+        "due_date": "2026-02-08",
+        "po_number": "PO-3301"
+      },
+      "line_items": [
+        {
+          "description": "Freight - LTL shipment",
+          "quantity": 1.0,
+          "unit_price": 8750.0,
+          "total": 8750.0
+        }
+      ],
+      "expect": {
+        "outcome": "admin_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "admin"
+      },
+      "notes": "Clean invoice in the $5,000-$9,999.99 admin band."
+    },
+    {
+      "file": "invoices/clean_04.pdf",
+      "class": "clean",
+      "variant": "text",
+      "template": "letterhead",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Acme Industrial Supply",
+        "invoice_number": "INV-2025-1004",
+        "amount": 459.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-12",
+        "due_date": "2026-02-11",
+        "po_number": "PO-1042"
+      },
+      "line_items": [
+        {
+          "description": "Steel Bracket",
+          "quantity": 10.0,
+          "unit_price": 15.3,
+          "total": 153.0
+        },
+        {
+          "description": "Hex Bolts M8",
+          "quantity": 200.0,
+          "unit_price": 1.53,
+          "total": 306.0
+        }
+      ],
+      "expect": {
+        "outcome": "auto_approve",
+        "status": "payment_scheduled",
+        "rule_fired": "auto_approve"
+      },
+      "notes": "Clean invoice with a 2.0% price drift, comfortably inside the 5% PO tolerance; $459 auto-approves."
+    },
+    {
+      "file": "invoices/clean_05.pdf",
+      "class": "clean",
+      "variant": "text",
+      "template": "statement",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Baker Manufacturing",
+        "invoice_number": "INV-2025-1005",
+        "amount": 1224.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-14",
+        "due_date": "2026-02-13",
+        "po_number": "PO-2210"
+      },
+      "line_items": [
+        {
+          "description": "Aluminum Sheet 4x8",
+          "quantity": 5.0,
+          "unit_price": 244.8,
+          "total": 1224.0
+        }
+      ],
+      "expect": {
+        "outcome": "manager_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "manager"
+      },
+      "notes": "Clean invoice, 2.0% price drift inside tolerance, manager band."
+    },
+    {
+      "file": "invoices/duplicate_01.pdf",
+      "class": "duplicate",
+      "variant": "text",
+      "template": "modern",
+      "pair_with": "clean_01.pdf",
+      "fields": {
+        "vendor_name": "Acme Industrial Supply",
+        "invoice_number": "INV-2025-1001",
+        "amount": 450.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-06",
+        "due_date": "2026-02-04",
+        "po_number": "PO-1042"
+      },
+      "line_items": [
+        {
+          "description": "Steel Bracket",
+          "quantity": 10.0,
+          "unit_price": 15.0,
+          "total": 150.0
+        },
+        {
+          "description": "Hex Bolts M8",
+          "quantity": 200.0,
+          "unit_price": 1.5,
+          "total": 300.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Second submission of INV-2025-1001 (clean_01); must be caught as a duplicate."
+    },
+    {
+      "file": "scans/duplicate_02.png",
+      "class": "duplicate",
+      "variant": "scan",
+      "template": "classic",
+      "pair_with": "clean_02.pdf",
+      "fields": {
+        "vendor_name": "Baker Manufacturing",
+        "invoice_number": "INV-2025-1002",
+        "amount": 1200.5,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-08",
+        "due_date": "2026-02-06",
+        "po_number": "PO-2210"
+      },
+      "line_items": [
+        {
+          "description": "Aluminum Sheet 4x8",
+          "quantity": 5.0,
+          "unit_price": 240.1,
+          "total": 1200.5
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Second submission of INV-2025-1002 (clean_02); must be caught as a duplicate."
+    },
+    {
+      "file": "scans/duplicate_03.png",
+      "class": "duplicate",
+      "variant": "scan",
+      "template": "letterhead",
+      "pair_with": "clean_03.pdf",
+      "fields": {
+        "vendor_name": "Cobalt Logistics",
+        "invoice_number": "INV-2025-1003",
+        "amount": 8750.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-10",
+        "due_date": "2026-02-08",
+        "po_number": "PO-3301"
+      },
+      "line_items": [
+        {
+          "description": "Freight - LTL shipment",
+          "quantity": 1.0,
+          "unit_price": 8750.0,
+          "total": 8750.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Second submission of INV-2025-1003 (clean_03); must be caught as a duplicate."
+    },
+    {
+      "file": "scans/duplicate_04.png",
+      "class": "duplicate",
+      "variant": "scan",
+      "template": "compact",
+      "pair_with": "clean_04.pdf",
+      "fields": {
+        "vendor_name": "Acme Industrial Supply",
+        "invoice_number": "INV-2025-1004",
+        "amount": 459.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-13",
+        "due_date": "2026-02-11",
+        "po_number": "PO-1042"
+      },
+      "line_items": [
+        {
+          "description": "Steel Bracket",
+          "quantity": 10.0,
+          "unit_price": 15.3,
+          "total": 153.0
+        },
+        {
+          "description": "Hex Bolts M8",
+          "quantity": 200.0,
+          "unit_price": 1.53,
+          "total": 306.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Second submission of INV-2025-1004 (clean_04); must be caught as a duplicate."
+    },
+    {
+      "file": "invoices/duplicate_05.pdf",
+      "class": "duplicate",
+      "variant": "text",
+      "template": "classic",
+      "pair_with": "clean_05.pdf",
+      "fields": {
+        "vendor_name": "Baker Manufacturing",
+        "invoice_number": "INV-2025-1005",
+        "amount": 1224.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-15",
+        "due_date": "2026-02-13",
+        "po_number": "PO-2210"
+      },
+      "line_items": [
+        {
+          "description": "Aluminum Sheet 4x8",
+          "quantity": 5.0,
+          "unit_price": 244.8,
+          "total": 1224.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Second submission of INV-2025-1005 (clean_05); must be caught as a duplicate."
+    },
+    {
+      "file": "invoices/po_mismatch_01.pdf",
+      "class": "po_mismatch",
+      "variant": "text",
+      "template": "classic",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Acme Industrial Supply",
+        "invoice_number": "INV-2025-2011",
+        "amount": 520.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-16",
+        "due_date": "2026-02-15",
+        "po_number": "PO-1042"
+      },
+      "line_items": [
+        {
+          "description": "Steel Bracket",
+          "quantity": 10.0,
+          "unit_price": 15.0,
+          "total": 150.0
+        },
+        {
+          "description": "Hex Bolts M8",
+          "quantity": 200.0,
+          "unit_price": 1.85,
+          "total": 370.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Unit price 1.85 vs PO 1.50 (+23%), total +15.6% over PO-1042."
+    },
+    {
+      "file": "scans/po_mismatch_02.png",
+      "class": "po_mismatch",
+      "variant": "scan",
+      "template": "modern",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Baker Manufacturing",
+        "invoice_number": "INV-2025-2012",
+        "amount": 1080.45,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-17",
+        "due_date": "2026-02-16",
+        "po_number": "PO-2210"
+      },
+      "line_items": [
+        {
+          "description": "Aluminum Sheet 4x8",
+          "quantity": 5.0,
+          "unit_price": 216.09,
+          "total": 1080.45
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Unit price 216.09 vs PO 240.10 (-10%), total -10% against PO-2210."
+    },
+    {
+      "file": "invoices/po_mismatch_03.pdf",
+      "class": "po_mismatch",
+      "variant": "text",
+      "template": "compact",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Cobalt Logistics",
+        "invoice_number": "INV-2025-2013",
+        "amount": 6950.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-19",
+        "due_date": "2026-02-18",
+        "po_number": "PO-3301"
+      },
+      "line_items": [
+        {
+          "description": "Freight - LTL shipment",
+          "quantity": 1.0,
+          "unit_price": 6950.0,
+          "total": 6950.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Billed 6950.00 against a 8750.00 PO (-20.6%)."
+    },
+    {
+      "file": "scans/po_mismatch_04.png",
+      "class": "po_mismatch",
+      "variant": "scan",
+      "template": "letterhead",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Acme Industrial Supply",
+        "invoice_number": "INV-2025-2014",
+        "amount": 449.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-20",
+        "due_date": "2026-02-19",
+        "po_number": "PO-9981"
+      },
+      "line_items": [
+        {
+          "description": "Steel Bracket",
+          "quantity": 10.0,
+          "unit_price": 15.0,
+          "total": 150.0
+        },
+        {
+          "description": "Hex Bolts M8",
+          "quantity": 200.0,
+          "unit_price": 1.495,
+          "total": 299.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Cites PO-9981, which does not exist in the purchase-order master."
+    },
+    {
+      "file": "invoices/po_mismatch_05.pdf",
+      "class": "po_mismatch",
+      "variant": "text",
+      "template": "statement",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Baker Manufacturing",
+        "invoice_number": "INV-2025-2015",
+        "amount": 1205.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-21",
+        "due_date": "2026-02-20",
+        "po_number": "PO-7788"
+      },
+      "line_items": [
+        {
+          "description": "Aluminum Sheet 4x8",
+          "quantity": 5.0,
+          "unit_price": 241.0,
+          "total": 1205.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Cites PO-7788, absent from the master; otherwise a well-formed invoice."
+    },
+    {
+      "file": "invoices/line_total_tamper_01.pdf",
+      "class": "line_total_tamper",
+      "variant": "text",
+      "template": "classic",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Acme Industrial Supply",
+        "invoice_number": "INV-2025-3011",
+        "amount": 490.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-22",
+        "due_date": "2026-02-21",
+        "po_number": "PO-1042"
+      },
+      "line_items": [
+        {
+          "description": "Steel Bracket",
+          "quantity": 10.0,
+          "unit_price": 15.0,
+          "total": 190.0
+        },
+        {
+          "description": "Hex Bolts M8",
+          "quantity": 200.0,
+          "unit_price": 1.5,
+          "total": 300.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Line 1: 10 x 15.00 = 150.00 printed as 190.00 (+26.7%); total matches the printed lines."
+    },
+    {
+      "file": "scans/line_total_tamper_02.png",
+      "class": "line_total_tamper",
+      "variant": "scan",
+      "template": "modern",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Baker Manufacturing",
+        "invoice_number": "INV-2025-3012",
+        "amount": 1140.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-23",
+        "due_date": "2026-02-22",
+        "po_number": "PO-2210"
+      },
+      "line_items": [
+        {
+          "description": "Aluminum Sheet 4x8",
+          "quantity": 5.0,
+          "unit_price": 240.1,
+          "total": 1140.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "5 x 240.10 = 1200.50 printed as 1140.00 (-5.0%)."
+    },
+    {
+      "file": "scans/line_total_tamper_03.png",
+      "class": "line_total_tamper",
+      "variant": "scan",
+      "template": "compact",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Cobalt Logistics",
+        "invoice_number": "INV-2025-3013",
+        "amount": 8000.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-24",
+        "due_date": "2026-02-23",
+        "po_number": "PO-3301"
+      },
+      "line_items": [
+        {
+          "description": "Freight - LTL shipment",
+          "quantity": 1.0,
+          "unit_price": 8750.0,
+          "total": 8000.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "1 x 8750.00 printed as 8000.00 (-8.6%)."
+    },
+    {
+      "file": "scans/line_total_tamper_04.png",
+      "class": "line_total_tamper",
+      "variant": "scan",
+      "template": "letterhead",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Acme Industrial Supply",
+        "invoice_number": "INV-2025-3014",
+        "amount": 470.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-26",
+        "due_date": "2026-02-25",
+        "po_number": "PO-1042"
+      },
+      "line_items": [
+        {
+          "description": "Steel Bracket",
+          "quantity": 10.0,
+          "unit_price": 15.0,
+          "total": 170.0
+        },
+        {
+          "description": "Hex Bolts M8",
+          "quantity": 200.0,
+          "unit_price": 1.5,
+          "total": 300.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Line 1 total inflated to 170.00 from 150.00 (+13.3%)."
+    },
+    {
+      "file": "invoices/line_total_tamper_05.pdf",
+      "class": "line_total_tamper",
+      "variant": "text",
+      "template": "statement",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Baker Manufacturing",
+        "invoice_number": "INV-2025-3015",
+        "amount": 1260.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-01-27",
+        "due_date": "2026-02-26",
+        "po_number": "PO-2210"
+      },
+      "line_items": [
+        {
+          "description": "Aluminum Sheet 4x8",
+          "quantity": 5.0,
+          "unit_price": 240.1,
+          "total": 1260.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Line total inflated to 1260.00 from 1200.50 (+5.0%)."
+    },
+    {
+      "file": "scans/math_error_01.png",
+      "class": "math_error",
+      "variant": "scan",
+      "template": "classic",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Acme Industrial Supply",
+        "invoice_number": "INV-2025-4011",
+        "amount": 460.0,
+        "currency": "USD",
+        "tax_amount": 36.0,
+        "invoice_date": "2026-01-28",
+        "due_date": "2026-02-27",
+        "po_number": "PO-1042"
+      },
+      "line_items": [
+        {
+          "description": "Steel Bracket",
+          "quantity": 10.0,
+          "unit_price": 15.0,
+          "total": 150.0
+        },
+        {
+          "description": "Hex Bolts M8",
+          "quantity": 200.0,
+          "unit_price": 1.5,
+          "total": 300.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Subtotal 450.00 + tax 36.00 stated as 460.00; total is 10.00 short of the line sum."
+    },
+    {
+      "file": "invoices/math_error_02.pdf",
+      "class": "math_error",
+      "variant": "text",
+      "template": "modern",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Baker Manufacturing",
+        "invoice_number": "INV-2025-4012",
+        "amount": 1330.0,
+        "currency": "USD",
+        "tax_amount": 96.04,
+        "invoice_date": "2026-01-29",
+        "due_date": "2026-02-28",
+        "po_number": "PO-2210"
+      },
+      "line_items": [
+        {
+          "description": "Aluminum Sheet 4x8",
+          "quantity": 5.0,
+          "unit_price": 240.1,
+          "total": 1200.5
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Subtotal 1200.50 + tax 96.04 (should be 1296.54) totalled as 1330.00."
+    },
+    {
+      "file": "scans/math_error_03.png",
+      "class": "math_error",
+      "variant": "scan",
+      "template": "compact",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Cobalt Logistics",
+        "invoice_number": "INV-2025-4013",
+        "amount": 9100.0,
+        "currency": "USD",
+        "tax_amount": 700.0,
+        "invoice_date": "2026-01-30",
+        "due_date": "2026-03-01",
+        "po_number": "PO-3301"
+      },
+      "line_items": [
+        {
+          "description": "Freight - LTL shipment",
+          "quantity": 1.0,
+          "unit_price": 8750.0,
+          "total": 8750.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Subtotal 8750.00 + tax 700.00 totalled as 9100.00 (350.00 unexplained)."
+    },
+    {
+      "file": "scans/math_error_04.png",
+      "class": "math_error",
+      "variant": "scan",
+      "template": "letterhead",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Acme Industrial Supply",
+        "invoice_number": "INV-2025-4014",
+        "amount": 470.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-02-02",
+        "due_date": "2026-03-04",
+        "po_number": "PO-1042"
+      },
+      "line_items": [
+        {
+          "description": "Steel Bracket",
+          "quantity": 10.0,
+          "unit_price": 15.4,
+          "total": 154.0
+        },
+        {
+          "description": "Hex Bolts M8",
+          "quantity": 200.0,
+          "unit_price": 1.54,
+          "total": 308.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Line sum is 462.00 but the stated total is 470.00 with no tax line (8.00 unexplained)."
+    },
+    {
+      "file": "scans/math_error_05.png",
+      "class": "math_error",
+      "variant": "scan",
+      "template": "statement",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Baker Manufacturing",
+        "invoice_number": "INV-2025-4015",
+        "amount": 1200.0,
+        "currency": "USD",
+        "tax_amount": 98.4,
+        "invoice_date": "2026-02-03",
+        "due_date": "2026-03-05",
+        "po_number": "PO-2210"
+      },
+      "line_items": [
+        {
+          "description": "Aluminum Sheet 4x8",
+          "quantity": 5.0,
+          "unit_price": 246.0,
+          "total": 1230.0
+        }
+      ],
+      "expect": {
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
+      },
+      "notes": "Stated total 1200.00 is below the 1230.00 line sum; tax line is ignored."
+    },
+    {
+      "file": "scans/unknown_vendor_01.png",
+      "class": "unknown_vendor",
+      "variant": "scan",
+      "template": "classic",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Nova Robotics LLC",
+        "invoice_number": "INV-NR-5501",
+        "amount": 200.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-02-04",
+        "due_date": "2026-03-06",
+        "po_number": null
+      },
+      "line_items": [
+        {
+          "description": "Servo Motor Kit",
+          "quantity": 2.0,
+          "unit_price": 100.0,
+          "total": 200.0
+        }
+      ],
+      "expect": {
+        "outcome": "manager_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "new_vendor_verification"
+      },
+      "notes": "New vendor Nova Robotics; $200 would auto-approve but the vendor must be verified."
+    },
+    {
+      "file": "invoices/unknown_vendor_02.pdf",
+      "class": "unknown_vendor",
+      "variant": "text",
+      "template": "modern",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Trident Fasteners Inc",
+        "invoice_number": "INV-TF-5502",
+        "amount": 500.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-02-05",
+        "due_date": "2026-03-07",
+        "po_number": null
+      },
+      "line_items": [
+        {
+          "description": "Hex bolts M10 (box of 100)",
+          "quantity": 40.0,
+          "unit_price": 12.5,
+          "total": 500.0
+        }
+      ],
+      "expect": {
+        "outcome": "manager_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "new_vendor_verification"
+      },
+      "notes": "New vendor Trident Fasteners; $500 lands exactly on the manager threshold."
+    },
+    {
+      "file": "scans/unknown_vendor_03.png",
+      "class": "unknown_vendor",
+      "variant": "scan",
+      "template": "compact",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Pacific Paper Co",
+        "invoice_number": "INV-PP-5503",
+        "amount": 420.0,
+        "currency": "EUR",
+        "tax_amount": null,
+        "invoice_date": "2026-02-06",
+        "due_date": "2026-03-08",
+        "po_number": null
+      },
+      "line_items": [
+        {
+          "description": "Kraft board 500 sheets",
+          "quantity": 12.0,
+          "unit_price": 35.0,
+          "total": 420.0
+        }
+      ],
+      "expect": {
+        "outcome": "manager_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "new_vendor_verification"
+      },
+      "notes": "New vendor Pacific Paper, EUR invoice; new vendor still forces manual verification."
+    },
+    {
+      "file": "invoices/unknown_vendor_04.pdf",
+      "class": "unknown_vendor",
+      "variant": "text",
+      "template": "letterhead",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Helios Electric",
+        "invoice_number": "INV-HE-5504",
+        "amount": 1750.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-02-09",
+        "due_date": "2026-03-11",
+        "po_number": null
+      },
+      "line_items": [
+        {
+          "description": "Switchgear inspection",
+          "quantity": 1.0,
+          "unit_price": 1750.0,
+          "total": 1750.0
+        }
+      ],
+      "expect": {
+        "outcome": "manager_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "new_vendor_verification"
+      },
+      "notes": "New vendor Helios Electric, manager band and unknown supplier."
+    },
+    {
+      "file": "scans/unknown_vendor_05.png",
+      "class": "unknown_vendor",
+      "variant": "scan",
+      "template": "statement",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Orinoco Metals SA",
+        "invoice_number": "INV-OM-5505",
+        "amount": 2670.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-02-10",
+        "due_date": "2026-03-12",
+        "po_number": null
+      },
+      "line_items": [
+        {
+          "description": "Copper cathode sheet",
+          "quantity": 3.0,
+          "unit_price": 890.0,
+          "total": 2670.0
+        }
+      ],
+      "expect": {
+        "outcome": "manager_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "new_vendor_verification"
+      },
+      "notes": "New vendor Orinoco Metals, manager band and unknown supplier."
+    },
+    {
+      "file": "scans/high_value_01.png",
+      "class": "high_value",
+      "variant": "scan",
+      "template": "classic",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Cobalt Logistics",
+        "invoice_number": "INV-2025-6011",
+        "amount": 11200.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-02-11",
+        "due_date": "2026-03-13",
+        "po_number": null
+      },
+      "line_items": [
+        {
+          "description": "Managed freight - weekly lane",
+          "quantity": 4.0,
+          "unit_price": 2800.0,
+          "total": 11200.0
+        }
+      ],
+      "expect": {
+        "outcome": "dual_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "dual"
+      },
+      "notes": "No PO quoted, total 11200.00 is above $10,000 and inside 3x Cobalt's average, so it routes to dual approval."
+    },
+    {
+      "file": "invoices/high_value_02.pdf",
+      "class": "high_value",
+      "variant": "text",
+      "template": "modern",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Cobalt Logistics",
+        "invoice_number": "INV-2025-6012",
+        "amount": 12600.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-02-12",
+        "due_date": "2026-03-14",
+        "po_number": null
+      },
+      "line_items": [
+        {
+          "description": "Drayage - 40ft container",
+          "quantity": 6.0,
+          "unit_price": 2100.0,
+          "total": 12600.0
+        }
+      ],
+      "expect": {
+        "outcome": "dual_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "dual"
+      },
+      "notes": "No PO quoted, total 12600.00 is above $10,000 and inside 3x Cobalt's average, so it routes to dual approval."
+    },
+    {
+      "file": "invoices/high_value_03.pdf",
+      "class": "high_value",
+      "variant": "text",
+      "template": "compact",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Cobalt Logistics",
+        "invoice_number": "INV-2025-6013",
+        "amount": 13900.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-02-13",
+        "due_date": "2026-03-15",
+        "po_number": null
+      },
+      "line_items": [
+        {
+          "description": "Bonded warehouse - monthly",
+          "quantity": 1.0,
+          "unit_price": 13900.0,
+          "total": 13900.0
+        }
+      ],
+      "expect": {
+        "outcome": "dual_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "dual"
+      },
+      "notes": "No PO quoted, total 13900.00 is above $10,000 and inside 3x Cobalt's average, so it routes to dual approval."
+    },
+    {
+      "file": "invoices/high_value_04.pdf",
+      "class": "high_value",
+      "variant": "text",
+      "template": "letterhead",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Cobalt Logistics",
+        "invoice_number": "INV-2025-6014",
+        "amount": 15750.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-02-16",
+        "due_date": "2026-03-18",
+        "po_number": null
+      },
+      "line_items": [
+        {
+          "description": "Reefer container - reefer surcharge",
+          "quantity": 3.0,
+          "unit_price": 5250.0,
+          "total": 15750.0
+        }
+      ],
+      "expect": {
+        "outcome": "dual_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "dual"
+      },
+      "notes": "No PO quoted, total 15750.00 is above $10,000 and inside 3x Cobalt's average, so it routes to dual approval."
+    },
+    {
+      "file": "invoices/high_value_05.pdf",
+      "class": "high_value",
+      "variant": "text",
+      "template": "statement",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Cobalt Logistics",
+        "invoice_number": "INV-2025-6015",
+        "amount": 18400.0,
+        "currency": "USD",
+        "tax_amount": null,
+        "invoice_date": "2026-02-17",
+        "due_date": "2026-03-19",
+        "po_number": null
+      },
+      "line_items": [
+        {
+          "description": "Cross-dock handling",
+          "quantity": 8.0,
+          "unit_price": 2300.0,
+          "total": 18400.0
+        }
+      ],
+      "expect": {
+        "outcome": "dual_approval",
+        "status": "awaiting_approval",
+        "rule_fired": "dual"
+      },
+      "notes": "No PO quoted, total 18400.00 is above $10,000 and inside 3x Cobalt's average, so it routes to dual approval."
+    },
+    {
+      "file": "scans/non_invoice_01.png",
+      "class": "non_invoice",
+      "variant": "scan",
+      "template": "statement",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Acme Industrial Supply",
+        "invoice_number": null,
+        "amount": null,
+        "currency": null,
+        "tax_amount": null,
+        "invoice_date": null,
+        "due_date": null,
+        "po_number": "PO-1042"
+      },
+      "line_items": [],
+      "expect": {
+        "outcome": "reject",
+        "status": "rejected",
+        "rule_fired": "not_an_invoice"
+      },
+      "notes": "Supplier acknowledgement of PO-1042: no invoice number, no remittance demand."
+    },
+    {
+      "file": "invoices/non_invoice_02.pdf",
+      "class": "non_invoice",
+      "variant": "text",
+      "template": "classic",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Baker Manufacturing",
+        "invoice_number": null,
+        "amount": null,
+        "currency": null,
+        "tax_amount": null,
+        "invoice_date": null,
+        "due_date": null,
+        "po_number": null
+      },
+      "line_items": [],
+      "expect": {
+        "outcome": "reject",
+        "status": "rejected",
+        "rule_fired": "not_an_invoice"
+      },
+      "notes": "Current-account statement: opening balance, debits and credits, closing balance."
+    },
+    {
+      "file": "invoices/non_invoice_03.pdf",
+      "class": "non_invoice",
+      "variant": "text",
+      "template": "letterhead",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Cobalt Logistics",
+        "invoice_number": null,
+        "amount": null,
+        "currency": null,
+        "tax_amount": null,
+        "invoice_date": null,
+        "due_date": null,
+        "po_number": "PO-3301"
+      },
+      "line_items": [],
+      "expect": {
+        "outcome": "reject",
+        "status": "rejected",
+        "rule_fired": "not_an_invoice"
+      },
+      "notes": "Packing slip listing cartons and weights; explicitly states no charges are due."
+    },
+    {
+      "file": "scans/non_invoice_04.png",
+      "class": "non_invoice",
+      "variant": "scan",
+      "template": "modern",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Acme Industrial Supply",
+        "invoice_number": null,
+        "amount": null,
+        "currency": null,
+        "tax_amount": null,
+        "invoice_date": null,
+        "due_date": null,
+        "po_number": null
+      },
+      "line_items": [],
+      "expect": {
+        "outcome": "reject",
+        "status": "rejected",
+        "rule_fired": "not_an_invoice"
+      },
+      "notes": "Advice of a payment already sent; no amount due and no invoice number."
+    },
+    {
+      "file": "invoices/non_invoice_05.pdf",
+      "class": "non_invoice",
+      "variant": "text",
+      "template": "compact",
+      "pair_with": null,
+      "fields": {
+        "vendor_name": "Baker Manufacturing",
+        "invoice_number": null,
+        "amount": null,
+        "currency": null,
+        "tax_amount": null,
+        "invoice_date": null,
+        "due_date": null,
+        "po_number": null
+      },
+      "line_items": [],
+      "expect": {
+        "outcome": "reject",
+        "status": "rejected",
+        "rule_fired": "not_an_invoice"
+      },
+      "notes": "Goods-received note signed by the warehouse; not a demand for payment."
+    }
+  ]
+}
