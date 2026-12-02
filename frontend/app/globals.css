@@ -1,131 +1,155 @@
 @import "tailwindcss";
 
-/* InvoiceFlow — Confirmation Slip.
-   Pale print ground, ink-green shell, one live signal colour.
-   Colour is reserved for state; the page is otherwise ink on paper. */
-@theme {
-  --color-print: #f2f2ea;
-  --color-print-2: #e9e9df;
-  --color-slip: #fbfbf5;
-  --color-ink: #0f1e1b;
-  --color-ink-soft: #1e312d;
-  --color-ink-mute: #46554f;
-  --color-rail-text: #a9bab3;
-  --color-rule: #d5d7ca;
-  --color-rule-firm: #b3b7a8;
-  /* Control boundaries need 3:1 against the paper (WCAG 1.4.11). */
-  --color-field: #7c8375;
-  --color-settled: #2a6350;
-  --color-settled-soft: #dce6df;
-  --color-hold: #8a5b10;
-  --color-hold-soft: #efe5cb;
-  --color-void: #a23a22;
-  --color-void-soft: #f1dad2;
-  --color-signal: #b4481f;
-
-  --font-sans: var(--font-archivo), system-ui, sans-serif;
-  --font-mono: var(--font-sometype), ui-monospace, monospace;
-}
+/* InvoiceFlow — Security-Print Document Control.
+   Safety-paper ground, check-stock face, magnetic ink, structural green.
+   Colour is reserved for structure and decision state. */
 
 :root {
   color-scheme: light;
+  --paper: #FBFBF6;
+  --ground: #E8EFE6;
+  --ink: #14110F;
+  --ink-2: #4A4239;
+  --ink-3: #7A7168;
+  --rule: #C9CFC2;
+  --rule-paper: #DEDACA;
+  --structure: #1D4D43;
+  --structure-ink: #F3F7F0;
+  --settled: #2C6A57;
+  --settled-wash: #E2EDE5;
+  --hold: #96161C;
+  --hold-wash: #F6E7E4;
+  --caution: #B4762A;
+  --caution-wash: #F7EEDD;
+  --void: #6E655C;
+  --guilloche: #1D4D43;
 }
 
-html {
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+@theme {
+  --color-paper: #FBFBF6;
+  --color-ground: #E8EFE6;
+  --color-ink: #14110F;
+  --color-ink-2: #4A4239;
+  --color-ink-3: #7A7168;
+  --color-rule: #C9CFC2;
+  --color-rule-paper: #DEDACA;
+  --color-structure: #1D4D43;
+  --color-structure-ink: #F3F7F0;
+  --color-settled: #2C6A57;
+  --color-settled-wash: #E2EDE5;
+  --color-hold: #96161C;
+  --color-hold-wash: #F6E7E4;
+  --color-caution: #B4762A;
+  --color-caution-wash: #F7EEDD;
+  --color-void: #6E655C;
+  --color-guilloche: #1D4D43;
+
+  --font-display: var(--font-caslon), Georgia, "Times New Roman", serif;
+  --font-ui: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-caslon), Georgia, "Times New Roman", serif;
 }
 
-body {
-  background: #f2f2ea;
-  color: #0f1e1b;
-  font-family: var(--font-archivo), system-ui, sans-serif;
-  font-size: 13px;
-  line-height: 1.5;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-ui), system-ui, -apple-system, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  ::selection {
+    background: var(--structure);
+    color: var(--structure-ink);
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--structure);
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--structure);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) var(--ground);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--ground);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--rule);
+    border: 2px solid var(--ground);
+  }
 }
 
-/* Browser surfaces carry the world too. */
-::selection {
-  background: #2a6350;
-  color: #fbfbf5;
+/* Main shell container: max 1680px centred, 16px side gutter, 24px at >=1280px. */
+.shell {
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding: 24px 16px;
 }
 
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #0f1e1b;
-  outline-offset: 2px;
+@media (min-width: 1280px) {
+  .shell {
+    padding-inline: 24px;
+  }
 }
 
-input,
-textarea,
-select {
-  caret-color: #b4481f;
-}
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #b3b7a8 #f2f2ea;
-}
-
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: #f2f2ea;
-}
-::-webkit-scrollbar-thumb {
-  background: #b3b7a8;
-  border: 2px solid #f2f2ea;
-}
-
-/* Registers and slips: every numeral is mono and tabular. */
+/* Tabular monospace numerals for registers, amounts, confidences, and seal codes. */
 .num {
-  font-family: var(--font-sometype), ui-monospace, monospace;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
 
-/* Micro label: mono, tracked caps. */
+/* Caps label: 11px, +0.08em tracking, 600 weight. */
 .micro {
-  font-family: var(--font-sometype), ui-monospace, monospace;
-  font-size: 10.5px;
+  font-family: var(--font-ui), system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #46554f;
+  color: var(--ink-2);
 }
 
-/* The one authored motion: a line prints into its fixed cells. */
-@keyframes print-in {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-.printed {
-  animation: print-in 240ms steps(12, end) both;
-}
-
-@keyframes lamp-live {
+/* The one authored motion: a row that changed state holds --caution-wash for 1200ms then fades over 160ms. */
+@keyframes row-changed-tint {
   0%,
-  100% {
-    opacity: 1;
+  88.2% {
+    background-color: var(--caution-wash);
   }
-  50% {
-    opacity: 0.25;
+  100% {
+    background-color: transparent;
   }
 }
 
-.lamp-live {
-  animation: lamp-live 1.2s steps(2, end) infinite;
+.row-changed {
+  animation: row-changed-tint 1360ms ease-out 1 both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .printed,
-  .lamp-live {
+  .row-changed {
     animation: none;
   }
   * {
@@ -133,18 +157,51 @@ select {
   }
 }
 
-/* Ruled field grid: the slip's fixed cells. */
+/* Ruled field grid for document headers. */
 .fieldgrid {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
 }
+
 .fieldgrid > dt {
-  border-bottom: 1px solid #d5d7ca;
+  border-bottom: 1px solid var(--rule-paper);
   padding: 5px 0;
 }
+
 .fieldgrid > dd {
-  border-bottom: 1px solid #d5d7ca;
+  border-bottom: 1px solid var(--rule-paper);
   padding: 5px 0;
   margin: 0;
   min-width: 0;
+}
+
+/* Print stylesheet: hide shell rail/nav, force paper background, keep panels intact. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+  }
+
+  header,
+  nav,
+  footer,
+  .shell-rail,
+  .shell-strip,
+  .no-print {
+    display: none !important;
+  }
+
+  .shell {
+    max-width: none;
+    padding: 0;
+  }
+
+  .paper-panel {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }

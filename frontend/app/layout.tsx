@@ -1,44 +1,71 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Archivo, Sometype_Mono } from "next/font/google";
+import { DM_Mono, Inter_Tight, Libre_Caslon_Display } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import "./globals.css";
 
-const archivo = Archivo({
-  variable: "--font-archivo",
+const libreCaslonDisplay = Libre_Caslon_Display({
+  variable: "--font-caslon",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const interTight = Inter_Tight({
+  variable: "--font-inter",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
 });
 
-const sometype = Sometype_Mono({
-  variable: "--font-sometype",
+const dmMono = DM_Mono({
+  variable: "--font-dm-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
-  title: "InvoiceFlow — Confirmation register for accounts payable",
+  title: "InvoiceFlow — explainable accounts payable",
   description:
-    "Open-source, explainable multi-agent accounts payable. Every decision is printed on the record: reasoning, confidence, and the exact rule that fired.",
+    "Open-source, explainable multi-agent accounts payable. Every decision prints its own engraved seal derived from its rule, confidence, and identity.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html lang="en" className={`${archivo.variable} ${sometype.variable}`}>
-      <body className="flex min-h-dvh flex-col bg-print text-ink antialiased">
+    <html
+      lang="en"
+      className={`${libreCaslonDisplay.variable} ${interTight.variable} ${dmMono.variable}`}
+    >
+      <body className="flex min-h-dvh flex-col bg-ground text-ink antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded-[3px] focus:bg-paper focus:px-3 focus:py-2 focus:font-ui focus:text-[13px] focus:font-medium focus:text-ink"
+        >
+          Skip to main content
+        </a>
         <Suspense
-          fallback={<div className="h-[52px] border-b border-ink bg-ink" />}
+          fallback={
+            <div
+              aria-hidden="true"
+              className="h-[96px] border-b border-rule bg-structure"
+            />
+          }
         >
           <Navbar />
         </Suspense>
-        <main className="flex-1">{children}</main>
-        <footer className="border-t border-rule px-5 py-3 text-[11px] text-ink-mute sm:px-8">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
+        <main id="main-content" className="shell flex-1">
+          {children}
+        </main>
+        <footer className="border-t border-rule px-4 py-3 text-[12px] text-ink-2 lg:px-6 print:hidden">
+          <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-2">
             <span>
-              InvoiceFlow — open-source explainable accounts payable · MIT
-              licensed
+              InvoiceFlow — explainable accounts payable · MIT licensed
             </span>
-            <span className="num">every decision printed, nothing inferred</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-2">
+              every decision sealed on the record
+            </span>
           </div>
         </footer>
       </body>
