@@ -7,7 +7,6 @@ confidence score, and the exact rule that fired — exportable as JSON and PDF.
 
 Live instance (running while you read this, no signup): **<https://hermes-vm.tailfd1655.ts.net>**
 Source: **<https://github.com/DawnofGenX/invoiceflow>**
-Demo video (3:07, unlisted): **<https://youtu.be/jEo6VZnp_DM>**
 
 ## What it does
 
