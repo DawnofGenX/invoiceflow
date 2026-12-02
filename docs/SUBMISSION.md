@@ -7,6 +7,7 @@ confidence score, and the exact rule that fired — exportable as JSON and PDF.
 
 Live instance (running while you read this, no signup): **<https://hermes-vm.tailfd1655.ts.net>**
 Source: **<https://github.com/DawnofGenX/invoiceflow>**
+Demo video (3:07, unlisted): **<https://youtu.be/jEo6VZnp_DM>**
 
 ## What it does
 
@@ -69,12 +70,37 @@ Prove it yourself instead: `docker compose up -d --build`, then
 harness reset enabled) asserting the explainability contract end to end. Backend suite:
 31 tests, offline, `31 passed`.
 
+## Measured accuracy, not claimed accuracy
+
+The wedge claim ("the reasons are correct, not just present") is measured on a corpus we
+built and publish in the repo: 40 invoices across eight defect classes (clean, duplicate,
+PO mismatch, line-total tamper, math error, unknown vendor, high value, non-invoice),
+five each, half rendered as scans through Tesseract and half as text-layer PDFs, with
+`truth.json` written before the pipeline saw them. Real LLM, no stub:
+
+- **Decisions: 40/40 (100%)** — every document reached the pre-registered terminal status.
+- **Extracted fields: 232/240 (96.7%)** exact match; line items 45/45 rows across 35 docs;
+  0 error statuses; mean 10.7 s per document.
+- **Generalization check: 20/20 decisions, 108/111 fields (97.3%)** on a second corpus
+  generated *after* the fixes and never used for tuning.
+
+Four defects found by the corpus were fixed rather than reported: a self-consistent-total
+check separated from the PO price tolerance, a duplicate gate that no longer matches two
+empty amounts, an `invoice_identity` gate that names a document with no payable total, and
+reconciliation of stated tax that the document prints but never adds to the total. Every
+number, the per-class and per-field breakdown, the named misses, and the one truth label we
+revised after the fact are in **`docs/ACCURACY_REPORT.md`** (also as a PDF under
+`backend/demo-data/accuracy/`). Scripts `make_corpus.py`, `accuracy_run.py` and
+`accuracy_score.py` regenerate and re-score the corpus end to end.
+
 ## Built during the sprint
 
-Repo history starts 2026-11-24 (skeleton) through the final e2e-idempotency fix on
-2026-11-28; the full obstacle log — what broke in production and how each fix was
-proven — is `docs/FRICTION_LOG.md`. The full architecture reference is
-`docs/ARCHITECTURE.md`.
+Repo history runs from 2026-11-24 (skeleton) through the final commit on 2026-12-02: the
+pipeline first, then the security-print redesign, the accessibility gate fixes, the four
+accuracy fixes and the tax/due-date reconciliation — all in the public history. The full
+obstacle log — what broke in production and how each fix was proven — is
+`docs/FRICTION_LOG.md`. The full architecture reference is `docs/ARCHITECTURE.md`, and the
+independent UI verification (axe, overflow, console, visual) is `docs/UI_QA_REPORT.md`.
 
 ## Deliberately out of scope
 
