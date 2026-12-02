@@ -531,6 +531,28 @@ async ([ms, factor]) => {
 """
 
 
+SCROLL_DRIFT_JS = """
+async ([ms, delta]) => {
+  const start = window.scrollY;
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const end = Math.max(start, Math.min(start + delta, maxScroll));
+  const span = end - start;
+  if (span < 4) return {from: start, to: start, moved: 0};
+  const t0 = performance.now();
+  await new Promise(resolve => {
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / ms);
+      const eased = 1 - Math.pow(1 - k, 2);
+      window.scrollTo(0, start + span * eased);
+      if (k < 1) requestAnimationFrame(step); else resolve();
+    };
+    requestAnimationFrame(step);
+  });
+  return {from: start, to: Math.round(window.scrollY)};
+}
+"""
+
+
 def nar_seconds(name: str, default: float = 6.0) -> float:
     """Narration length for a scene, so the recorded hold matches the voice-over."""
     if NAR_DIR is None:
@@ -559,6 +581,21 @@ async def drift_hold(page: Page, name: str, lead: float = 2.0,
         await page.wait_for_timeout(ms)
         return None
     log(f"drift {ms}ms on '{name}' -> scale {out.get('scale'):.3f}")
+    return out
+
+
+async def scroll_hold(page: Page, name: str, lead: float = 2.0,
+                      delta: int = 260) -> dict | None:
+    """Hold with a slow scroll instead of a push: a compositor scale clips the
+    page edges, which eats the first characters of the text column."""
+    ms = max(1500, int((nar_seconds(name) - lead) * 1000))
+    try:
+        out = await page.evaluate(SCROLL_DRIFT_JS, [ms, delta])
+    except Exception as exc:  # noqa: BLE001 - never kill a scene
+        log(f"scroll drift failed: {type(exc).__name__}: {exc}")
+        await page.wait_for_timeout(ms)
+        return None
+    log(f"scroll {out.get('from')}->{out.get('to')} over {ms}ms on '{name}'")
     return out
 
 
@@ -834,8 +871,12 @@ async def scene_evidence(runner: SceneRunner, page: Page) -> dict:
     await scroll_steps(page, [0], ms=600)
     await settle(page, 1000)
     await shot(page, runner.out / "shots", "evidence_top")
-    kpi = await push_in_finder(page, AUDIT_KPI_FINDER)
-    await drift_hold(page, "evidence")
+    # No zoom on this page: the evidence screen is a full dashboard, and a zoom
+    # (let alone a push on top of it) clips the first character of every line.
+    # Frame the KPI strip unzoomed, then drift down so the rules table the
+    # narration names arrives while the totals stay on screen.
+    kpi = await push_in_finder(page, AUDIT_KPI_FINDER, zoom=1.06)
+    await scroll_hold(page, "evidence", lead=2.0, delta=60)
     await shot(page, runner.out / "shots", "evidence")
     return {"chars": len(await page.inner_text("body")), "framing": kpi}
 
