@@ -32,6 +32,8 @@ from dead_air import leading_dead_air  # noqa: E402  (local module, needs the pa
 
 FPS = 25
 FADE = 0.3
+TAIL_KEEP_SLACK = 2.0  # scenes longer than narration + this get their idle head cut
+TAIL_KEEP_PAD = 1.0    # seconds of picture kept after the narration ends
 BG = "0xf2f2ea"
 
 # The running order of the demo: the argument, then the proof.
@@ -93,6 +95,7 @@ def main() -> int:
         # scene opens with dead air. Measure it and cut it, otherwise the demo
         # opens on a blank canvas.
         trim = 0
+        trim_s = 0.0
         if item["kind"] == "scene":
             trim, _ = leading_dead_air(str(src))
             trim_s = trim / 25.0
@@ -101,11 +104,20 @@ def main() -> int:
         nar_dur = probe_duration(nar_file) if nar_file.exists() else 0.0
 
         if base is None:                      # a card: its length comes from the narration
-            dur = nar_dur + 0.9 if nar_dur else 5.0
+            dur = nar_dur + 0.25 if nar_dur else 5.0
             hold = 0.0
         else:
             base -= trim_s                    # the dead air is cut from the head
-            dur = max(base, nar_dur + 0.8 if nar_dur else 0.0)
+            # A scene that runs far longer than its narration is mostly the
+            # pipeline thinking in real time. Keep the TAIL (the framed result
+            # is at the end of every scene) and cut the idle head, so the demo
+            # never sits on a still panel for twenty silent seconds.
+            if nar_dur and base > nar_dur + TAIL_KEEP_SLACK:
+                cut = base - (nar_dur + TAIL_KEEP_PAD)
+                trim_s += max(cut, 0.0)
+                trim = round((trim_s) * FPS) if item["kind"] == "scene" else trim
+                base = base - max(cut, 0.0)
+            dur = max(base, nar_dur + 0.3 if nar_dur else 0.0)
             hold = max(dur - base, 0.0)
         segments.append({
             "kind": item["kind"], "name": item["name"], "src": str(src),

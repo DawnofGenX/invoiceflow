@@ -110,9 +110,10 @@ CAMERA_HEADER_GAP = 16  # px between the sticky nav and the framed block
 # The live-run panel: the section whose .micro label says "live run".
 LIVE_RUN_FINDER = """
 () => {
-  const sec = [...document.querySelectorAll('section')].find(s =>
-    (s.querySelector('.micro')?.textContent || '').toLowerCase().includes('live run'));
-  return sec || null;
+  const needle = 'live pipeline stream'.toLowerCase();
+  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+    (e.innerText || '').trim().toLowerCase().includes(needle));
+  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
 }
 """
 
@@ -124,9 +125,10 @@ LIVE_RUN_FINDER = """
 #    lines" and the lines live in the <ol> inside the same <section>.
 RECORD_LINES_FINDER = """
 () => {
-  const h = [...document.querySelectorAll('h2')].find(e =>
-    (e.innerText || '').toLowerCase().includes('decision lines'));
-  return h ? (h.closest('section') || h.parentElement) : null;
+  const needle = 'decision lines'.toLowerCase();
+  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+    (e.innerText || '').trim().toLowerCase().includes(needle));
+  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
 }
 """
 
@@ -136,9 +138,10 @@ RECORD_LINES_FINDER = """
 #     purchase-order match state of every extracted line.
 LINE_ITEMS_FINDER = """
 () => {
-  const h = [...document.querySelectorAll('h2')].find(e =>
-    (e.innerText || '').trim().toLowerCase() === 'line items');
-  return h ? (h.closest('section') || h.parentElement) : null;
+  const needle = 'line items'.toLowerCase();
+  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+    (e.innerText || '').trim().toLowerCase().includes(needle));
+  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
 }
 """
 
@@ -146,9 +149,10 @@ LINE_ITEMS_FINDER = """
 #    sits inside the <li> card that carries vendor, amount and the buttons.
 HELD_CARD_FINDER = """
 () => {
-  const p = [...document.querySelectorAll('p')].find(e =>
-    (e.innerText || '').trim().toLowerCase().includes('reason for hold'));
-  return p ? (p.closest('li') || p.parentElement) : null;
+  const needle = 'routing rule & reason'.toLowerCase();
+  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+    (e.innerText || '').trim().toLowerCase().includes(needle));
+  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
 }
 """
 
@@ -156,9 +160,10 @@ HELD_CARD_FINDER = """
 #    automation, confidence, low confidence) in one bordered row.
 AUDIT_KPI_FINDER = """
 () => {
-  const p = [...document.querySelectorAll('p')].find(e =>
-    (e.innerText || '').trim().toLowerCase() === 'decisions');
-  return p ? (p.closest('.grid') || p.parentElement) : null;
+  const needle = 'total decisions'.toLowerCase();
+  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+    (e.innerText || '').trim().toLowerCase().includes(needle));
+  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
 }
 """
 
@@ -166,18 +171,20 @@ AUDIT_KPI_FINDER = """
 #    printed lines.
 AUDIT_RECENT_FINDER = """
 () => {
-  const h = [...document.querySelectorAll('h2')].find(e =>
-    (e.innerText || '').toLowerCase().includes('recent decisions'));
-  return h ? (h.closest('section') || h.parentElement) : null;
+  const needle = 'recent decisions'.toLowerCase();
+  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+    (e.innerText || '').trim().toLowerCase().includes(needle));
+  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
 }
 """
 
 # 5. The rules-that-fired table on the evidence page.
 AUDIT_RULES_FINDER = """
 () => {
-  const h = [...document.querySelectorAll('h2')].find(e =>
-    (e.innerText || '').toLowerCase().includes('rules that fired'));
-  return h ? (h.closest('section') || h.parentElement) : null;
+  const needle = 'rules that fired'.toLowerCase();
+  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+    (e.innerText || '').trim().toLowerCase().includes(needle));
+  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
 }
 """
 
@@ -488,15 +495,7 @@ async def wait_stream_complete(page: Page, timeout_s: int = 180) -> list[str]:
     while time.time() < deadline:
         try:
             state = await page.evaluate(
-                """() => {
-                    const sec = [...document.querySelectorAll('section')].find(s =>
-                        (s.querySelector('.micro')?.textContent || '').includes('Live run'));
-                    if (!sec) return null;
-                    const status = sec.querySelector('span.micro')?.parentElement?.parentElement?.innerText || '';
-                    const lines = [...sec.querySelectorAll('ol li')].map(li => li.innerText.replace(/\\s+/g, ' ').trim());
-                    return { done: /complete/i.test(status), lines };
-                }"""
-            )
+                "() => { const sec = [...document.querySelectorAll('section')].find(s => (s.querySelector('.micro')?.textContent || '').includes('Live run')); if (sec) { const parent = sec.querySelector('span.micro')?.parentElement?.parentElement; return { done: /complete/i.test((parent?.innerText||'')), lines: [...sec.querySelectorAll('ol li')].map(li => li.innerText.replace(/\\s+/g, ' ').trim()) }; } const micros = [...document.querySelectorAll('span.micro')]; for (const m of micros) { if (/complete|settled|ready/i.test(m.textContent)) { const items = [...document.querySelectorAll('[role=log] li')] ; return items.length > 0 ? { done: true, lines: items.map(li => li.innerText.replace(/\\s+/g, ' ').trim()).filter(Boolean) } : null; } } return null; }")
         except Exception:
             state = None
         if state and state.get("done"):
@@ -621,8 +620,8 @@ async def scene_settle(runner: SceneRunner, page: Page) -> dict:
     await page.set_input_files("input[type=file]", str(sample))
     await settle(page, 800)
     await shot(page, runner.out / "shots", "settle_staged")
-    btn = page.locator("button", has_text=re.compile(r"Process .*invoice", re.I))
-    await human_click(page, btn.first, ms=1200)
+    btn = page.locator("button").filter(has_text=re.compile(r"Intake", re.I)).first
+    await human_click(page, btn, ms=1200)
     lines = await wait_stream_complete(page)
     await settle(page, 1800)
     # Push the camera in so the reasoning is readable at video scale, then
@@ -630,7 +629,8 @@ async def scene_settle(runner: SceneRunner, page: Page) -> dict:
     framing = await push_in(page)
     await settle(page, 1600)
     await shot(page, runner.out / "shots", "settle_stream")
-    link = page.locator("a", has_text=re.compile(r"open record", re.I)).first
+    # Record links carry no label text on the Security-Print UI: select by href.
+    link = page.locator('a[href^="/invoices/"]').first
     href = await link.get_attribute("href")
     runner.state["last_invoice_path"] = href
     return {"sample": sample.name, "stream_lines": lines, "record_path": href,
@@ -678,11 +678,12 @@ async def scene_duplicate(runner: SceneRunner, page: Page) -> dict:
     sample = runner.samples / "sample-duplicate.pdf"
     await page.set_input_files("input[type=file]", str(sample))
     await settle(page, 800)
-    btn = page.locator("button", has_text=re.compile(r"Process .*invoice", re.I))
-    await human_click(page, btn.first, ms=1200)
+    btn = page.locator("button").filter(has_text=re.compile(r"Intake", re.I)).first
+    await human_click(page, btn, ms=1200)
     lines = await wait_stream_complete(page)
     await settle(page, 900)
-    link = page.locator("a", has_text=re.compile(r"open record", re.I)).first
+    # Record links carry no label text on the Security-Print UI: select by href.
+    link = page.locator('a[href^="/invoices/"]').first
     href = await link.get_attribute("href")
     await human_click(page, link, ms=1500)
     await page.wait_for_load_state("domcontentloaded")
@@ -702,8 +703,8 @@ async def scene_hold(runner: SceneRunner, page: Page) -> dict:
     sample = runner.samples / "sample-new-vendor.pdf"
     await page.set_input_files("input[type=file]", str(sample))
     await settle(page, 800)
-    btn = page.locator("button", has_text=re.compile(r"Process .*invoice", re.I))
-    await human_click(page, btn.first, ms=1200)
+    btn = page.locator("button").filter(has_text=re.compile(r"Intake", re.I)).first
+    await human_click(page, btn, ms=1200)
     lines = await wait_stream_complete(page)
     await settle(page, 1500)
     framing = await push_in(page)
