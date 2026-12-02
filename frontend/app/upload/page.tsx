@@ -186,7 +186,7 @@ export default function IntakePage() {
         </h1>
         <p className="mt-1 max-w-[66ch] text-[13.5px] text-ink-2">
           Send one or more instruments into the pipeline. Each document is
-          classified, extracted, checked against five deterministic controls,
+          classified, extracted, checked against six deterministic controls,
           and stamped with its engraved seal.
         </p>
       </div>
@@ -558,7 +558,8 @@ export default function IntakePage() {
               </li>
               <li>
                 <span className="num font-medium text-ink">03 · VALIDATE</span> —
-                Runs five deterministic controls: PO match, line items,
+                Runs six deterministic controls: PO match, line items, document
+                identity,
                 duplicates, math, and anomalies.
               </li>
               <li>

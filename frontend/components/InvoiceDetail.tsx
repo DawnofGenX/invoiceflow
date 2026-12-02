@@ -48,6 +48,7 @@ interface ValidationSpec {
 const VALIDATION_SPECS: ValidationSpec[] = [
   { action: "po_match", label: "Purchase order match" },
   { action: "line_item_compare", label: "Line-item comparison" },
+  { action: "invoice_identity", label: "Document identity" },
   { action: "duplicate_check", label: "Duplicate detection" },
   { action: "amount_verification", label: "Line-sum verification" },
   { action: "anomaly_check", label: "Anomaly & new-vendor check" },
@@ -59,6 +60,8 @@ const FAIL_RULES = new Set([
   "duplicate_detected",
   "line_sum_mismatch",
   "amount_3x_average",
+  "invoice_identity_missing",
+  "tax_not_applied_to_total",
 ]);
 
 function classifyValidationEntry(
@@ -532,10 +535,10 @@ export default function InvoiceDetail({ id }: { id: string }) {
         )}
       </PaperPanel>
 
-      {/* Five Validation Checks */}
+      {/* Six Validation Checks */}
       <PaperPanel
         title="Validation controls"
-        meta="Five deterministic checks run in order before approval routing"
+        meta="Six deterministic checks run in order before approval routing"
         padded={false}
       >
         <ol className="divide-y divide-rule-paper">
