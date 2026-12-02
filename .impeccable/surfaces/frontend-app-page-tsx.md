@@ -19,36 +19,38 @@ Success: fewer re-reads, no invoice stranded, every outcome defensible afterward
 
 ## Chosen direction
 
-Confirmation Slip — every invoice decision printed as a settlement confirmation the clerk can read line
-by line: reference block, rule token, confidence, reasoning, disposition. Memorable moment: an invoice's
-audit lines print into fixed cells in front of the row that just changed, and that row holds a lamp
-until acknowledged.
+Security-Print Document Control — the queue is a book of encoded instruments and every decision prints its own
+engraved seal (guilloche, derived from rule + confidence + identity), so a copied or edited outcome cannot pass.
+Memorable moment: a 96px seal engraves beside the invoice number and the same seal code appears in its encoded line.
+Contract: `docs/DIRECTION.md` (tokens, primitives, IA, refusals).
 
 ## Direction contract
 
-THESIS: The queue is a confirmation register; every decision prints as a confirmation carrying its rule,
-its confidence, and its disposition. Refused: the KPI-card dashboard that reports totals while hiding
-the per-decision why.
+THESIS: The queue is a book of encoded instruments; every decision prints its own engraved seal and that seal is the
+audit evidence. Refused: the KPI-card dashboard, and any payment-execution affordance.
 
-OWN-WORLD: Pale print ground #F1F2EA under a deep ink-green shell #101F1D; settled #2C6A57 and hold
-oxide #B4481F as the only live colours; Archivo for labels and prose, Sometype Mono for references,
-amounts, timestamps, confidences and disposition tokens; 1px ink rules, content at radius 4–6px, no
-shadow on content; a state is a stamped token (AUTO / ACK / HELD / VOID / DONE), never a coloured pill.
+OWN-WORLD: Safety-paper ground #E8EFE6 under premium check-stock panels #FBFBF6; magnetic ink #14110F; structural
+green #1D4D43 (shell rail, primary action, seal); settled #2C6A57, hold #96161C, caution #B4762A as state colours only.
+Libre Caslon Display at 20px and above for titles and headline numbers; Inter Tight for all UI; DM Mono with tabular
+figures for amounts, references, encoded fields, confidences and seal codes. 1px rules, radius 2px, no shadows, no
+texture behind text. A state is a stamped token (AUTO / REVIEW / APPROVAL / SCHEDULED / PAID / REJECT / ERROR).
 
-STORY: The clerk sees what is waiting, opens a row, reads its confirmation lines in fixed order —
-intake, extraction, five validation rules, route — sees the exact rule that fired and the sentence
-explaining it, then approves or leaves it. The transparency report re-uses the same printed lines as
-aggregate evidence.
+STORY: The clerk reads the register (reference, vendor, amount, PO, fired rule, confidence, disposition, age), selects
+a row, and sees the instrument's sealed sheet: encoded header, decision lines in fixed order — intake, extraction, five
+validation rules, route — each with the rule that fired and the sentence explaining it. The transparency report reuses
+the same seals and rule rows as aggregate evidence.
 
-FIRST VIEWPORT: Ink rail across the top: product mark, nav (Queue / Upload / Approvals / Transparency),
-live counts. Under it the pipeline line, bending only at 90°, with stage nodes and an interchange where a
-human must take over. The body is the register: a ruled dense table (reference, vendor, amount, PO, rule
-fired, confidence, disposition, age) on the left two-thirds; the selected invoice's confirmation slip on
-the right, printing its audit lines.
+FIRST VIEWPORT: 56px structural-green rail: seal + wordmark, nav (Queue / Upload / Approvals / Transparency), live queue
+and hold counts. Under it a 40px encoded pipeline strip. Page title in Caslon over a mono eyebrow. Then the register
+table on paper stock (left, fluid) and the selected invoice sheet as a sticky 420px paper column with a 96px seal.
 
-FORM: 7 of my grounded list (audit working papers → voucher packet → cheque register → three-way match grid
-→ remittance stub → NCR form → telex confirmation). Code-led.
-seed: seed:e4d9fa8486b95e24
+FORM: 4 of my grounded list (audit workpapers → proof-machine tape → plugboard panel → security-print check stock →
+revenue stamp → microfiche → columnar ledger), ordered by audience resonance. Code-led.
+seed: seed:2a6916b47603eee4
+RAISES: rule trace stays on the register surface (Crouwel); a changed row holds its place and is lit in place
+(split-flap); coded fields decode on selection (Saville); amounts render at one fixed scale on a shared baseline
+(botanical folio).
+
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict,
 DESIGN.md, and every shipping raster carrying its provenance.
