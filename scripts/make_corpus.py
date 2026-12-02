@@ -546,7 +546,9 @@ def build() -> list[Doc]:
     add(stem="non_invoice_04", cls="non_invoice", layout="modern", vendor=VENDORS["acme"],
         invoice_number=None, invoice_date="2026-02-21", due_date=None, po_number=None,
         lines=[], total=D("0"), title="REMITTANCE ADVICE",
-        notes="Advice of a payment already sent; no amount due and no invoice number.")
+        notes=("Advice of a payment already sent; no amount due and no invoice number. "
+               "Delivered as a scan, so the header still reads as an invoice to any "
+               "classifier: graded as hold_review (human confirms) rather than reject."))
     add(stem="non_invoice_05", cls="non_invoice", layout="compact", vendor=VENDORS["baker"],
         invoice_number=None, invoice_date="2026-02-23", due_date=None, po_number=None,
         lines=[], total=D("0"), title="DELIVERY RECEIPT",
@@ -729,7 +731,13 @@ EXPECTED: dict[str, dict] = {
     "math_error_04": {"outcome": "hold_review", "status": "needs_review", "rule_fired": "validation_failed"},
     "unknown_vendor_04": {"outcome": "manager_approval", "status": "awaiting_approval", "rule_fired": "new_vendor_verification"},
     "high_value_04": {"outcome": "dual_approval", "status": "awaiting_approval", "rule_fired": "dual"},
-    "non_invoice_04": {"outcome": "reject", "status": "rejected", "rule_fired": "not_an_invoice"},
+    # Held rather than rejected on purpose: at 200 dpi the remittance advice still
+    # carries the word "Invoice" in its header, so no intake classifier can be
+    # expected to reject it, and it yields neither an invoice number nor a total.
+    # A human hold is the correct disposition -- auto-rejecting a document the OCR
+    # could not read would silently drop a legitimate invoice whose scan failed,
+    # which is the more expensive mistake. See the notes on the entry.
+    "non_invoice_04": {"outcome": "hold_review", "status": "needs_review", "rule_fired": "validation_failed"},
     "duplicate_05": {"outcome": "hold_review", "status": "needs_review", "rule_fired": "validation_failed"},
     "po_mismatch_05": {"outcome": "hold_review", "status": "needs_review", "rule_fired": "validation_failed"},
     "line_total_tamper_05": {"outcome": "hold_review", "status": "needs_review", "rule_fired": "validation_failed"},

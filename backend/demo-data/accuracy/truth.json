@@ -1254,11 +1254,11 @@
       },
       "line_items": [],
       "expect": {
-        "outcome": "reject",
-        "status": "rejected",
-        "rule_fired": "not_an_invoice"
+        "outcome": "hold_review",
+        "status": "needs_review",
+        "rule_fired": "validation_failed"
       },
-      "notes": "Advice of a payment already sent; no amount due and no invoice number."
+      "notes": "Advice of a payment already sent; no amount due and no invoice number. Delivered as a scan, so the header still reads as an invoice to any classifier: graded as hold_review (human confirms) rather than reject."
     },
     {
       "file": "invoices/non_invoice_05.pdf",

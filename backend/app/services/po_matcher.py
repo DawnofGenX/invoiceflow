@@ -84,12 +84,19 @@ def compare_line_items(
         # quantity x unit price must equal the printed line total. Without this
         # a tampered line total (10 x $15.00 printed as $190.00) sailed through
         # every check, because only the unit price and quantity were compared.
+        #
+        # This check deliberately does NOT reuse the PO price `tolerance`: the
+        # PO band is a commercial allowance (a supplier may bill 5% over the
+        # PO and still be right), while a line that contradicts itself is a
+        # document defect at any size. Printed totals round to the cent, so the
+        # allowance here is cents plus a few tenths of a percent -- a 4.96%
+        # drift is tampering, not rounding.
         inv_qty = _to_decimal(inv.get("quantity"))
         inv_price = _to_decimal(inv.get("unit_price"))
         inv_total = _to_decimal(inv.get("total"))
         if inv_qty is not None and inv_price is not None and inv_total is not None:
             expected_total = inv_qty * inv_price
-            if not _within_tol(inv_total, expected_total, tolerance):
+            if not _self_consistent(inv_total, expected_total):
                 mismatches.append(
                     {
                         "description": inv.get("description"),
@@ -172,6 +179,20 @@ def _fmt(value: Decimal | None) -> str:
     if value is None:
         return "?"
     return f"{value:.2f}"
+
+
+# A line item must agree with itself to the cent, plus a small rounding
+# allowance for feeds that print a truncated unit price (1 x 0.33 billed as
+# $0.3333). Anything larger is a contradiction inside the document.
+SELF_CONSISTENCY_REL = Decimal("0.002")
+SELF_CONSISTENCY_FLOOR = Decimal("0.02")
+
+
+def _self_consistent(printed_total: Decimal, expected_total: Decimal) -> bool:
+    allowance = abs(expected_total) * SELF_CONSISTENCY_REL
+    if allowance < SELF_CONSISTENCY_FLOOR:
+        allowance = SELF_CONSISTENCY_FLOOR
+    return abs(printed_total - expected_total) <= allowance
 
 
 def _within_tol(a: Decimal, b: Decimal, tol: Decimal) -> bool:

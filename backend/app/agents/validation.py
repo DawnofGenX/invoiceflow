@@ -190,6 +190,48 @@ def run(state: dict, db: Session) -> dict:
                 {"check": "line_item_compare", "severity": "high", "reason": li_compare["reason"]}
             )
 
+    # 1c. Document identity gate. An extractable invoice must carry an identifier
+    # and a payable total. A document that yields neither is not a billable
+    # invoice -- however confidently the intake classifier labelled it. A scanned
+    # remittance advice was accepted as an invoice at 0.98 confidence, extracted
+    # as an empty shell, and then fell through to routing; the finding belongs in
+    # the trail, named, instead of being buried in downstream noise.
+    has_identity = bool((invoice_number or "").strip()) and amount > 0
+    checks["invoice_identity"] = {
+        "ok": has_identity,
+        "invoice_number": invoice_number,
+        "amount": str(amount),
+    }
+    record_audit(
+        db,
+        invoice_id=invoice_id,
+        agent_name="validation",
+        action="invoice_identity",
+        reasoning=(
+            f"Invoice {invoice_number} for ${_money(amount)} carries both an identifier "
+            "and a payable total"
+            if has_identity
+            else "No invoice number and no payable total were extracted, so this "
+            "document is not a billable invoice"
+        ),
+        rule_fired=None if has_identity else "invoice_identity_missing",
+        confidence=1.0 if has_identity else 0.9,
+        input_data={
+            "invoice_number": invoice_number,
+            "amount": str(amount),
+            "line_items": len(line_items),
+        },
+        output_data={"has_identity": has_identity},
+    )
+    if not has_identity:
+        issues.append(
+            {
+                "check": "invoice_identity",
+                "severity": "high",
+                "reason": "No invoice number or payable total could be extracted",
+            }
+        )
+
     # 2. Duplicate detection
     existing = [
         {

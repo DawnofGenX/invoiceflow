@@ -106,6 +106,23 @@ def main() -> int:
         print("raw.json holds no records")
         return 2
 
+    # truth.json next to the raw file wins over the expectation that was live when
+    # the record was written: a run must be gradeable against a revised ground
+    # truth without re-uploading 40 documents (or, worse, silently grading against
+    # the old expectations and reporting a miss that no longer exists).
+    truth_path = raw_path.parent / "truth.json"
+    truth_expect: dict[str, dict] = {}
+    if truth_path.exists():
+        try:
+            for entry in json.loads(truth_path.read_text()).get("entries", []):
+                truth_expect[entry["file"]] = entry.get("expect") or {}
+        except Exception as exc:  # never let a malformed truth file break scoring
+            print(f"warning: could not read {truth_path}: {exc}")
+    if truth_expect:
+        for r in records:
+            if r.get("file") in truth_expect:
+                r["expect"] = truth_expect[r["file"]]
+
     # ---- decision accuracy ------------------------------------------------
     dec = {"overall": [0, 0], "by_class": {}, "by_variant": {}, "status_only": [0, 0]}
     misses = []
