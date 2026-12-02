@@ -18,6 +18,7 @@ import {
   statusLabel,
 } from "@/lib/format";
 import { Guilloche } from "@/components/Guilloche";
+import { RuleToken } from "@/components/RuleTrace";
 import { PaperPanel } from "@/components/PaperPanel";
 import {
   formatConfidenceOrVoid,
@@ -58,7 +59,9 @@ function BarRow({
   const pct = max > 0 ? Math.max((count / max) * 100, count > 0 ? 3 : 0) : 0;
   return (
     <div className="grid grid-cols-[minmax(120px,190px)_minmax(0,1fr)_auto] items-center gap-3 border-b border-rule-paper px-4 py-2.5 last:border-b-0">
-      <span className="num truncate text-[12px] text-ink">{label}</span>
+      <span className="num break-words text-[12px] leading-[1.3] text-ink">
+        <RuleToken text={label} />
+      </span>
       <span
         className="flex h-[7px] items-center"
         role="presentation"
@@ -503,7 +506,7 @@ export default function TransparencyPage() {
                   setAuditLoading(true);
                   setSelectedInvoiceId(e.target.value);
                 }}
-                className="h-[32px] min-w-[180px] flex-1 rounded-[2px] border border-rule bg-paper px-2 text-[12.5px] text-ink sm:min-w-0 sm:max-w-[280px]"
+                className="h-[32px] min-w-[180px] flex-1 rounded-[2px] border border-rule bg-paper pl-2 pr-7 text-[12.5px] text-ink sm:min-w-0 sm:max-w-[280px]"
               >
                 {invoices.length === 0 ? (
                   <option value="">No invoices available</option>

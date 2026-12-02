@@ -194,7 +194,10 @@ export default function Navbar() {
           {stages.map((stage, i) => (
             <span key={stage.label} className="inline-flex items-center gap-1.5">
               {i > 0 && (
-                <span aria-hidden="true" className="mr-1.5 text-ink-2">
+                <span
+                  aria-hidden="true"
+                  className="mr-1.5 hidden text-ink-2 sm:inline"
+                >
                   ·
                 </span>
               )}
