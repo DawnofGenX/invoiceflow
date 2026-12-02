@@ -448,7 +448,12 @@ export default function InvoiceDetail({ id }: { id: string }) {
             No line items were extracted from this document.
           </p>
         ) : (
-          <div className="w-full overflow-x-auto">
+          <div
+            className="w-full overflow-x-auto"
+            tabIndex={0}
+            role="region"
+            aria-label="Line items, scrolls horizontally"
+          >
             <table className="w-full min-w-[600px] border-collapse text-left">
               <caption className="sr-only">
                 Extracted invoice line items and purchase order match status
@@ -632,7 +637,12 @@ export default function InvoiceDetail({ id }: { id: string }) {
             No audit entries recorded for this instrument yet.
           </p>
         ) : (
-          <div className="w-full overflow-x-auto">
+          <div
+            className="w-full overflow-x-auto"
+            tabIndex={0}
+            role="region"
+            aria-label="Full audit register, scrolls horizontally"
+          >
             <table className="w-full min-w-[780px] border-collapse text-left">
               <caption className="sr-only">
                 Full chronological audit trail for this invoice
@@ -657,7 +667,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
                   <th scope="col" className="micro w-[76px] px-3 py-2 text-right">
                     Conf
                   </th>
-                  <th scope="col" className="micro px-3 py-2">
+                  <th scope="col" className="micro min-w-[240px] px-3 py-2">
                     Reasoning
                   </th>
                   <th scope="col" className="micro w-[72px] px-3 py-2 text-right">
@@ -707,7 +717,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
                       <td className="num whitespace-nowrap px-3 py-2.5 text-right text-[12px] text-ink-2">
                         {formatConfidenceOrVoid(conf)}
                       </td>
-                      <td className="px-3 py-2.5 text-[13px] leading-[1.4] text-ink whitespace-pre-wrap">
+                      <td className="min-w-[240px] px-3 py-2.5 text-[13px] leading-[1.4] text-ink whitespace-pre-wrap">
                         {entry.reasoning || "—"}
                       </td>
                       <td className="num whitespace-nowrap px-3 py-2.5 text-right text-[12px] text-ink-2">

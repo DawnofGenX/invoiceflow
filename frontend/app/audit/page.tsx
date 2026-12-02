@@ -691,7 +691,12 @@ export default function TransparencyPage() {
         meta="Suppliers without prior settled history automatically trigger manual verification"
         padded={false}
       >
-        <div className="w-full overflow-x-auto">
+        <div
+          className="w-full overflow-x-auto"
+          tabIndex={0}
+          role="region"
+          aria-label="Vendor baseline, scrolls horizontally"
+        >
           <table className="w-full min-w-[660px] border-collapse text-left">
             <caption className="sr-only">
               Vendor ledger with invoice count, settled count, value, and history status
