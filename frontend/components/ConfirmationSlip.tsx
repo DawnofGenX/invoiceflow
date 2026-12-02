@@ -219,7 +219,7 @@ export default function ConfirmationSlip({
               <ol>
                 {entries.map((e, i) => (
                   <DecisionLine
-                    key={e.id ?? i}
+                    key={`entry-${e.id ?? i}`}
                     entry={e}
                     index={i}
                     seedPrefix={seed}

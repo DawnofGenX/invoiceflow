@@ -170,7 +170,7 @@ export function Guilloche({
         );
         return (
           <path
-            key={i}
+            key={`ring-${i}`}
             d={d}
             stroke={stroke}
             strokeWidth={ringWidth}

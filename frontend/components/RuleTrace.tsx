@@ -14,7 +14,7 @@ export function RuleToken({ text }: { text: string }): JSX.Element {
   return (
     <>
       {parts.map((part, i) => (
-        <Fragment key={i}>
+        <Fragment key={`tok-${i}`}>
           {i > 0 && <wbr />}
           {part}
         </Fragment>

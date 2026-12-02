@@ -11,6 +11,10 @@ import { formatConfidenceOrVoid } from "@/components/decisionHelpers";
 
 type Line = { ev: AgentEvent; at: string; n: number };
 
+/** Module-level sequence so every rendered line keeps a unique React key, even when
+ *  the effect re-subscribes (dev StrictMode, invoiceId change) on the same component. */
+let streamSeq = 0;
+
 function clockNow() {
   return new Date().toLocaleTimeString("en-US", {
     hour: "2-digit",
@@ -44,7 +48,7 @@ function AgentStreamInner({
   const [lines, setLines] = useState<Line[]>([]);
   const [done, setDone] = useState(false);
   const doneRef = useRef(false);
-  const countRef = useRef(0);
+
   const onCompleteRef = useRef(onComplete);
 
   useEffect(() => {
@@ -53,7 +57,6 @@ function AgentStreamInner({
 
   useEffect(() => {
     doneRef.current = false;
-    countRef.current = 0;
 
     const es = new EventSource(api.streamUrl(invoiceId));
 
@@ -69,11 +72,12 @@ function AgentStreamInner({
     es.addEventListener("agent_event", (ev) => {
       try {
         const data = JSON.parse((ev as MessageEvent).data) as AgentEvent;
-        countRef.current += 1;
-        setLines((prev) => [
-          ...prev,
-          { ev: data, at: clockNow(), n: countRef.current },
-        ]);
+        // Take the sequence number here, not inside the updater: React may invoke an
+        // updater more than once (StrictMode) and would then read a shared counter,
+        // handing several lines the same key.
+        const seq = ++streamSeq;
+        const at = clockNow();
+        setLines((prev) => [...prev, { ev: data, at, n: seq }]);
         if (data.type === "invoice_completed" || data.type === "error") {
           finish(data.invoice_status ?? data.status ?? "error");
         }
@@ -130,7 +134,7 @@ function AgentStreamInner({
                 : null;
             return (
               <li
-                key={n}
+                key={`line-${n}`}
                 className="grid grid-cols-1 gap-x-3 gap-y-1 px-4 py-2.5 sm:grid-cols-[72px_96px_minmax(0,1fr)]"
               >
                 <span className="num pt-[2px] text-[12px] text-ink-2">
