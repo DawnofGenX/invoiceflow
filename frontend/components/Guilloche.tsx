@@ -138,6 +138,11 @@ export function Guilloche({
   const { code, rings, ticksPath } = computeSealGeometry(key);
   const stroke = TONE_STROKE[tone];
   const isCompact = size === 16;
+  const clampedSize = Math.max(12, size);
+  const smallBoost = Math.max(0, Math.min(1, (48 - clampedSize) / 32));
+  const ringWidth = Number((0.8 + 1.1 * smallBoost).toFixed(2));
+  const outerWidth = Number((0.6 + 0.4 * smallBoost).toFixed(2));
+  const tickWidth = Number((0.7 + 0.5 * smallBoost).toFixed(2));
   const confLabel =
     confidence !== null ? `${(confidence * 100).toFixed(1)}%` : "n/a";
 
@@ -153,14 +158,16 @@ export function Guilloche({
     >
       <title>{`Seal ${code} · rule: ${rule ?? "none"} · confidence: ${confLabel}`}</title>
       {rings.map((d, i) => {
-        const baseOpacity = Math.min(0.28, 0.16 + 0.03 * i);
-        const opacity = isCompact ? Math.max(0.22, baseOpacity) : baseOpacity;
+        const baseOpacity = Math.min(0.38, 0.26 + 0.03 * i);
+        const opacity = Number(
+          Math.min(0.72, baseOpacity + 0.34 * smallBoost).toFixed(2),
+        );
         return (
           <path
             key={i}
             d={d}
             stroke={stroke}
-            strokeWidth={0.7}
+            strokeWidth={ringWidth}
             strokeOpacity={opacity}
           />
         );
@@ -172,16 +179,28 @@ export function Guilloche({
             cy="50"
             r="40.5"
             stroke={stroke}
-            strokeWidth={0.5}
-            strokeOpacity={0.2}
+            strokeWidth={outerWidth}
+            strokeOpacity={Number(
+              Math.min(0.62, 0.3 + 0.25 * smallBoost).toFixed(2),
+            )}
           />
           <path
             d={ticksPath}
             stroke={stroke}
-            strokeWidth={0.6}
-            strokeOpacity={0.24}
+            strokeWidth={tickWidth}
+            strokeOpacity={Number(
+              Math.min(0.66, 0.34 + 0.25 * smallBoost).toFixed(2),
+            )}
           />
-          <circle cx="50" cy="50" r="1.6" fill={stroke} fillOpacity={0.28} />
+          <circle
+            cx="50"
+            cy="50"
+            r="1.6"
+            fill={stroke}
+            fillOpacity={Number(
+              Math.min(0.72, 0.38 + 0.25 * smallBoost).toFixed(2),
+            )}
+          />
         </>
       )}
     </svg>

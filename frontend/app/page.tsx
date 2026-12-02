@@ -292,13 +292,13 @@ export default function RegisterPage() {
     sortDir,
   ]);
 
-  const hasActiveFilters =
-    query.trim() !== "" ||
-    statusFilter !== "all" ||
-    ruleFilter !== "all" ||
-    amountMin.trim() !== "" ||
-    amountMax.trim() !== "" ||
-    heldOnly;
+  const secondaryFilterCount =
+    (statusFilter !== "all" ? 1 : 0) +
+    (ruleFilter !== "all" ? 1 : 0) +
+    (amountMin.trim() !== "" || amountMax.trim() !== "" ? 1 : 0) +
+    (heldOnly ? 1 : 0);
+
+  const hasActiveFilters = query.trim() !== "" || secondaryFilterCount > 0;
 
   function resetFilters() {
     setQuery("");
@@ -519,47 +519,145 @@ export default function RegisterPage() {
         </div>
       </PaperPanel>
 
-      {/* Filter bar: single select at 390px, 40px row on --ground at md+ */}
+      {/* Filter bar: search + expandable Filters at 390px, 40px row on --ground at md+ */}
       <div className="rounded-[2px] border border-rule bg-ground px-2.5 py-1.5">
-        {/* Mobile 390px filter: single select + reset */}
-        <div className="flex items-center gap-2 md:hidden">
-          <label htmlFor="mobile-filter" className="sr-only">
-            Filter register
-          </label>
-          <select
-            id="mobile-filter"
-            value={heldOnly ? "__held__" : statusFilter}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (v === "__held__") {
-                setHeldOnly(true);
-                setStatusFilter("all");
-              } else {
-                setHeldOnly(false);
-                setStatusFilter(v);
-              }
-            }}
-            className="min-h-[34px] flex-1 rounded-[2px] border border-rule bg-paper px-2.5 py-1 text-[13px] text-ink"
-          >
-            <option value="all">All dispositions ({invoices.length})</option>
-            <option value="__held__">Held for human ({held})</option>
-            {statusOptions
-              .filter((s) => s !== "all")
-              .map((s) => (
-                <option key={s} value={s}>
-                  {statusLabel(s)}
-                </option>
-              ))}
-          </select>
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="min-h-[34px] rounded-[3px] border border-rule bg-paper px-2.5 text-[12px] font-medium text-ink"
-            >
-              Reset
-            </button>
-          )}
+        {/* Mobile (<768px): search always visible; remaining filters behind <details> */}
+        <div className="md:hidden">
+          <div className="flex items-center gap-2">
+            <label htmlFor="mobile-filter-search" className="sr-only">
+              Search vendor, reference or PO
+            </label>
+            <input
+              id="mobile-filter-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Vendor, ref or PO"
+              className="min-h-[34px] min-w-0 flex-1 rounded-[2px] border border-rule bg-paper px-2.5 py-1 text-[13px] text-ink placeholder:text-ink-2"
+            />
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="min-h-[34px] shrink-0 rounded-[3px] border border-rule bg-paper px-2.5 text-[12px] font-medium text-ink"
+              >
+                Reset
+              </button>
+            )}
+            <span className="num shrink-0 text-[12px] text-ink-2">
+              {visible.length} of {invoices.length}
+            </span>
+          </div>
+
+          <details className="group mt-2">
+            <summary className="inline-flex min-h-[32px] cursor-pointer list-none items-center gap-1.5 rounded-[3px] border border-rule bg-paper px-2.5 py-1 font-ui text-[12px] font-medium text-ink hover:border-structure [&::-webkit-details-marker]:hidden">
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 10 10"
+                aria-hidden="true"
+                className="shrink-0 transition-transform duration-150 group-open:rotate-90"
+              >
+                <path
+                  d="M3 2l4 3-4 3"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>
+                Filters
+                {secondaryFilterCount > 0 ? ` (${secondaryFilterCount})` : ""}
+              </span>
+            </summary>
+
+            <div className="mt-2 grid grid-cols-1 gap-2 border-t border-rule-paper pt-2">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label htmlFor="mobile-filter-status" className="sr-only">
+                    Disposition
+                  </label>
+                  <select
+                    id="mobile-filter-status"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="min-h-[34px] w-full rounded-[2px] border border-rule bg-paper px-2 text-[12.5px] text-ink"
+                  >
+                    {statusOptions.map((s) => (
+                      <option key={s} value={s}>
+                        {s === "all" ? "All dispositions" : statusLabel(s)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="mobile-filter-rule" className="sr-only">
+                    Rule fired
+                  </label>
+                  <select
+                    id="mobile-filter-rule"
+                    value={ruleFilter}
+                    onChange={(e) => setRuleFilter(e.target.value)}
+                    className="min-h-[34px] w-full rounded-[2px] border border-rule bg-paper px-2 font-mono text-[12px] text-ink"
+                  >
+                    {ruleOptions.map((r) => (
+                      <option key={r} value={r}>
+                        {r === "all" ? "All rules" : r}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-1">
+                  <label htmlFor="mobile-filter-min" className="sr-only">
+                    Minimum amount
+                  </label>
+                  <input
+                    id="mobile-filter-min"
+                    type="number"
+                    inputMode="decimal"
+                    value={amountMin}
+                    onChange={(e) => setAmountMin(e.target.value)}
+                    placeholder="Min $"
+                    className="num min-h-[34px] w-full min-w-0 rounded-[2px] border border-rule bg-paper px-2 text-[12px] text-ink placeholder:text-ink-2"
+                  />
+                  <span className="text-[12px] text-ink-2" aria-hidden="true">
+                    –
+                  </span>
+                  <label htmlFor="mobile-filter-max" className="sr-only">
+                    Maximum amount
+                  </label>
+                  <input
+                    id="mobile-filter-max"
+                    type="number"
+                    inputMode="decimal"
+                    value={amountMax}
+                    onChange={(e) => setAmountMax(e.target.value)}
+                    placeholder="Max $"
+                    className="num min-h-[34px] w-full min-w-0 rounded-[2px] border border-rule bg-paper px-2 text-[12px] text-ink placeholder:text-ink-2"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  aria-pressed={heldOnly}
+                  onClick={() => setHeldOnly((h) => !h)}
+                  className={`min-h-[34px] shrink-0 rounded-[3px] border px-2.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors duration-150 ${
+                    heldOnly
+                      ? "border-hold bg-hold-wash text-hold"
+                      : "border-rule bg-paper text-ink-2 hover:text-ink"
+                  }`}
+                >
+                  Held only
+                </button>
+              </div>
+            </div>
+          </details>
         </div>
 
         {/* Tablet/Desktop filter row */}
@@ -668,10 +766,10 @@ export default function RegisterPage() {
       </div>
 
       {/* Main 2-column register + sticky 420px sheet (>=1280px) */}
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="min-w-0">
           {loaded && invoices.length === 0 ? (
-            <PaperPanel>
+            <PaperPanel className="h-full">
               <div className="flex flex-col items-center px-4 py-10 text-center">
                 <Guilloche
                   rule={null}
@@ -706,7 +804,7 @@ export default function RegisterPage() {
               </div>
             </PaperPanel>
           ) : loaded && visible.length === 0 ? (
-            <PaperPanel>
+            <PaperPanel className="h-full">
               <div className="flex flex-col items-center px-4 py-10 text-center">
                 <Guilloche
                   rule={null}
@@ -731,7 +829,7 @@ export default function RegisterPage() {
               </div>
             </PaperPanel>
           ) : (
-            <PaperPanel padded={false}>
+            <PaperPanel padded={false} className="h-full">
               <RegisterTable
                 rows={visible}
                 selectedId={selectedId}
@@ -749,7 +847,7 @@ export default function RegisterPage() {
         {/* Sticky 420px inspector on >=1280px */}
         <aside
           aria-label="Selected invoice sheet"
-          className="hidden xl:sticky xl:top-[112px] xl:block xl:max-h-[calc(100dvh-132px)] xl:overflow-y-auto"
+          className="hidden xl:sticky xl:top-[112px] xl:block xl:self-start xl:max-h-[calc(100dvh-132px)] xl:overflow-y-auto"
         >
           {sheetContent}
         </aside>

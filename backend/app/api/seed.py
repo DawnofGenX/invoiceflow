@@ -67,7 +67,7 @@ def seed_demo_data(db: Session) -> dict:
     ]
 
     prior_acme = Invoice(
-        invoice_number="INV-2024-000",
+        invoice_number="INV-2024-900",
         vendor_name="Acme Industrial Supply",
         vendor_email="billing@acmeindustrial.com",
         amount=Decimal("400.00"),
