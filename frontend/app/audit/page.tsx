@@ -1,73 +1,121 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { api, type AuditSummary, type VendorRow } from "@/lib/api";
+import {
+  api,
+  type AuditEntry,
+  type AuditSummary,
+  type InvoiceSummary,
+  type VendorRow,
+} from "@/lib/api";
 import {
   agentLabel,
-  fmtConfidence,
   fmtDateTime,
   fmtMoney,
   fmtStamp,
   shortRef,
+  statusLabel,
 } from "@/lib/format";
+import { Guilloche } from "@/components/Guilloche";
+import { PaperPanel } from "@/components/PaperPanel";
+import {
+  formatConfidenceOrVoid,
+  sealToneForStatus,
+} from "@/components/decisionHelpers";
 
-function LedgerCell({ label, value }: { label: string; value: string }) {
+function BillboardCell({
+  label,
+  value,
+  sub,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+}) {
   return (
-    <div className="min-w-0 px-4 py-2.5">
+    <div className="min-w-0 px-4 py-4">
       <p className="micro">{label}</p>
-      <p className="num mt-1 text-[16px] leading-none text-ink">{value}</p>
+      <p className="mt-2 font-display text-[36px] leading-[1.05] tabular-nums text-ink sm:text-[44px]">
+        {value}
+      </p>
+      {sub && <p className="num mt-1.5 text-[12px] text-ink-2">{sub}</p>}
     </div>
   );
 }
 
-function Bar({
+function BarRow({
   label,
   count,
   max,
-  sub,
+  sharePct,
 }: {
   label: string;
   count: number;
   max: number;
-  sub?: string;
+  sharePct?: string;
 }) {
-  const pct = max > 0 ? Math.max((count / max) * 100, 2) : 0;
+  const pct = max > 0 ? Math.max((count / max) * 100, count > 0 ? 3 : 0) : 0;
   return (
-    <div className="grid grid-cols-[minmax(120px,180px)_minmax(0,1fr)_40px] items-center gap-3 border-b border-rule px-4 py-[7px] last:border-0">
-      <span className="num truncate text-[11.5px] text-ink" title={label}>
-        {label}
-      </span>
+    <div className="grid grid-cols-[minmax(120px,190px)_minmax(0,1fr)_auto] items-center gap-3 border-b border-rule-paper px-4 py-2.5 last:border-b-0">
+      <span className="num truncate text-[12px] text-ink">{label}</span>
       <span
-        className="flex h-[6px] items-center"
+        className="flex h-[7px] items-center"
         role="presentation"
         aria-hidden="true"
       >
-        <span className="h-[6px] w-full max-w-full bg-rule/70">
+        <span className="h-[7px] w-full rounded-[1px] bg-ground">
           <span
-            className="block h-[6px] bg-ink/75"
+            className="block h-[7px] rounded-[1px] bg-structure"
             style={{ width: `${pct}%` }}
           />
         </span>
       </span>
-      <span className="num text-right text-[11.5px] text-ink-mute">
-        {count}
-        {sub ? <span className="ml-1 text-[10px]">{sub}</span> : null}
+      <span className="num whitespace-nowrap text-right text-[12px] text-ink-2">
+        <span className="font-medium text-ink">{count}</span>
+        {sharePct ? <span className="ml-2">{sharePct}</span> : null}
       </span>
     </div>
   );
 }
 
-export default function EvidencePage() {
+const STATUS_MIX_COLOR: Record<string, string> = {
+  paid: "bg-settled",
+  payment_scheduled: "bg-settled",
+  approved: "bg-settled",
+  awaiting_approval: "bg-caution",
+  needs_review: "bg-hold",
+  rejected: "bg-void",
+  error: "bg-hold",
+  pending: "bg-structure",
+  extracting: "bg-structure",
+  validating: "bg-structure",
+};
+
+export default function TransparencyPage() {
   const [summary, setSummary] = useState<AuditSummary | null>(null);
   const [vendors, setVendors] = useState<VendorRow[]>([]);
+  const [invoices, setInvoices] = useState<InvoiceSummary[]>([]);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>("");
+  const [invoiceAudit, setInvoiceAudit] = useState<AuditEntry[]>([]);
+  const [auditLoading, setAuditLoading] = useState(false);
+
+  const [tab, setTab] = useState<"per_invoice" | "recent">("per_invoice");
+  const [agentFilter, setAgentFilter] = useState("all");
+  const [ruleFilter, setRuleFilter] = useState("all");
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [s, v] = await Promise.all([api.auditSummary(), api.vendors()]);
+      const [s, v, invs] = await Promise.all([
+        api.auditSummary(),
+        api.vendors(),
+        api.listInvoices(),
+      ]);
       setSummary(s);
       setVendors(v);
+      setInvoices(invs);
+      setSelectedInvoiceId((cur) => cur || invs[0]?.id || "");
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -75,256 +123,659 @@ export default function EvidencePage() {
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let live = true;
+    Promise.all([api.auditSummary(), api.vendors(), api.listInvoices()])
+      .then(([s, v, invs]) => {
+        if (!live) return;
+        setSummary(s);
+        setVendors(v);
+        setInvoices(invs);
+        setSelectedInvoiceId((cur) => cur || invs[0]?.id || "");
+        setError(null);
+      })
+      .catch((e) => {
+        if (live) setError(e instanceof Error ? e.message : String(e));
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedInvoiceId) return;
+    let live = true;
+    api
+      .getAudit(selectedInvoiceId)
+      .then((entries) => {
+        if (live) {
+          setInvoiceAudit(entries);
+          setAuditLoading(false);
+        }
+      })
+      .catch(() => {
+        if (live) {
+          setInvoiceAudit([]);
+          setAuditLoading(false);
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [selectedInvoiceId]);
+
+  const selectedInvoice = useMemo(
+    () => invoices.find((i) => i.id === selectedInvoiceId) ?? null,
+    [invoices, selectedInvoiceId],
+  );
+
+  const filteredInvoiceAudit = useMemo(() => {
+    return invoiceAudit.filter((e) => {
+      if (agentFilter !== "all" && e.agent_name !== agentFilter) return false;
+      if (ruleFilter !== "all" && e.rule_fired !== ruleFilter) return false;
+      return true;
+    });
+  }, [invoiceAudit, agentFilter, ruleFilter]);
+
+  const filteredRecent = useMemo(() => {
+    return (summary?.recent ?? []).filter((d) => {
+      if (agentFilter !== "all" && d.agent !== agentFilter) return false;
+      if (ruleFilter !== "all" && d.rule_fired !== ruleFilter) return false;
+      return true;
+    });
+  }, [summary, agentFilter, ruleFilter]);
+
+  const availableAgents = useMemo(() => {
+    const seen = new Set<string>(Object.keys(summary?.by_agent ?? {}));
+    invoiceAudit.forEach((e) => seen.add(e.agent_name));
+    return ["all", ...Array.from(seen).sort()];
+  }, [summary, invoiceAudit]);
+
+  const availableRules = useMemo(() => {
+    const seen = new Set<string>(
+      (summary?.rules_fired ?? []).map((r) => r.rule),
+    );
+    invoiceAudit.forEach((e) => {
+      if (e.rule_fired) seen.add(e.rule_fired);
+    });
+    return ["all", ...Array.from(seen).sort()];
+  }, [summary, invoiceAudit]);
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8">
-        <div className="border border-void/40 bg-void-soft p-5">
-          <p className="text-[12.5px] font-medium text-void">
-            The evidence ledger could not be read.
-          </p>
-          <pre className="num mt-2 whitespace-pre-wrap text-[11px] text-void/90">
-            {error}
-          </pre>
-        </div>
-      </div>
+      <PaperPanel
+        tone="hold"
+        seal={
+          <Guilloche
+            rule="error"
+            confidence={null}
+            seed="audit-error"
+            size={96}
+            tone="hold"
+          />
+        }
+        title="Transparency report unavailable"
+        meta="The audit summary endpoint did not answer."
+        actions={
+          <button
+            type="button"
+            onClick={load}
+            className="min-h-[32px] rounded-[3px] border border-hold px-3 py-1 font-ui text-[12px] font-medium text-hold hover:bg-paper"
+          >
+            Retry
+          </button>
+        }
+      >
+        <pre className="num whitespace-pre-wrap text-[12px] text-hold">
+          {error}
+        </pre>
+      </PaperPanel>
     );
   }
 
-  const maxRule = Math.max(1, ...(summary?.rules_fired.map((r) => r.count) ?? [0]));
-  const maxAgent = Math.max(1, ...Object.values(summary?.by_agent ?? { x: 0 }));
+  const maxRule = Math.max(
+    1,
+    ...(summary?.rules_fired.map((r) => r.count) ?? [0]),
+  );
+  const totalRuleCount = (summary?.rules_fired ?? []).reduce(
+    (acc, r) => acc + r.count,
+    0,
+  );
+  const maxAgent = Math.max(
+    1,
+    ...Object.values(summary?.by_agent ?? { _: 0 }),
+  );
+  const statusEntries = Object.entries(summary?.by_status ?? {}).filter(
+    ([, count]) => count > 0,
+  );
+  const totalStatusCount = statusEntries.reduce((acc, [, c]) => acc + c, 0);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
-      <div className="pt-6">
-        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em]">
-          Evidence
-        </h1>
-        <p className="mt-1 max-w-[66ch] text-[13px] text-ink-mute">
-          The whole decision record, across every invoice: what was decided, which
-          rule fired, and how sure the agent was. This is the part other AP tools
-          leave out.
-        </p>
-      </div>
-
-      <div className="mt-5 grid grid-cols-2 divide-x divide-rule border-y border-rule sm:grid-cols-3 lg:grid-cols-5">
-        <LedgerCell
-          label="Decisions"
-          value={summary ? String(summary.total_decisions) : "—"}
-        />
-        <LedgerCell
-          label="Per invoice"
-          value={summary ? summary.decisions_per_invoice.toFixed(1) : "—"}
-        />
-        <LedgerCell
-          label="Automation"
-          value={
-            summary ? `${Math.round(summary.automation_rate * 100)}%` : "—"
-          }
-        />
-        <LedgerCell
-          label="Avg confidence"
-          value={fmtConfidence(summary?.avg_confidence ?? null)}
-        />
-        <LedgerCell
-          label="Low confidence"
-          value={summary ? String(summary.low_confidence_count) : "—"}
-        />
-      </div>
-      {summary && (
-        <p className="num mt-1.5 text-[10.5px] text-ink-mute">
-          {summary.automated_invoices} of {summary.total_invoices} invoices went
-          straight through · {summary.human_review_invoices} reached a human ·
-          low confidence means below{" "}
-          {Math.round(summary.low_confidence_threshold * 100)}%
-        </p>
-      )}
-
-      <div className="mt-7 grid gap-5 lg:grid-cols-2">
-        <section className="self-start border border-rule-firm bg-slip">
-          <header className="border-b border-ink px-4 py-2.5">
-            <h2 className="text-[12.5px] font-semibold text-ink">
-              Rules that fired
-            </h2>
-            <p className="mt-0.5 text-[11px] text-ink-mute">
-              The control behind each decision, counted.
-            </p>
-          </header>
-          <div>
-            {(summary?.rules_fired ?? []).map((r) => (
-              <Bar key={r.rule} label={r.rule} count={r.count} max={maxRule} />
-            ))}
-            {summary && summary.rules_fired.length === 0 && (
-              <p className="px-4 py-6 text-[12px] text-ink-mute">
-                No rule has fired yet. Send an invoice through intake.
-              </p>
-            )}
-          </div>
-        </section>
-
-        <section className="self-start border border-rule-firm bg-slip">
-          <header className="border-b border-ink px-4 py-2.5">
-            <h2 className="text-[12.5px] font-semibold text-ink">
-              Decisions by agent
-            </h2>
-            <p className="mt-0.5 text-[11px] text-ink-mute">
-              Where the work actually happens in the pipeline.
-            </p>
-          </header>
-          <div>
-            {Object.entries(summary?.by_agent ?? {}).map(([agent, count]) => (
-              <Bar
-                key={agent}
-                label={agentLabel(agent)}
-                count={count}
-                max={maxAgent}
-              />
-            ))}
-          </div>
-        </section>
-      </div>
-
-      <section className="mt-6 border border-rule-firm bg-slip">
-        <header className="flex items-baseline justify-between border-b border-ink px-4 py-2.5">
-          <div>
-            <h2 className="text-[12.5px] font-semibold text-ink">
-              Recent decisions
-            </h2>
-            <p className="mt-0.5 text-[11px] text-ink-mute">
-              Newest first, verbatim. Every line is a printed cell in its
-              invoice&apos;s record.
-            </p>
-          </div>
-          <span className="num text-[10.5px] text-ink-mute">
-            {summary?.recent.length ?? 0} shown
-          </span>
-        </header>
-        <ol>
-          {(summary?.recent ?? []).map((d) => (
-            <li
-              key={d.id}
-              className="border-b border-rule px-4 py-2.5 last:border-0"
-            >
-              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                <span className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-ink">
-                  {agentLabel(d.agent)}
-                </span>
-                <span className="num text-[10.5px] text-ink-mute">{d.action}</span>
-                {d.rule_fired && (
-                  <span className="num rounded-[2px] border border-rule-firm px-1.5 py-[1px] text-[10px] text-ink">
-                    {d.rule_fired}
-                  </span>
-                )}
-                <span className="num ml-auto whitespace-nowrap text-[10.5px] text-ink-mute">
-                  {fmtConfidence(d.confidence)} · {d.duration_ms} ms ·{" "}
-                  {fmtDateTime(d.created_at)}
-                </span>
-              </div>
-              <p className="mt-1.5 max-w-[86ch] text-[12.5px] leading-[1.55] text-ink-soft">
-                {d.reasoning}
-              </p>
-              <p className="mt-1 text-[10.5px] text-ink-mute">
-                <Link
-                  href={`/invoices/${d.invoice_id}`}
-                  className="num text-ink underline decoration-rule-firm underline-offset-4 hover:decoration-ink"
-                >
-                  {d.invoice_number || shortRef(d.invoice_id)}
-                </Link>
-                {" · "}
-                {d.vendor_name || "unknown vendor"}
-              </p>
-            </li>
-          ))}
-          {summary && summary.recent.length === 0 && (
-            <li className="px-4 py-8 text-center text-[12.5px] text-ink-mute">
-              Nothing recorded yet — intake an invoice to start the record.
-            </li>
-          )}
-        </ol>
-      </section>
-
-      <section className="mt-6 border border-rule-firm bg-slip">
-        <header className="border-b border-ink px-4 py-2.5">
-          <h2 className="text-[12.5px] font-semibold text-ink">Vendors</h2>
-          <p className="mt-0.5 text-[11px] text-ink-mute">
-            A supplier with no settled history is exactly what forces manual
-            verification.
+    <div className="space-y-5">
+      {/* Header + print/export controls */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">
+            TRANSPARENCY REPORT / AUDIT LEDGER
           </p>
-        </header>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-left">
-            <thead>
-              <tr className="border-b border-rule">
-                <th scope="col" className="micro px-4 py-2 font-medium">
+          <h1 className="mt-1 font-display text-[26px] font-normal leading-[1.15] text-ink">
+            Transparency report
+          </h1>
+          <p className="mt-1 max-w-[68ch] text-[13.5px] text-ink-2">
+            Every decision across the ledger, verbatim from the audit log:
+            which agent ran, which rule fired, its confidence, and its full
+            reasoning.
+          </p>
+        </div>
+
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="min-h-[34px] rounded-[3px] border border-rule bg-paper px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink hover:border-structure"
+          >
+            Print report
+          </button>
+          {selectedInvoiceId && (
+            <>
+              <a
+                href={api.exportUrl(selectedInvoiceId, "json")}
+                className="inline-flex min-h-[34px] items-center rounded-[3px] bg-structure px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-structure-ink hover:opacity-90"
+              >
+                Export JSON
+              </a>
+              <a
+                href={api.exportUrl(selectedInvoiceId, "pdf")}
+                className="inline-flex min-h-[34px] items-center rounded-[3px] bg-structure px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-structure-ink hover:opacity-90"
+              >
+                Export PDF
+              </a>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* 44px Billboard totals in a ruled PaperPanel */}
+      <PaperPanel padded={false}>
+        <div className="grid grid-cols-1 divide-y divide-rule-paper sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
+          <BillboardCell
+            label="Total decisions"
+            value={summary ? String(summary.total_decisions) : "—"}
+            sub={
+              summary
+                ? `${summary.decisions_per_invoice.toFixed(1)} per invoice`
+                : undefined
+            }
+          />
+          <BillboardCell
+            label="Automation rate"
+            value={
+              summary ? `${Math.round(summary.automation_rate * 100)}%` : "—"
+            }
+            sub={
+              summary
+                ? `${summary.automated_invoices} of ${summary.total_invoices} settled automatically`
+                : undefined
+            }
+          />
+          <BillboardCell
+            label="Avg confidence"
+            value={formatConfidenceOrVoid(summary?.avg_confidence)}
+            sub={
+              summary
+                ? `${summary.human_review_invoices} routed to human`
+                : undefined
+            }
+          />
+          <BillboardCell
+            label="Low confidence"
+            value={summary ? String(summary.low_confidence_count) : "—"}
+            sub={
+              summary
+                ? `below ${Math.round(summary.low_confidence_threshold * 100)}% threshold`
+                : undefined
+            }
+          />
+        </div>
+      </PaperPanel>
+
+      {/* Decision mix as fixed-width bar row (not donuts) */}
+      <PaperPanel
+        title="Decision mix"
+        meta="Distribution of instruments by current status"
+      >
+        {totalStatusCount === 0 ? (
+          <p className="text-[13.5px] text-ink-2">
+            No instruments on the ledger yet.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            <div
+              className="flex h-4 w-full overflow-hidden rounded-[2px] border border-rule-paper bg-ground"
+              role="img"
+              aria-label={statusEntries
+                .map(([s, c]) => `${statusLabel(s)}: ${c}`)
+                .join(", ")}
+            >
+              {statusEntries.map(([status, count]) => {
+                const widthPct = (count / totalStatusCount) * 100;
+                return (
+                  <div
+                    key={status}
+                    style={{ width: `${widthPct}%` }}
+                    title={`${statusLabel(status)}: ${count}`}
+                    className={`h-full border-r border-paper last:border-r-0 ${
+                      STATUS_MIX_COLOR[status] ?? "bg-ink-2"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              {statusEntries.map(([status, count]) => (
+                <span
+                  key={status}
+                  className="inline-flex items-center gap-1.5 font-mono text-[11.5px] text-ink"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`inline-block h-2.5 w-2.5 rounded-[1px] ${
+                      STATUS_MIX_COLOR[status] ?? "bg-ink-2"
+                    }`}
+                  />
+                  <span className="uppercase tracking-[0.06em] text-ink-2">
+                    {statusLabel(status)}
+                  </span>
+                  <span className="font-medium text-ink">{count}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </PaperPanel>
+
+      {/* Rule table + Decisions by agent */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <PaperPanel
+          title="Rules that fired"
+          meta="Verbatim rule tokens counted across audit_logs (count & share)"
+          padded={false}
+        >
+          {(summary?.rules_fired ?? []).length === 0 ? (
+            <p className="px-4 py-5 text-[13.5px] text-ink-2">
+              No rules have fired yet.
+            </p>
+          ) : (
+            <div>
+              {(summary?.rules_fired ?? []).map((r) => {
+                const share =
+                  totalRuleCount > 0
+                    ? `${Math.round((r.count / totalRuleCount) * 100)}%`
+                    : undefined;
+                return (
+                  <BarRow
+                    key={r.rule}
+                    label={r.rule}
+                    count={r.count}
+                    max={maxRule}
+                    sharePct={share}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </PaperPanel>
+
+        <PaperPanel
+          title="Decisions by agent"
+          meta="Audit entries written per pipeline stage"
+          padded={false}
+        >
+          {Object.keys(summary?.by_agent ?? {}).length === 0 ? (
+            <p className="px-4 py-5 text-[13.5px] text-ink-2">
+              No agent activity recorded yet.
+            </p>
+          ) : (
+            <div>
+              {Object.entries(summary?.by_agent ?? {}).map(([agent, count]) => (
+                <BarRow
+                  key={agent}
+                  label={agentLabel(agent)}
+                  count={count}
+                  max={maxAgent}
+                />
+              ))}
+            </div>
+          )}
+        </PaperPanel>
+      </div>
+
+      {/* Transparency trail: per-invoice chronological + recent across book */}
+      <PaperPanel
+        title="Audit trail"
+        meta="Full chronological reasoning — selectable text, never truncated"
+        padded={false}
+        actions={
+          <div
+            role="tablist"
+            aria-label="Audit trail view"
+            className="no-print inline-flex rounded-[2px] border border-rule bg-ground p-0.5"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "per_invoice"}
+              onClick={() => setTab("per_invoice")}
+              className={`min-h-[28px] rounded-[2px] px-2.5 font-mono text-[11px] uppercase tracking-[0.06em] ${
+                tab === "per_invoice"
+                  ? "bg-paper font-medium text-ink"
+                  : "text-ink-2 hover:text-ink"
+              }`}
+            >
+              Per-invoice
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "recent"}
+              onClick={() => setTab("recent")}
+              className={`min-h-[28px] rounded-[2px] px-2.5 font-mono text-[11px] uppercase tracking-[0.06em] ${
+                tab === "recent"
+                  ? "bg-paper font-medium text-ink"
+                  : "text-ink-2 hover:text-ink"
+              }`}
+            >
+              Recent book
+            </button>
+          </div>
+        }
+      >
+        {/* Filter controls */}
+        <div className="no-print flex flex-wrap items-center gap-2 border-b border-rule-paper bg-ground/40 px-4 py-2.5">
+          {tab === "per_invoice" && (
+            <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial">
+              <label htmlFor="audit-invoice-select" className="micro shrink-0">
+                Instrument
+              </label>
+              <select
+                id="audit-invoice-select"
+                value={selectedInvoiceId}
+                onChange={(e) => {
+                  setAuditLoading(true);
+                  setSelectedInvoiceId(e.target.value);
+                }}
+                className="h-[32px] min-w-0 max-w-[280px] flex-1 rounded-[2px] border border-rule bg-paper px-2 text-[12.5px] text-ink"
+              >
+                {invoices.length === 0 ? (
+                  <option value="">No invoices available</option>
+                ) : (
+                  invoices.map((inv) => (
+                    <option key={inv.id} value={inv.id}>
+                      {(inv.invoice_number || shortRef(inv.id)) +
+                        " · " +
+                        (inv.vendor_name || "Unread") +
+                        " · " +
+                        fmtMoney(inv.amount, inv.currency)}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="audit-agent-filter" className="micro">
+              Agent
+            </label>
+            <select
+              id="audit-agent-filter"
+              value={agentFilter}
+              onChange={(e) => setAgentFilter(e.target.value)}
+              className="h-[32px] rounded-[2px] border border-rule bg-paper px-2 text-[12.5px] text-ink"
+            >
+              {availableAgents.map((a) => (
+                <option key={a} value={a}>
+                  {a === "all" ? "All agents" : agentLabel(a)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="audit-rule-filter" className="micro">
+              Rule
+            </label>
+            <select
+              id="audit-rule-filter"
+              value={ruleFilter}
+              onChange={(e) => setRuleFilter(e.target.value)}
+              className="h-[32px] max-w-[180px] rounded-[2px] border border-rule bg-paper px-2 font-mono text-[12px] text-ink"
+            >
+              {availableRules.map((r) => (
+                <option key={r} value={r}>
+                  {r === "all" ? "All rules" : r}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {selectedInvoice && tab === "per_invoice" && (
+            <Link
+              href={`/invoices/${selectedInvoice.id}`}
+              className="ml-auto font-mono text-[11px] uppercase tracking-[0.08em] text-structure underline underline-offset-4"
+            >
+              Open dossier →
+            </Link>
+          )}
+        </div>
+
+        {tab === "per_invoice" ? (
+          auditLoading ? (
+            <p className="px-4 py-6 text-[13.5px] text-ink-2">
+              Loading chronological entries…
+            </p>
+          ) : filteredInvoiceAudit.length === 0 ? (
+            <p className="px-4 py-6 text-[13.5px] text-ink-2">
+              {invoices.length === 0
+                ? "No invoices recorded yet. Send an invoice through intake to start the trail."
+                : "No audit entries match the current filter for this instrument."}
+            </p>
+          ) : (
+            <ol className="divide-y divide-rule-paper">
+              {filteredInvoiceAudit.map((entry, idx) => {
+                const conf =
+                  entry.confidence != null && !Number.isNaN(entry.confidence)
+                    ? entry.confidence
+                    : null;
+                return (
+                  <li key={entry.id} className="px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <span className="num text-[11px] text-ink-2">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <Guilloche
+                        rule={entry.rule_fired}
+                        confidence={conf}
+                        seed={`${selectedInvoiceId}:${entry.id}`}
+                        size={16}
+                        tone={
+                          selectedInvoice
+                            ? sealToneForStatus(selectedInvoice.status)
+                            : "structure"
+                        }
+                      />
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink">
+                        {agentLabel(entry.agent_name)}
+                      </span>
+                      <span className="num text-[12px] text-ink">
+                        {entry.action}
+                      </span>
+                      {entry.rule_fired ? (
+                        <span className="num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink">
+                          {entry.rule_fired}
+                        </span>
+                      ) : (
+                        <span className="num text-[11px] text-ink-2">
+                          no_rule
+                        </span>
+                      )}
+                      <span className="num ml-auto whitespace-nowrap text-[11.5px] text-ink-2">
+                        {formatConfidenceOrVoid(conf)} · {entry.duration_ms} ms
+                        · {fmtDateTime(entry.created_at)}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 whitespace-pre-wrap text-[13.5px] leading-[1.45] text-ink">
+                      {entry.reasoning || "—"}
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+          )
+        ) : filteredRecent.length === 0 ? (
+          <p className="px-4 py-6 text-[13.5px] text-ink-2">
+            No recent decisions match the current filter.
+          </p>
+        ) : (
+          <ol className="divide-y divide-rule-paper">
+            {filteredRecent.map((d) => {
+              const conf =
+                d.confidence != null && !Number.isNaN(d.confidence)
+                  ? d.confidence
+                  : null;
+              return (
+                <li key={d.id} className="px-4 py-3">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <Guilloche
+                      rule={d.rule_fired}
+                      confidence={conf}
+                      seed={`${d.invoice_id}:${d.id}`}
+                      size={16}
+                    />
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink">
+                      {agentLabel(d.agent)}
+                    </span>
+                    <span className="num text-[12px] text-ink">{d.action}</span>
+                    {d.rule_fired && (
+                      <span className="num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink">
+                        {d.rule_fired}
+                      </span>
+                    )}
+                    <span className="num ml-auto whitespace-nowrap text-[11.5px] text-ink-2">
+                      {formatConfidenceOrVoid(conf)} · {d.duration_ms} ms ·{" "}
+                      {fmtDateTime(d.created_at)}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 whitespace-pre-wrap text-[13.5px] leading-[1.45] text-ink">
+                    {d.reasoning || "—"}
+                  </p>
+                  <p className="mt-1.5 text-[12px] text-ink-2">
+                    <Link
+                      href={`/invoices/${d.invoice_id}`}
+                      className="num font-medium text-structure underline decoration-rule-paper underline-offset-4 hover:decoration-structure"
+                    >
+                      {d.invoice_number || shortRef(d.invoice_id)}
+                    </Link>
+                    {" · "}
+                    <span>{d.vendor_name || "Unread vendor"}</span>
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </PaperPanel>
+
+      {/* Vendors table */}
+      <PaperPanel
+        title="Vendor baseline"
+        meta="Suppliers without prior settled history automatically trigger manual verification"
+        padded={false}
+      >
+        <div className="w-full overflow-x-auto">
+          <table className="w-full min-w-[660px] border-collapse text-left">
+            <caption className="sr-only">
+              Vendor ledger with invoice count, settled count, value, and history status
+            </caption>
+            <thead className="bg-paper shadow-[inset_0_-1px_0_var(--rule)]">
+              <tr>
+                <th scope="col" className="micro px-4 py-2.5">
                   Vendor
                 </th>
-                <th scope="col" className="micro px-4 py-2 text-right font-medium">
+                <th scope="col" className="micro px-4 py-2.5 text-right">
                   Invoices
                 </th>
-                <th scope="col" className="micro px-4 py-2 text-right font-medium">
+                <th scope="col" className="micro px-4 py-2.5 text-right">
                   Settled
                 </th>
-                <th scope="col" className="micro px-4 py-2 text-right font-medium">
+                <th scope="col" className="micro px-4 py-2.5 text-right">
+                  Avg conf
+                </th>
+                <th scope="col" className="micro px-4 py-2.5 text-right">
                   Value
                 </th>
-                <th scope="col" className="micro px-4 py-2 text-right font-medium">
+                <th scope="col" className="micro px-4 py-2.5 text-right">
                   Last seen
                 </th>
-                <th scope="col" className="micro px-4 py-2 font-medium">
+                <th scope="col" className="micro px-4 py-2.5">
                   History
                 </th>
               </tr>
             </thead>
             <tbody>
               {vendors.map((v) => (
-                <tr key={v.vendor_name} className="border-b border-rule last:border-0">
-                  <td className="px-4 py-[7px] text-[12.5px] text-ink">
+                <tr
+                  key={v.vendor_name}
+                  className="h-[44px] border-b border-rule-paper last:border-b-0"
+                >
+                  <td className="px-4 py-2 text-[13.5px] font-medium text-ink">
                     {v.vendor_name}
                   </td>
-                  <td className="num px-4 py-[7px] text-right text-[11.5px] text-ink-mute">
+                  <td className="num px-4 py-2 text-right text-[12px] text-ink-2">
                     {v.invoice_count}
                   </td>
-                  <td className="num px-4 py-[7px] text-right text-[11.5px] text-ink-mute">
+                  <td className="num px-4 py-2 text-right text-[12px] text-ink-2">
                     {v.settled_count}
                   </td>
-                  <td className="num px-4 py-[7px] text-right text-[11.5px] text-ink">
+                  <td className="num px-4 py-2 text-right text-[12px] text-ink-2">
+                    {formatConfidenceOrVoid(v.avg_confidence)}
+                  </td>
+                  <td className="num px-4 py-2 text-right text-[12.5px] font-medium text-ink">
                     {fmtMoney(v.total_amount)}
                   </td>
-                  <td className="num px-4 py-[7px] text-right text-[11px] text-ink-mute">
+                  <td className="num px-4 py-2 text-right text-[12px] text-ink-2">
                     {v.last_seen ? fmtStamp(v.last_seen) : "—"}
                   </td>
-                  <td className="px-4 py-[7px]">
+                  <td className="px-4 py-2">
                     <span
-                      className={`num inline-flex items-center gap-1.5 rounded-[2px] border px-1.5 py-[2px] text-[10px] uppercase ${
+                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border px-1.5 py-[2px] font-mono text-[11px] uppercase tracking-[0.06em] ${
                         v.has_history
-                          ? "border-settled/40 bg-settled-soft text-settled"
-                          : "border-hold/40 bg-hold-soft text-hold"
+                          ? "border-settled bg-settled-wash text-settled"
+                          : "border-hold bg-hold-wash text-hold"
                       }`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`h-[5px] w-[5px] ${
-                          v.has_history ? "bg-settled" : "bg-hold"
-                        }`}
+                        className="h-[5px] w-[5px] rounded-[999px] bg-current"
                       />
-                      {v.has_history ? "established" : "new — verify"}
+                      {v.has_history ? "ESTABLISHED" : "NEW — VERIFY"}
                     </span>
                   </td>
                 </tr>
               ))}
               {vendors.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-[12.5px] text-ink-mute">
-                    No vendors on the book yet.
+                  <td
+                    colSpan={7}
+                    className="px-4 py-8 text-center text-[13.5px] text-ink-2"
+                  >
+                    No vendors on the ledger yet.
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
-      </section>
+      </PaperPanel>
     </div>
   );
 }
