@@ -13,6 +13,7 @@ import {
   fmtDateTime,
   fmtMoney,
   fmtStamp,
+  resolveRuleTraceDisplay,
   shortRef,
 } from "@/lib/format";
 import AgentStream from "@/components/AgentStream";
@@ -170,6 +171,12 @@ export default function InvoiceDetail({ id }: { id: string }) {
   const tone = sealToneForStatus(invoice.status);
   const code = sealCode(primaryRule, resolvedConf, invoice.id);
   const refLabel = slipReference(invoice.invoice_number, invoice.id);
+  // One sentence for the hero: keep the more specific of the decoded rule text
+  // and the agent's own reasoning instead of printing both near-identically.
+  const heroTrace = resolveRuleTraceDisplay(
+    primaryRule,
+    primary?.reasoning ?? null,
+  );
   const validationEntries = invoice.audit_entries.filter(
     (e) => e.agent_name === "validation",
   );
@@ -243,8 +250,8 @@ export default function InvoiceDetail({ id }: { id: string }) {
                 <RuleTrace
                   rule={primaryRule}
                   confidence={resolvedConf}
-                  reasoning={primary?.reasoning ?? null}
-                  decode
+                  reasoning={heroTrace.reasoning}
+                  decode={heroTrace.decode}
                 />
               </div>
             </div>
@@ -308,7 +315,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
 
       {/* Extracted fields against source + Confirmation slip */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-7">
+        <div className="flex flex-col gap-5 lg:col-span-7">
           <PaperPanel
             title="Extracted fields"
             meta={`Received ${fmtStamp(invoice.created_at)}`}
@@ -387,6 +394,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
             title="Source text (OCR)"
             meta="Raw text extracted from the uploaded instrument"
             padded={false}
+            className="flex min-h-0 flex-1 flex-col"
           >
             {invoice.raw_text ? (
               <details open className="group">

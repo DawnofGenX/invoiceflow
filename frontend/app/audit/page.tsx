@@ -25,6 +25,17 @@ import {
   sealToneForStatus,
 } from "@/components/decisionHelpers";
 
+/** Instrument chooser label: short ref · trimmed vendor · amount. Native
+ *  <select> cannot ellipsize, so the vendor is capped to keep the option legible
+ *  inside the control; the full vendor name remains in the detail panel. */
+function instrumentOptionLabel(inv: InvoiceSummary): string {
+  const ref = inv.invoice_number || shortRef(inv.id);
+  const vendorFull = inv.vendor_name || "Unread document";
+  const vendor =
+    vendorFull.length > 16 ? `${vendorFull.slice(0, 15).trimEnd()}…` : vendorFull;
+  return `${ref} · ${vendor} · ${fmtMoney(inv.amount, inv.currency)}`;
+}
+
 function BillboardCell({
   label,
   value,
@@ -495,7 +506,7 @@ export default function TransparencyPage() {
         {/* Filter controls */}
         <div className="no-print flex flex-wrap items-center gap-2 border-b border-rule-paper bg-ground/40 px-4 py-2.5">
           {tab === "per_invoice" && (
-            <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-initial">
+            <div className="flex w-full min-w-0 flex-col items-stretch gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-2 sm:flex-initial">
               <label htmlFor="audit-invoice-select" className="micro shrink-0">
                 Instrument
               </label>
@@ -506,18 +517,14 @@ export default function TransparencyPage() {
                   setAuditLoading(true);
                   setSelectedInvoiceId(e.target.value);
                 }}
-                className="h-[32px] min-w-[180px] flex-1 rounded-[2px] border border-rule bg-paper pl-2 pr-7 text-[12.5px] text-ink sm:min-w-0 sm:max-w-[280px]"
+                className="h-[32px] w-full min-w-[180px] flex-1 rounded-[2px] border border-rule bg-paper pl-2 pr-7 text-[12.5px] text-ink sm:w-auto sm:min-w-0 sm:max-w-[340px]"
               >
                 {invoices.length === 0 ? (
                   <option value="">No invoices available</option>
                 ) : (
                   invoices.map((inv) => (
                     <option key={inv.id} value={inv.id}>
-                      {(inv.invoice_number || shortRef(inv.id)) +
-                        " · " +
-                        (inv.vendor_name || "Unread document") +
-                        " · " +
-                        fmtMoney(inv.amount, inv.currency)}
+                      {instrumentOptionLabel(inv)}
                     </option>
                   ))
                 )}
