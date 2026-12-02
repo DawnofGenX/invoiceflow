@@ -1,0 +1,623 @@
+{
+  "home_svg_tabindex": [
+    {
+      "ariaLabel": "Decision seal FY51XQ",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Pipeline route: 10 received, 3 held for human review, 5 settled, 2 void",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal D2EWM4",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal 0MMXP5",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal JP071G",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal A58R2E",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal 45WYKW",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal TQD5M5",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal 3PN17V",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal CA7KF7",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal 1FGZ0A",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal 949JCX",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal D2EWM4",
+      "tabindex": null,
+      "inTable": true
+    },
+    {
+      "ariaLabel": "Decision seal 0MMXP5",
+      "tabindex": null,
+      "inTable": true
+    },
+    {
+      "ariaLabel": "Decision seal JP071G",
+      "tabindex": null,
+      "inTable": true
+    },
+    {
+      "ariaLabel": "Decision seal A58R2E",
+      "tabindex": null,
+      "inTable": true
+    },
+    {
+      "ariaLabel": "Decision seal 45WYKW",
+      "tabindex": null,
+      "inTable": true
+    },
+    {
+      "ariaLabel": "Decision seal TQD5M5",
+      "tabindex": null,
+      "inTable": true
+    },
+    {
+      "ariaLabel": "Decision seal 3PN17V",
+      "tabindex": null,
+      "inTable": true
+    },
+    {
+      "ariaLabel": "Decision seal CA7KF7",
+      "tabindex": null,
+      "inTable": true
+    },
+    {
+      "ariaLabel": "Decision seal 1FGZ0A",
+      "tabindex": null,
+      "inTable": true
+    },
+    {
+      "ariaLabel": "Decision seal 949JCX",
+      "tabindex": null,
+      "inTable": true
+    },
+    {
+      "ariaLabel": "Decision seal D2EWM4",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal 6CNPZ4",
+      "tabindex": null,
+      "inTable": false
+    },
+    {
+      "ariaLabel": "Decision seal VKS1WA",
+      "tabindex": null,
+      "inTable": false
+    }
+  ],
+  "approvals_cards": [],
+  "audit_bars": {
+    "390": {
+      "selInfo": {
+        "width": 234.19,
+        "left": 122.81,
+        "right": 357,
+        "paddingRight": 28,
+        "selectedText": "6D4D377A \u00b7 Unread document \u00b7 $0.00",
+        "chevrons": []
+      },
+      "bars": [
+        {
+          "label": "Rules that fired\nVerbatim rule tokens counted across audit_logs (count & share)\npo_match\n315%\nline_items_match\n315%\nvalidation_failed\n210%\nnot_an_invoice\n210%\nnew_vendor_verification\n210%\nduplicate_detected\n210%\nauto_approve\n210%\nadmin\n210%\nnew_vendor\n15%\nhuman_approval\n15%",
+          "scrollWidth": 356,
+          "clientWidth": 356,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 451.63
+        },
+        {
+          "label": "po_match",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "line_items_match",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "validation_failed",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "not_an_invoice",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "new_vendor_verification",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "duplicate_detected",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "auto_approve",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "admin",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "new_vendor",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "human_approval",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Validation",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Orchestrator",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Intake",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Extraction",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Approval",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Human",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        }
+      ]
+    },
+    "834": {
+      "selInfo": {
+        "width": 280,
+        "left": 122.81,
+        "right": 402.81,
+        "paddingRight": 28,
+        "selectedText": "6D4D377A \u00b7 Unread document \u00b7 $0.00",
+        "chevrons": []
+      },
+      "bars": [
+        {
+          "label": "Rules that fired\nVerbatim rule tokens counted across audit_logs (count & share)\npo_match\n315%\nline_items_match\n315%\nvalidation_failed\n210%\nnot_an_invoice\n210%\nnew_vendor_verification\n210%\nduplicate_detected\n210%\nauto_approve\n210%\nadmin\n210%\nnew_vendor\n15%\nhuman_approval\n15%",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 434.75
+        },
+        {
+          "label": "po_match",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "line_items_match",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "validation_failed",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "not_an_invoice",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "new_vendor_verification",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "duplicate_detected",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "auto_approve",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "admin",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "new_vendor",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "human_approval",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Validation",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Orchestrator",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Intake",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Extraction",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Approval",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Human",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        }
+      ]
+    },
+    "1440": {
+      "selInfo": {
+        "width": 280,
+        "left": 130.81,
+        "right": 410.81,
+        "paddingRight": 28,
+        "selectedText": "6D4D377A \u00b7 Unread document \u00b7 $0.00",
+        "chevrons": []
+      },
+      "bars": [
+        {
+          "label": "Rules that fired\nVerbatim rule tokens counted across audit_logs (count & share)\npo_match\n315%\nline_items_match\n315%\nvalidation_failed\n210%\nnot_an_invoice\n210%\nnew_vendor_verification\n210%\nduplicate_detected\n210%\nauto_approve\n210%\nadmin\n210%\nnew_vendor\n15%\nhuman_approval\n15%",
+          "scrollWidth": 684,
+          "clientWidth": 684,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 434.75
+        },
+        {
+          "label": "po_match",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "line_items_match",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "validation_failed",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "not_an_invoice",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "new_vendor_verification",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "duplicate_detected",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "auto_approve",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "admin",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "new_vendor",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "human_approval",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Validation",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Orchestrator",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Intake",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Extraction",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Approval",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        },
+        {
+          "label": "Human",
+          "scrollWidth": 190,
+          "clientWidth": 190,
+          "textOverflow": "clip",
+          "clipped": false,
+          "height": 15.59
+        }
+      ]
+    }
+  },
+  "confirmation_slip": {
+    "slipVisible": true,
+    "encoded": [
+      {
+        "tag": "span",
+        "text": "validation_failed",
+        "textOverflow": "clip",
+        "scrollWidth": 0,
+        "clientWidth": 0,
+        "clipped": false
+      },
+      {
+        "tag": "span",
+        "text": "validation_failed",
+        "textOverflow": "clip",
+        "scrollWidth": 131,
+        "clientWidth": 131,
+        "clipped": false
+      },
+      {
+        "tag": "span",
+        "text": "RULE",
+        "textOverflow": "clip",
+        "scrollWidth": 27,
+        "clientWidth": 27,
+        "clipped": false
+      }
+    ],
+    "ellipsis": [
+      {
+        "tag": "input",
+        "text": "",
+        "clipped": false
+      },
+      {
+        "tag": "span",
+        "text": "sample-clean.pdf",
+        "clipped": false
+      },
+      {
+        "tag": "div",
+        "text": "sample-clean.pdf",
+        "clipped": false
+      }
+    ],
+    "uploaded_file": "sample-clean.pdf"
+  }
+}

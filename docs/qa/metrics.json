@@ -1,0 +1,4856 @@
+{
+  "base_url": "http://localhost:3046",
+  "detail_invoice_id": "ea70d819-69a3-4bae-ac7d-bdf404b408a8",
+  "combinations": {
+    "home-390": {
+      "route": "/",
+      "width": 390,
+      "screenshot": "qa/screens/home-390.png",
+      "axe_file": "qa/axe/home-390.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "docOverflow": false,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [
+          {
+            "ariaLabel": "Decision lines, scrolls vertically",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "scrollHeight": 0,
+            "clientHeight": 0
+          }
+        ],
+        "unreadMatches": [
+          "Unread document",
+          "Unread document"
+        ],
+        "ellipsisElements": [
+          {
+            "tag": "p",
+            "cls": "num mt-0.5 truncate text-[13.5px] font-medium text-ink",
+            "text": "$18,630.00",
+            "scrollWidth": 153,
+            "clientWidth": 153,
+            "clipped": false
+          },
+          {
+            "tag": "p",
+            "cls": "num mt-0.5 truncate text-[13.5px] font-medium text-ink",
+            "text": "2",
+            "scrollWidth": 153,
+            "clientWidth": 153,
+            "clipped": false
+          },
+          {
+            "tag": "p",
+            "cls": "num mt-0.5 truncate text-[13.5px] font-medium text-ink",
+            "text": "1 / 2",
+            "scrollWidth": 153,
+            "clientWidth": 153,
+            "clipped": false
+          },
+          {
+            "tag": "p",
+            "cls": "num mt-0.5 truncate text-[13.5px] font-medium text-ink",
+            "text": "Dec 02 08:58",
+            "scrollWidth": 154,
+            "clientWidth": 154,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Unread document",
+            "scrollWidth": 111,
+            "clientWidth": 111,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 141,
+            "clientWidth": 141,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Unread document",
+            "scrollWidth": 111,
+            "clientWidth": 111,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Cobalt Logistics",
+            "scrollWidth": 98,
+            "clientWidth": 98,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 141,
+            "clientWidth": 141,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Nova Robotics LLC",
+            "scrollWidth": 115,
+            "clientWidth": 115,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 141,
+            "clientWidth": 141,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Cobalt Logistics",
+            "scrollWidth": 98,
+            "clientWidth": 98,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Baker Manufacturing",
+            "scrollWidth": 131,
+            "clientWidth": 131,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 141,
+            "clientWidth": 141,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "6D4D377A",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink-2",
+            "text": "Unread document",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-001",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "PO-1042",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "5AF6D674",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink-2",
+            "text": "Unread document",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-030",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Cobalt Logistics",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "PO-3301",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-000",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-101",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Nova Robotics LLC",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-001",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "PO-1042",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-020",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Cobalt Logistics",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-010",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Baker Manufacturing",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-900",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          }
+        ],
+        "navItemCount": 5,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Pipeline route: 10 received, 3 held for human review, 5 settled, 2 void",
+            "tabindex": null,
+            "cls": "hidden h-[66px] w-full max-w-[760px] md:block",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal D2EWM4",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 0MMXP5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal JP071G",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal A58R2E",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 45WYKW",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 3PN17V",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal CA7KF7",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 1FGZ0A",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 949JCX",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal D2EWM4",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 0MMXP5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal JP071G",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal A58R2E",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 45WYKW",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 3PN17V",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal CA7KF7",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 1FGZ0A",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 949JCX",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal D2EWM4",
+            "tabindex": null,
+            "cls": "shrink-0 h-auto w-[72px] sm:w-[96px]",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 6CNPZ4",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal VKS1WA",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          }
+        ]
+      }
+    },
+    "home-834": {
+      "route": "/",
+      "width": 834,
+      "screenshot": "qa/screens/home-834.png",
+      "axe_file": "qa/axe/home-834.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 834,
+        "docClientWidth": 834,
+        "docOverflow": false,
+        "bodyScrollWidth": 834,
+        "bodyClientWidth": 834,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [
+          {
+            "ariaLabel": "Decision lines, scrolls vertically",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "scrollHeight": 0,
+            "clientHeight": 0
+          }
+        ],
+        "unreadMatches": [
+          "Unread document",
+          "Unread document"
+        ],
+        "ellipsisElements": [
+          {
+            "tag": "p",
+            "cls": "num mt-0.5 truncate text-[13.5px] font-medium text-ink",
+            "text": "$18,630.00",
+            "scrollWidth": 175,
+            "clientWidth": 175,
+            "clipped": false
+          },
+          {
+            "tag": "p",
+            "cls": "num mt-0.5 truncate text-[13.5px] font-medium text-ink",
+            "text": "2",
+            "scrollWidth": 175,
+            "clientWidth": 175,
+            "clipped": false
+          },
+          {
+            "tag": "p",
+            "cls": "num mt-0.5 truncate text-[13.5px] font-medium text-ink",
+            "text": "1 / 2",
+            "scrollWidth": 175,
+            "clientWidth": 175,
+            "clipped": false
+          },
+          {
+            "tag": "p",
+            "cls": "num mt-0.5 truncate text-[13.5px] font-medium text-ink",
+            "text": "Dec 02 08:58",
+            "scrollWidth": 176,
+            "clientWidth": 176,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Unread document",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Unread document",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Cobalt Logistics",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Nova Robotics LLC",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Cobalt Logistics",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Baker Manufacturing",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "6D4D377A",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink-2",
+            "text": "Unread document",
+            "scrollWidth": 163,
+            "clientWidth": 163,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-001",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 163,
+            "clientWidth": 163,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "PO-1042",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "5AF6D674",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink-2",
+            "text": "Unread document",
+            "scrollWidth": 163,
+            "clientWidth": 163,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-030",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Cobalt Logistics",
+            "scrollWidth": 163,
+            "clientWidth": 163,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "PO-3301",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-000",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 163,
+            "clientWidth": 163,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-101",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Nova Robotics LLC",
+            "scrollWidth": 163,
+            "clientWidth": 163,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-001",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 163,
+            "clientWidth": 163,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "PO-1042",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-020",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Cobalt Logistics",
+            "scrollWidth": 163,
+            "clientWidth": 163,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-010",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Baker Manufacturing",
+            "scrollWidth": 163,
+            "clientWidth": 163,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-900",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 163,
+            "clientWidth": 163,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          }
+        ],
+        "navItemCount": 7,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Pipeline route: 10 received, 3 held for human review, 5 settled, 2 void",
+            "tabindex": null,
+            "cls": "hidden h-[66px] w-full max-w-[760px] md:block",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal D2EWM4",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 0MMXP5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal JP071G",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal A58R2E",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 45WYKW",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 3PN17V",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal CA7KF7",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 1FGZ0A",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 949JCX",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal D2EWM4",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 0MMXP5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal JP071G",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal A58R2E",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 45WYKW",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 3PN17V",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal CA7KF7",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 1FGZ0A",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 949JCX",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal D2EWM4",
+            "tabindex": null,
+            "cls": "shrink-0 h-auto w-[72px] sm:w-[96px]",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 6CNPZ4",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal VKS1WA",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          }
+        ]
+      }
+    },
+    "home-1440": {
+      "route": "/",
+      "width": 1440,
+      "screenshot": "qa/screens/home-1440.png",
+      "axe_file": "qa/axe/home-1440.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 1440,
+        "docClientWidth": 1440,
+        "docOverflow": false,
+        "bodyScrollWidth": 1440,
+        "bodyClientWidth": 1440,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [
+          {
+            "ariaLabel": "Decision lines, scrolls vertically",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 418,
+            "clientWidth": 418,
+            "scrollHeight": 180,
+            "clientHeight": 180
+          }
+        ],
+        "unreadMatches": [
+          "Unread document",
+          "Unread document",
+          "Unread document"
+        ],
+        "ellipsisElements": [
+          {
+            "tag": "p",
+            "cls": "num mt-0.5 truncate text-[13.5px] font-medium text-ink",
+            "text": "$18,630.00",
+            "scrollWidth": 110,
+            "clientWidth": 110,
+            "clipped": false
+          },
+          {
+            "tag": "p",
+            "cls": "num mt-0.5 truncate text-[13.5px] font-medium text-ink",
+            "text": "2",
+            "scrollWidth": 110,
+            "clientWidth": 110,
+            "clipped": false
+          },
+          {
+            "tag": "p",
+            "cls": "num mt-0.5 truncate text-[13.5px] font-medium text-ink",
+            "text": "1 / 2",
+            "scrollWidth": 110,
+            "clientWidth": 110,
+            "clipped": false
+          },
+          {
+            "tag": "p",
+            "cls": "num mt-0.5 truncate text-[13.5px] font-medium text-ink",
+            "text": "Dec 02 08:58",
+            "scrollWidth": 111,
+            "clientWidth": 111,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Unread document",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Unread document",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Cobalt Logistics",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Nova Robotics LLC",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Cobalt Logistics",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Baker Manufacturing",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "span",
+            "cls": "truncate text-[13.5px] font-medium text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "6D4D377A",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink-2",
+            "text": "Unread document",
+            "scrollWidth": 197,
+            "clientWidth": 197,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-001",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 197,
+            "clientWidth": 197,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "PO-1042",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "5AF6D674",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink-2",
+            "text": "Unread document",
+            "scrollWidth": 197,
+            "clientWidth": 197,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-030",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Cobalt Logistics",
+            "scrollWidth": 197,
+            "clientWidth": 197,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "PO-3301",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-000",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 197,
+            "clientWidth": 197,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-101",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Nova Robotics LLC",
+            "scrollWidth": 197,
+            "clientWidth": 197,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-001",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 197,
+            "clientWidth": 197,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "PO-1042",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-020",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Cobalt Logistics",
+            "scrollWidth": 197,
+            "clientWidth": 197,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-010",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Baker Manufacturing",
+            "scrollWidth": 197,
+            "clientWidth": 197,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink",
+            "text": "INV-2024-900",
+            "scrollWidth": 108,
+            "clientWidth": 108,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "truncate px-2 py-1 text-[13.5px] text-ink",
+            "text": "Acme Industrial Supply",
+            "scrollWidth": 197,
+            "clientWidth": 197,
+            "clipped": false
+          },
+          {
+            "tag": "td",
+            "cls": "num truncate px-2 py-1 text-[12px] text-ink-2",
+            "text": "\u2014",
+            "scrollWidth": 74,
+            "clientWidth": 74,
+            "clipped": false
+          }
+        ],
+        "navItemCount": 7,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Pipeline route: 10 received, 3 held for human review, 5 settled, 2 void",
+            "tabindex": null,
+            "cls": "hidden h-[66px] w-full max-w-[760px] md:block",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal D2EWM4",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 0MMXP5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal JP071G",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal A58R2E",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 45WYKW",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 3PN17V",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal CA7KF7",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 1FGZ0A",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 949JCX",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal D2EWM4",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 0MMXP5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal JP071G",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal A58R2E",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 45WYKW",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 3PN17V",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal CA7KF7",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 1FGZ0A",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 949JCX",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal D2EWM4",
+            "tabindex": null,
+            "cls": "shrink-0 h-auto w-[72px] sm:w-[96px]",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 6CNPZ4",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal VKS1WA",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          }
+        ]
+      }
+    },
+    "upload-390": {
+      "route": "/upload",
+      "width": 390,
+      "screenshot": "qa/screens/upload-390.png",
+      "axe_file": "qa/axe/upload-390.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "docOverflow": false,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [],
+        "unreadMatches": [],
+        "ellipsisElements": [
+          {
+            "tag": "input",
+            "cls": "hidden",
+            "text": "",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          }
+        ],
+        "navItemCount": 5,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal Z7CCBA",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          }
+        ]
+      }
+    },
+    "upload-834": {
+      "route": "/upload",
+      "width": 834,
+      "screenshot": "qa/screens/upload-834.png",
+      "axe_file": "qa/axe/upload-834.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 834,
+        "docClientWidth": 834,
+        "docOverflow": false,
+        "bodyScrollWidth": 834,
+        "bodyClientWidth": 834,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [],
+        "unreadMatches": [],
+        "ellipsisElements": [
+          {
+            "tag": "input",
+            "cls": "hidden",
+            "text": "",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          }
+        ],
+        "navItemCount": 7,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal Z7CCBA",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          }
+        ]
+      }
+    },
+    "upload-1440": {
+      "route": "/upload",
+      "width": 1440,
+      "screenshot": "qa/screens/upload-1440.png",
+      "axe_file": "qa/axe/upload-1440.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 1440,
+        "docClientWidth": 1440,
+        "docOverflow": false,
+        "bodyScrollWidth": 1440,
+        "bodyClientWidth": 1440,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [],
+        "unreadMatches": [],
+        "ellipsisElements": [
+          {
+            "tag": "input",
+            "cls": "hidden",
+            "text": "",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "clipped": false
+          }
+        ],
+        "navItemCount": 7,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal Z7CCBA",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          }
+        ]
+      }
+    },
+    "approvals-390": {
+      "route": "/approvals",
+      "width": 390,
+      "screenshot": "qa/screens/approvals-390.png",
+      "axe_file": "qa/axe/approvals-390.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "docOverflow": false,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [
+          {
+            "ariaLabel": "Pending approval amounts plotted on policy threshold ladder",
+            "tabindex": null,
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "scrollWidth": 322,
+            "clientWidth": 322,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        ],
+        "unreadMatches": [],
+        "ellipsisElements": [],
+        "navItemCount": 5,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal A58R2E",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          }
+        ]
+      }
+    },
+    "approvals-834": {
+      "route": "/approvals",
+      "width": 834,
+      "screenshot": "qa/screens/approvals-834.png",
+      "axe_file": "qa/axe/approvals-834.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 834,
+        "docClientWidth": 834,
+        "docOverflow": false,
+        "bodyScrollWidth": 834,
+        "bodyClientWidth": 834,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [
+          {
+            "ariaLabel": "Pending approval amounts plotted on policy threshold ladder",
+            "tabindex": null,
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "scrollWidth": 766,
+            "clientWidth": 766,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        ],
+        "unreadMatches": [],
+        "ellipsisElements": [],
+        "navItemCount": 7,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal A58R2E",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          }
+        ]
+      }
+    },
+    "approvals-1440": {
+      "route": "/approvals",
+      "width": 1440,
+      "screenshot": "qa/screens/approvals-1440.png",
+      "axe_file": "qa/axe/approvals-1440.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 1440,
+        "docClientWidth": 1440,
+        "docOverflow": false,
+        "bodyScrollWidth": 1440,
+        "bodyClientWidth": 1440,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [
+          {
+            "ariaLabel": "Pending approval amounts plotted on policy threshold ladder",
+            "tabindex": null,
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "scrollWidth": 1244,
+            "clientWidth": 1244,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        ],
+        "unreadMatches": [],
+        "ellipsisElements": [],
+        "navItemCount": 7,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal A58R2E",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          }
+        ]
+      }
+    },
+    "audit-390": {
+      "route": "/audit",
+      "width": 390,
+      "screenshot": "qa/screens/audit-390.png",
+      "axe_file": "qa/axe/audit-390.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "docOverflow": false,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [
+          {
+            "ariaLabel": "Vendor baseline, scrolls horizontally",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 696,
+            "clientWidth": 356,
+            "scrollHeight": 314,
+            "clientHeight": 314
+          }
+        ],
+        "unreadMatches": [
+          "Unread document",
+          "Unread document"
+        ],
+        "ellipsisElements": [],
+        "navItemCount": 5,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 6CNPZ4",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal VKS1WA",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          }
+        ]
+      }
+    },
+    "audit-834": {
+      "route": "/audit",
+      "width": 834,
+      "screenshot": "qa/screens/audit-834.png",
+      "axe_file": "qa/axe/audit-834.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 834,
+        "docClientWidth": 834,
+        "docOverflow": false,
+        "bodyScrollWidth": 834,
+        "bodyClientWidth": 834,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [
+          {
+            "ariaLabel": "Vendor baseline, scrolls horizontally",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 800,
+            "clientWidth": 800,
+            "scrollHeight": 247,
+            "clientHeight": 247
+          }
+        ],
+        "unreadMatches": [
+          "Unread document",
+          "Unread document"
+        ],
+        "ellipsisElements": [],
+        "navItemCount": 7,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 6CNPZ4",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal VKS1WA",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          }
+        ]
+      }
+    },
+    "audit-1440": {
+      "route": "/audit",
+      "width": 1440,
+      "screenshot": "qa/screens/audit-1440.png",
+      "axe_file": "qa/axe/audit-1440.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 1440,
+        "docClientWidth": 1440,
+        "docOverflow": false,
+        "bodyScrollWidth": 1440,
+        "bodyClientWidth": 1440,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [
+          {
+            "ariaLabel": "Vendor baseline, scrolls horizontally",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 1390,
+            "clientWidth": 1390,
+            "scrollHeight": 209,
+            "clientHeight": 209
+          }
+        ],
+        "unreadMatches": [
+          "Unread document",
+          "Unread document"
+        ],
+        "ellipsisElements": [],
+        "navItemCount": 7,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 6CNPZ4",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal VKS1WA",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          }
+        ]
+      }
+    },
+    "invoice-detail-390": {
+      "route": "/invoices/ea70d819-69a3-4bae-ac7d-bdf404b408a8",
+      "width": 390,
+      "screenshot": "qa/screens/invoice-detail-390.png",
+      "axe_file": "qa/axe/invoice-detail-390.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "docOverflow": false,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [
+          {
+            "ariaLabel": "Pipeline route for this instrument",
+            "tabindex": null,
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "scrollWidth": 324,
+            "clientWidth": 324,
+            "scrollHeight": 304,
+            "clientHeight": 304
+          },
+          {
+            "ariaLabel": "Decision lines, scrolls vertically",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 355,
+            "clientWidth": 355,
+            "scrollHeight": 912,
+            "clientHeight": 420
+          },
+          {
+            "ariaLabel": "Line items, scrolls horizontally",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 600,
+            "clientWidth": 356,
+            "scrollHeight": 77,
+            "clientHeight": 77
+          },
+          {
+            "ariaLabel": "Full audit register, scrolls horizontally",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 974,
+            "clientWidth": 356,
+            "scrollHeight": 619,
+            "clientHeight": 619
+          }
+        ],
+        "unreadMatches": [],
+        "ellipsisElements": [],
+        "navItemCount": 5,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "none"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": "0",
+            "cls": "shrink-0 rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-structure h-auto w-[140px] sm:w-[196px]",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": null,
+            "cls": "shrink-0 h-auto w-[72px] sm:w-[96px]",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal W029WQ",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal XT4X4H",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal BF60XQ",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 636P55",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 90PTG6",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal YG4Z2Q",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal YT580N",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal PHGRNB",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal RXBYF8",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal W029WQ",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal XT4X4H",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal BF60XQ",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 636P55",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 90PTG6",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal YG4Z2Q",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal YT580N",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal PHGRNB",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal RXBYF8",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          }
+        ]
+      }
+    },
+    "invoice-detail-834": {
+      "route": "/invoices/ea70d819-69a3-4bae-ac7d-bdf404b408a8",
+      "width": 834,
+      "screenshot": "qa/screens/invoice-detail-834.png",
+      "axe_file": "qa/axe/invoice-detail-834.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 834,
+        "docClientWidth": 834,
+        "docOverflow": false,
+        "bodyScrollWidth": 834,
+        "bodyClientWidth": 834,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [
+          {
+            "ariaLabel": "Pipeline route for this instrument",
+            "tabindex": null,
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "scrollWidth": 768,
+            "clientWidth": 768,
+            "scrollHeight": 179,
+            "clientHeight": 179
+          },
+          {
+            "ariaLabel": "Decision lines, scrolls vertically",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 799,
+            "clientWidth": 799,
+            "scrollHeight": 558,
+            "clientHeight": 420
+          },
+          {
+            "ariaLabel": "Line items, scrolls horizontally",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 800,
+            "clientWidth": 800,
+            "scrollHeight": 77,
+            "clientHeight": 77
+          },
+          {
+            "ariaLabel": "Full audit register, scrolls horizontally",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 974,
+            "clientWidth": 800,
+            "scrollHeight": 619,
+            "clientHeight": 619
+          }
+        ],
+        "unreadMatches": [],
+        "ellipsisElements": [],
+        "navItemCount": 7,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": "0",
+            "cls": "shrink-0 rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-structure h-auto w-[140px] sm:w-[196px]",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": null,
+            "cls": "shrink-0 h-auto w-[72px] sm:w-[96px]",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal W029WQ",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal XT4X4H",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal BF60XQ",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 636P55",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 90PTG6",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal YG4Z2Q",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal YT580N",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal PHGRNB",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal RXBYF8",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal W029WQ",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal XT4X4H",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal BF60XQ",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 636P55",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 90PTG6",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal YG4Z2Q",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal YT580N",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal PHGRNB",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal RXBYF8",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          }
+        ]
+      }
+    },
+    "invoice-detail-1440": {
+      "route": "/invoices/ea70d819-69a3-4bae-ac7d-bdf404b408a8",
+      "width": 1440,
+      "screenshot": "qa/screens/invoice-detail-1440.png",
+      "axe_file": "qa/axe/invoice-detail-1440.json",
+      "axe_violations": [],
+      "axe_critical_serious_nodes": 0,
+      "axe_critical_serious_rules": 0,
+      "console_errors": [],
+      "page_errors": [],
+      "app_error_count": 0,
+      "dom": {
+        "paperVar": "#fbfbf6",
+        "docScrollWidth": 1440,
+        "docClientWidth": 1440,
+        "docOverflow": false,
+        "bodyScrollWidth": 1440,
+        "bodyClientWidth": 1440,
+        "bodyOverflow": false,
+        "offenders": [],
+        "regions": [
+          {
+            "ariaLabel": "Pipeline route for this instrument",
+            "tabindex": null,
+            "overflowX": "visible",
+            "overflowY": "visible",
+            "scrollWidth": 1246,
+            "clientWidth": 1246,
+            "scrollHeight": 54,
+            "clientHeight": 54
+          },
+          {
+            "ariaLabel": "Decision lines, scrolls vertically",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 519,
+            "clientWidth": 519,
+            "scrollHeight": 650,
+            "clientHeight": 420
+          },
+          {
+            "ariaLabel": "Line items, scrolls horizontally",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 1278,
+            "clientWidth": 1278,
+            "scrollHeight": 77,
+            "clientHeight": 77
+          },
+          {
+            "ariaLabel": "Full audit register, scrolls horizontally",
+            "tabindex": "0",
+            "overflowX": "auto",
+            "overflowY": "auto",
+            "scrollWidth": 1278,
+            "clientWidth": 1278,
+            "scrollHeight": 422,
+            "clientHeight": 422
+          }
+        ],
+        "unreadMatches": [],
+        "ellipsisElements": [],
+        "navItemCount": 7,
+        "navOverlaps": [],
+        "stripSeparators": [
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          },
+          {
+            "text": "\u00b7",
+            "cls": "mr-1.5 hidden text-ink-2 sm:inline",
+            "display": "block"
+          }
+        ],
+        "svgImgs": [
+          {
+            "ariaLabel": "Decision seal FY51XQ",
+            "tabindex": null,
+            "cls": "shrink-0 [&_circle]:fill-structure-ink [&_circle]:stroke-structure-ink [&_path]:stroke-structure-ink",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": "0",
+            "cls": "shrink-0 rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-structure h-auto w-[140px] sm:w-[196px]",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal TQD5M5",
+            "tabindex": null,
+            "cls": "shrink-0 h-auto w-[72px] sm:w-[96px]",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal W029WQ",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal XT4X4H",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal BF60XQ",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 636P55",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal 90PTG6",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal YG4Z2Q",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal YT580N",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal PHGRNB",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal RXBYF8",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": false,
+            "inRegisterRow": false
+          },
+          {
+            "ariaLabel": "Decision seal W029WQ",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal XT4X4H",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal BF60XQ",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 636P55",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal 90PTG6",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal YG4Z2Q",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal YT580N",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal PHGRNB",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          },
+          {
+            "ariaLabel": "Decision seal RXBYF8",
+            "tabindex": null,
+            "cls": "shrink-0",
+            "inTable": true,
+            "inRegisterRow": true
+          }
+        ]
+      }
+    }
+  },
+  "design_claims": {
+    "home_390": {
+      "searchPresent": true,
+      "searchVisible": true,
+      "searchRect": {
+        "width": 272,
+        "height": 34
+      },
+      "filtersDetailsPresent": true,
+      "filtersDetailsVisible": true,
+      "filtersSummaryText": "Filters"
+    },
+    "home_1440": {
+      "headers": [
+        {
+          "text": "SEAL",
+          "width": 40
+        },
+        {
+          "text": "REFERENCE",
+          "width": 108
+        },
+        {
+          "text": "VENDOR",
+          "width": 197
+        },
+        {
+          "text": "AMOUNT",
+          "width": 104
+        },
+        {
+          "text": "PO",
+          "width": 74
+        },
+        {
+          "text": "RULE TRACE",
+          "width": 162
+        },
+        {
+          "text": "CONF",
+          "width": 100
+        },
+        {
+          "text": "DISPOSITION",
+          "width": 116
+        },
+        {
+          "text": "AGE\n\u25bc",
+          "width": 52
+        }
+      ],
+      "rowCount": 10,
+      "amountChecks": [
+        {
+          "text": "$0.00",
+          "tdTextAlign": "right",
+          "targetTextAlign": "right",
+          "fontVariantNumeric": "tabular-nums",
+          "tdRight": 475,
+          "targetRight": 475
+        },
+        {
+          "text": "$450.00",
+          "tdTextAlign": "right",
+          "targetTextAlign": "right",
+          "fontVariantNumeric": "tabular-nums",
+          "tdRight": 475,
+          "targetRight": 475
+        },
+        {
+          "text": "$0.00",
+          "tdTextAlign": "right",
+          "targetTextAlign": "right",
+          "fontVariantNumeric": "tabular-nums",
+          "tdRight": 475,
+          "targetRight": 475
+        },
+        {
+          "text": "$8,750.00",
+          "tdTextAlign": "right",
+          "targetTextAlign": "right",
+          "fontVariantNumeric": "tabular-nums",
+          "tdRight": 475,
+          "targetRight": 475
+        },
+        {
+          "text": "$400.00",
+          "tdTextAlign": "right",
+          "targetTextAlign": "right",
+          "fontVariantNumeric": "tabular-nums",
+          "tdRight": 475,
+          "targetRight": 475
+        },
+        {
+          "text": "$200.00",
+          "tdTextAlign": "right",
+          "targetTextAlign": "right",
+          "fontVariantNumeric": "tabular-nums",
+          "tdRight": 475,
+          "targetRight": 475
+        },
+        {
+          "text": "$450.00",
+          "tdTextAlign": "right",
+          "targetTextAlign": "right",
+          "fontVariantNumeric": "tabular-nums",
+          "tdRight": 475,
+          "targetRight": 475
+        },
+        {
+          "text": "$7,000.00",
+          "tdTextAlign": "right",
+          "targetTextAlign": "right",
+          "fontVariantNumeric": "tabular-nums",
+          "tdRight": 475,
+          "targetRight": 475
+        },
+        {
+          "text": "$980.00",
+          "tdTextAlign": "right",
+          "targetTextAlign": "right",
+          "fontVariantNumeric": "tabular-nums",
+          "tdRight": 475,
+          "targetRight": 475
+        },
+        {
+          "text": "$400.00",
+          "tdTextAlign": "right",
+          "targetTextAlign": "right",
+          "fontVariantNumeric": "tabular-nums",
+          "tdRight": 475,
+          "targetRight": 475
+        }
+      ],
+      "confChecks": [
+        {
+          "text": "93.0%",
+          "left": 715,
+          "width": 40
+        },
+        {
+          "text": "94.0%",
+          "left": 715,
+          "width": 40
+        },
+        {
+          "text": "93.0%",
+          "left": 715,
+          "width": 40
+        },
+        {
+          "text": "94.0%",
+          "left": 715,
+          "width": 40
+        },
+        {
+          "text": "94.0%",
+          "left": 715,
+          "width": 40
+        },
+        {
+          "text": "94.0%",
+          "left": 715,
+          "width": 40
+        },
+        {
+          "text": "94.0%",
+          "left": 715,
+          "width": 40
+        },
+        {
+          "text": "\u2014",
+          "left": 715,
+          "width": 40
+        },
+        {
+          "text": "\u2014",
+          "left": 715,
+          "width": 40
+        },
+        {
+          "text": "\u2014",
+          "left": 715,
+          "width": 40
+        }
+      ],
+      "vendorChecks": [
+        {
+          "text": "Unread document",
+          "scrollWidth": 197,
+          "clientWidth": 197,
+          "truncated": false
+        },
+        {
+          "text": "Acme Industrial Supply",
+          "scrollWidth": 197,
+          "clientWidth": 197,
+          "truncated": false
+        },
+        {
+          "text": "Unread document",
+          "scrollWidth": 197,
+          "clientWidth": 197,
+          "truncated": false
+        },
+        {
+          "text": "Cobalt Logistics",
+          "scrollWidth": 197,
+          "clientWidth": 197,
+          "truncated": false
+        },
+        {
+          "text": "Acme Industrial Supply",
+          "scrollWidth": 197,
+          "clientWidth": 197,
+          "truncated": false
+        },
+        {
+          "text": "Nova Robotics LLC",
+          "scrollWidth": 197,
+          "clientWidth": 197,
+          "truncated": false
+        },
+        {
+          "text": "Acme Industrial Supply",
+          "scrollWidth": 197,
+          "clientWidth": 197,
+          "truncated": false
+        },
+        {
+          "text": "Cobalt Logistics",
+          "scrollWidth": 197,
+          "clientWidth": 197,
+          "truncated": false
+        },
+        {
+          "text": "Baker Manufacturing",
+          "scrollWidth": 197,
+          "clientWidth": 197,
+          "truncated": false
+        },
+        {
+          "text": "Acme Industrial Supply",
+          "scrollWidth": 197,
+          "clientWidth": 197,
+          "truncated": false
+        }
+      ],
+      "ruleChecks": [
+        {
+          "text": "not_an_invoice",
+          "scrollWidth": 110,
+          "clientWidth": 110,
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "textOverflow": "clip",
+          "wordBreak": "normal",
+          "overflowWrap": "break-word",
+          "lines": [
+            "not_an_invoice"
+          ]
+        },
+        {
+          "text": "validation_failed",
+          "scrollWidth": 131,
+          "clientWidth": 131,
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "textOverflow": "clip",
+          "wordBreak": "normal",
+          "overflowWrap": "break-word",
+          "lines": [
+            "validation_failed"
+          ]
+        },
+        {
+          "text": "not_an_invoice",
+          "scrollWidth": 110,
+          "clientWidth": 110,
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "textOverflow": "clip",
+          "wordBreak": "normal",
+          "overflowWrap": "break-word",
+          "lines": [
+            "not_an_invoice"
+          ]
+        },
+        {
+          "text": "human_approval",
+          "scrollWidth": 110,
+          "clientWidth": 110,
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "textOverflow": "clip",
+          "wordBreak": "normal",
+          "overflowWrap": "break-word",
+          "lines": [
+            "human_approval"
+          ]
+        },
+        {
+          "text": "validation_failed",
+          "scrollWidth": 131,
+          "clientWidth": 131,
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "textOverflow": "clip",
+          "wordBreak": "normal",
+          "overflowWrap": "break-word",
+          "lines": [
+            "validation_failed"
+          ]
+        },
+        {
+          "text": "new_vendor_verification",
+          "scrollWidth": 144,
+          "clientWidth": 144,
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "textOverflow": "clip",
+          "wordBreak": "normal",
+          "overflowWrap": "break-word",
+          "lines": [
+            "new_vendor_",
+            "verification"
+          ]
+        },
+        {
+          "text": "auto_approve",
+          "scrollWidth": 96,
+          "clientWidth": 96,
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "textOverflow": "clip",
+          "wordBreak": "normal",
+          "overflowWrap": "break-word",
+          "lines": [
+            "auto_approve"
+          ]
+        },
+        {
+          "text": "no_rule",
+          "scrollWidth": 61,
+          "clientWidth": 61,
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "textOverflow": "clip",
+          "wordBreak": "normal",
+          "overflowWrap": "break-word",
+          "lines": [
+            "no_rule"
+          ]
+        },
+        {
+          "text": "no_rule",
+          "scrollWidth": 61,
+          "clientWidth": 61,
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "textOverflow": "clip",
+          "wordBreak": "normal",
+          "overflowWrap": "break-word",
+          "lines": [
+            "no_rule"
+          ]
+        },
+        {
+          "text": "no_rule",
+          "scrollWidth": 61,
+          "clientWidth": 61,
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "textOverflow": "clip",
+          "wordBreak": "normal",
+          "overflowWrap": "break-word",
+          "lines": [
+            "no_rule"
+          ]
+        }
+      ],
+      "dispChecks": [
+        {
+          "text": "VOID",
+          "badgeScrollWidth": 55,
+          "badgeClientWidth": 55,
+          "badgeRight": 875.53,
+          "cellContentRight": 919,
+          "fitsInCell": true
+        },
+        {
+          "text": "REVIEW",
+          "badgeScrollWidth": 70,
+          "badgeClientWidth": 70,
+          "badgeRight": 891.28,
+          "cellContentRight": 919,
+          "fitsInCell": true
+        },
+        {
+          "text": "VOID",
+          "badgeScrollWidth": 55,
+          "badgeClientWidth": 55,
+          "badgeRight": 875.53,
+          "cellContentRight": 919,
+          "fitsInCell": true
+        },
+        {
+          "text": "SCHEDULED",
+          "badgeScrollWidth": 94,
+          "badgeClientWidth": 94,
+          "badgeRight": 914.92,
+          "cellContentRight": 919,
+          "fitsInCell": true
+        },
+        {
+          "text": "REVIEW",
+          "badgeScrollWidth": 70,
+          "badgeClientWidth": 70,
+          "badgeRight": 891.28,
+          "cellContentRight": 919,
+          "fitsInCell": true
+        },
+        {
+          "text": "HELD",
+          "badgeScrollWidth": 55,
+          "badgeClientWidth": 55,
+          "badgeRight": 875.53,
+          "cellContentRight": 919,
+          "fitsInCell": true
+        },
+        {
+          "text": "SCHEDULED",
+          "badgeScrollWidth": 94,
+          "badgeClientWidth": 94,
+          "badgeRight": 914.92,
+          "cellContentRight": 919,
+          "fitsInCell": true
+        },
+        {
+          "text": "SETTLED",
+          "badgeScrollWidth": 78,
+          "badgeClientWidth": 78,
+          "badgeRight": 899.17,
+          "cellContentRight": 919,
+          "fitsInCell": true
+        },
+        {
+          "text": "SETTLED",
+          "badgeScrollWidth": 78,
+          "badgeClientWidth": 78,
+          "badgeRight": 899.17,
+          "cellContentRight": 919,
+          "fitsInCell": true
+        },
+        {
+          "text": "SETTLED",
+          "badgeScrollWidth": 78,
+          "badgeClientWidth": 78,
+          "badgeRight": 899.17,
+          "cellContentRight": 919,
+          "fitsInCell": true
+        }
+      ],
+      "layoutAlignment": {
+        "panelTop": 351.73,
+        "panelBottom": 1056.08,
+        "panelHeight": 704.34,
+        "asideTop": 351.73,
+        "asideBottom": 1056.08,
+        "asideHeight": 704.34
+      }
+    },
+    "upload_1440": {
+      "fileInputAriaLabel": null,
+      "interactiveElements": [
+        {
+          "tag": "div",
+          "role": "button",
+          "ariaLabel": null,
+          "ariaLabelledBy": null,
+          "text": "Drop invoices here, or browse local files Accepts PDF, PNG, JPG, TIFF, or WebP \u2014 single instrument or batch upload. SELE"
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "ariaLabel": null,
+          "ariaLabelledBy": null,
+          "text": "Intake instruments"
+        }
+      ]
+    },
+    "approvals_1440": {
+      "hasThresholdFigure": false,
+      "cardCount": 3,
+      "cardDetails": [
+        {
+          "snippet": "Threshold ladder | Fixed policy bands ($500 / $5K / $10K) \u2014 all pending instruments plotted on one baseline |  | AUTO |  | < $500 | ",
+          "duplicateSentences": [],
+          "hasThresholdFigure": false
+        },
+        {
+          "snippet": "Nova Robotics LLC | INV-2024-101 | Raised Dec 02 08:58 | SEAL TQD5M5 | HELD |  | AMOUNT |  | $200.00 |  | CONFIDENCE |  | 94.0% |  | ROUTING RULE & ",
+          "duplicateSentences": [
+            "new_vendor_verification"
+          ],
+          "hasThresholdFigure": false
+        },
+        {
+          "snippet": "Resolved decisions | 1 completed authorisation | Previously resolved approval requests | SEAL\tREF\tVENDOR\tAMOUNT\tDISPOSITION\tDE",
+          "duplicateSentences": [],
+          "hasThresholdFigure": false
+        }
+      ],
+      "encodedLineSample": [
+        {
+          "text": "QUEUE\n03\nopen queue items",
+          "textOverflow": "clip",
+          "scrollWidth": 61,
+          "clientWidth": 61
+        },
+        {
+          "text": "HOLDS\n03\ninvoices held",
+          "textOverflow": "clip",
+          "scrollWidth": 73,
+          "clientWidth": 73
+        },
+        {
+          "text": "CLK",
+          "textOverflow": "clip",
+          "scrollWidth": 30,
+          "clientWidth": 30
+        },
+        {
+          "text": "PIPELINE\nINTAKE\n00\n\u00b7\nEXTRACT\n00\n\u00b7\nVALIDATE\n00\n\u00b7\nROUTE\n01\n\u00b7\nHOLD\n02",
+          "textOverflow": "clip",
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        {
+          "text": "AUTHORISATION QUEUE / 1 PENDING",
+          "textOverflow": "clip",
+          "scrollWidth": 528,
+          "clientWidth": 528
+        },
+        {
+          "text": "$",
+          "textOverflow": "clip",
+          "scrollWidth": 22,
+          "clientWidth": 22
+        },
+        {
+          "text": "$0\n$500\n$5,000\n$10,000+",
+          "textOverflow": "clip",
+          "scrollWidth": 1246,
+          "clientWidth": 1246
+        },
+        {
+          "text": "HELD",
+          "textOverflow": "clip",
+          "scrollWidth": 55,
+          "clientWidth": 55
+        },
+        {
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 183,
+          "clientWidth": 183
+        },
+        {
+          "text": "94.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 35,
+          "clientWidth": 35
+        },
+        {
+          "text": "INSPECT FULL DOSSIER \u2192",
+          "textOverflow": "clip",
+          "scrollWidth": 254,
+          "clientWidth": 254
+        },
+        {
+          "text": "REF\nEA70D819\nRULE\nnew_vendor_verification\nCONF\n94.0%\nSEAL\nTQD5M5",
+          "textOverflow": "clip",
+          "scrollWidth": 1277,
+          "clientWidth": 1277
+        },
+        {
+          "text": "SCHEDULED",
+          "textOverflow": "clip",
+          "scrollWidth": 94,
+          "clientWidth": 94
+        },
+        {
+          "text": "EVERY DECISION SEALED ON THE RECORD",
+          "textOverflow": "clip",
+          "scrollWidth": 276,
+          "clientWidth": 276
+        }
+      ]
+    },
+    "audit_390": {
+      "amPmMatches": [],
+      "h24Count": 2,
+      "h24Sample": [
+        "08:58:28",
+        "08:58:28"
+      ],
+      "selectMetrics": {
+        "width": 234.19,
+        "height": 32,
+        "paddingRight": 28,
+        "selectedText": "6D4D377A \u00b7 Unread document \u00b7 $0.00",
+        "chevronLeft": null,
+        "selectRight": 357,
+        "textClearanceRight": null
+      },
+      "barLabels": [
+        {
+          "text": "classify_document",
+          "tag": "span",
+          "cls": "num text-[12px] text-ink",
+          "scrollWidth": 119,
+          "clientWidth": 119,
+          "textOverflow": "clip",
+          "clipped": false
+        },
+        {
+          "text": "no_rule",
+          "tag": "span",
+          "cls": "num text-[11px] text-ink-2",
+          "scrollWidth": 49,
+          "clientWidth": 49,
+          "textOverflow": "clip",
+          "clipped": false
+        },
+        {
+          "text": "not_an_invoice",
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "scrollWidth": 110,
+          "clientWidth": 110,
+          "textOverflow": "clip",
+          "clipped": false
+        }
+      ]
+    },
+    "audit_834": {
+      "amPmMatches": [],
+      "h24Count": 2,
+      "h24Sample": [
+        "08:58:28",
+        "08:58:28"
+      ],
+      "selectMetrics": {
+        "width": 280,
+        "height": 32,
+        "paddingRight": 28,
+        "selectedText": "6D4D377A \u00b7 Unread document \u00b7 $0.00",
+        "chevronLeft": null,
+        "selectRight": 402.81,
+        "textClearanceRight": null
+      },
+      "barLabels": [
+        {
+          "text": "classify_document",
+          "tag": "span",
+          "cls": "num text-[12px] text-ink",
+          "scrollWidth": 119,
+          "clientWidth": 119,
+          "textOverflow": "clip",
+          "clipped": false
+        },
+        {
+          "text": "no_rule",
+          "tag": "span",
+          "cls": "num text-[11px] text-ink-2",
+          "scrollWidth": 49,
+          "clientWidth": 49,
+          "textOverflow": "clip",
+          "clipped": false
+        },
+        {
+          "text": "not_an_invoice",
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "scrollWidth": 110,
+          "clientWidth": 110,
+          "textOverflow": "clip",
+          "clipped": false
+        }
+      ]
+    },
+    "audit_1440": {
+      "amPmMatches": [],
+      "h24Count": 2,
+      "h24Sample": [
+        "08:58:28",
+        "08:58:28"
+      ],
+      "selectMetrics": {
+        "width": 280,
+        "height": 32,
+        "paddingRight": 28,
+        "selectedText": "6D4D377A \u00b7 Unread document \u00b7 $0.00",
+        "chevronLeft": null,
+        "selectRight": 410.81,
+        "textClearanceRight": null
+      },
+      "barLabels": [
+        {
+          "text": "classify_document",
+          "tag": "span",
+          "cls": "num text-[12px] text-ink",
+          "scrollWidth": 119,
+          "clientWidth": 119,
+          "textOverflow": "clip",
+          "clipped": false
+        },
+        {
+          "text": "no_rule",
+          "tag": "span",
+          "cls": "num text-[11px] text-ink-2",
+          "scrollWidth": 49,
+          "clientWidth": 49,
+          "textOverflow": "clip",
+          "clipped": false
+        },
+        {
+          "text": "not_an_invoice",
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "scrollWidth": 110,
+          "clientWidth": 110,
+          "textOverflow": "clip",
+          "clipped": false
+        }
+      ]
+    },
+    "invoice_detail_390": {
+      "ths": [
+        {
+          "text": "DESCRIPTION",
+          "width": 148
+        },
+        {
+          "text": "QTY",
+          "width": 80
+        },
+        {
+          "text": "UNIT PRICE",
+          "width": 120
+        },
+        {
+          "text": "TOTAL",
+          "width": 120
+        },
+        {
+          "text": "PO MATCH",
+          "width": 132
+        },
+        {
+          "text": "SEAL",
+          "width": 54.53
+        },
+        {
+          "text": "TIME",
+          "width": 80
+        },
+        {
+          "text": "AGENT",
+          "width": 125.56
+        },
+        {
+          "text": "ACTION",
+          "width": 157
+        },
+        {
+          "text": "RULE",
+          "width": 199
+        },
+        {
+          "text": "CONF",
+          "width": 66
+        },
+        {
+          "text": "REASONING",
+          "width": 240
+        },
+        {
+          "text": "DUR",
+          "width": 52
+        }
+      ],
+      "regions": [
+        {
+          "ariaLabel": "Pipeline route for this instrument",
+          "scrollHeight": 304,
+          "clientHeight": 304,
+          "scrollWidth": 324,
+          "clientWidth": 324,
+          "overflowY": "visible",
+          "overflowX": "visible",
+          "tabindex": null
+        },
+        {
+          "ariaLabel": "Decision lines, scrolls vertically",
+          "scrollHeight": 912,
+          "clientHeight": 420,
+          "scrollWidth": 355,
+          "clientWidth": 355,
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "tabindex": "0"
+        },
+        {
+          "ariaLabel": "Line items, scrolls horizontally",
+          "scrollHeight": 77,
+          "clientHeight": 77,
+          "scrollWidth": 600,
+          "clientWidth": 356,
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "tabindex": "0"
+        },
+        {
+          "ariaLabel": "Full audit register, scrolls horizontally",
+          "scrollHeight": 619,
+          "clientHeight": 619,
+          "scrollWidth": 974,
+          "clientWidth": 356,
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "tabindex": "0"
+        }
+      ],
+      "ruleTokens": [
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal TQD5M5 \u00b7 rule: new_vendor_verification \u00b7 confidence: 94.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "div",
+          "cls": "mt-1.5 break-words font-mono text-[11.5px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 298,
+          "clientWidth": 298,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal TQD5M5 \u00b7 rule: new_vendor_verification \u00b7 confidence: 94.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal YT580N \u00b7 rule: new_vendor \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor",
+          "textOverflow": "clip",
+          "scrollWidth": 82,
+          "clientWidth": 82,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal PHGRNB \u00b7 rule: new_vendor_verification \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 173,
+          "clientWidth": 173,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal RXBYF8 \u00b7 rule: new_vendor_verification \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 173,
+          "clientWidth": 173,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "shrink-0 text-[10px] font-medium uppercase tracking-[0.08em] text-ink-2",
+          "text": "RULE",
+          "textOverflow": "clip",
+          "scrollWidth": 27,
+          "clientWidth": 27,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor",
+          "textOverflow": "clip",
+          "scrollWidth": 82,
+          "clientWidth": 82,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal YT580N \u00b7 rule: new_vendor \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num inline-block rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor",
+          "textOverflow": "clip",
+          "scrollWidth": 82,
+          "clientWidth": 82,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal PHGRNB \u00b7 rule: new_vendor_verification \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num inline-block rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 173,
+          "clientWidth": 173,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal RXBYF8 \u00b7 rule: new_vendor_verification \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num inline-block rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 173,
+          "clientWidth": 173,
+          "clipped": false
+        }
+      ],
+      "heroFocusResult": {
+        "focusableSvgCount": 1,
+        "totalSvgImgCount": 21,
+        "ariaLabel": "Decision seal TQD5M5",
+        "isActiveAfterFocus": true,
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(29, 77, 67)",
+        "boxShadow": "none"
+      }
+    },
+    "invoice_detail_834": {
+      "ths": [
+        {
+          "text": "DESCRIPTION",
+          "width": 348
+        },
+        {
+          "text": "QTY",
+          "width": 80
+        },
+        {
+          "text": "UNIT PRICE",
+          "width": 120
+        },
+        {
+          "text": "TOTAL",
+          "width": 120
+        },
+        {
+          "text": "PO MATCH",
+          "width": 132
+        },
+        {
+          "text": "SEAL",
+          "width": 54.53
+        },
+        {
+          "text": "TIME",
+          "width": 80
+        },
+        {
+          "text": "AGENT",
+          "width": 125.56
+        },
+        {
+          "text": "ACTION",
+          "width": 157
+        },
+        {
+          "text": "RULE",
+          "width": 199
+        },
+        {
+          "text": "CONF",
+          "width": 66
+        },
+        {
+          "text": "REASONING",
+          "width": 240
+        },
+        {
+          "text": "DUR",
+          "width": 52
+        }
+      ],
+      "regions": [
+        {
+          "ariaLabel": "Pipeline route for this instrument",
+          "scrollHeight": 179,
+          "clientHeight": 179,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "overflowY": "visible",
+          "overflowX": "visible",
+          "tabindex": null
+        },
+        {
+          "ariaLabel": "Decision lines, scrolls vertically",
+          "scrollHeight": 558,
+          "clientHeight": 420,
+          "scrollWidth": 799,
+          "clientWidth": 799,
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "tabindex": "0"
+        },
+        {
+          "ariaLabel": "Line items, scrolls horizontally",
+          "scrollHeight": 77,
+          "clientHeight": 77,
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "tabindex": "0"
+        },
+        {
+          "ariaLabel": "Full audit register, scrolls horizontally",
+          "scrollHeight": 619,
+          "clientHeight": 619,
+          "scrollWidth": 974,
+          "clientWidth": 800,
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "tabindex": "0"
+        }
+      ],
+      "ruleTokens": [
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal TQD5M5 \u00b7 rule: new_vendor_verification \u00b7 confidence: 94.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "div",
+          "cls": "mt-1.5 break-words font-mono text-[11.5px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 354,
+          "clientWidth": 354,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal TQD5M5 \u00b7 rule: new_vendor_verification \u00b7 confidence: 94.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal YT580N \u00b7 rule: new_vendor \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor",
+          "textOverflow": "clip",
+          "scrollWidth": 82,
+          "clientWidth": 82,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal PHGRNB \u00b7 rule: new_vendor_verification \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 173,
+          "clientWidth": 173,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal RXBYF8 \u00b7 rule: new_vendor_verification \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 173,
+          "clientWidth": 173,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "shrink-0 text-[10px] font-medium uppercase tracking-[0.08em] text-ink-2",
+          "text": "RULE",
+          "textOverflow": "clip",
+          "scrollWidth": 27,
+          "clientWidth": 27,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor",
+          "textOverflow": "clip",
+          "scrollWidth": 82,
+          "clientWidth": 82,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal YT580N \u00b7 rule: new_vendor \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num inline-block rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor",
+          "textOverflow": "clip",
+          "scrollWidth": 82,
+          "clientWidth": 82,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal PHGRNB \u00b7 rule: new_vendor_verification \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num inline-block rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 173,
+          "clientWidth": 173,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal RXBYF8 \u00b7 rule: new_vendor_verification \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num inline-block rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 173,
+          "clientWidth": 173,
+          "clipped": false
+        }
+      ],
+      "heroFocusResult": {
+        "focusableSvgCount": 1,
+        "totalSvgImgCount": 21,
+        "ariaLabel": "Decision seal TQD5M5",
+        "isActiveAfterFocus": true,
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(29, 77, 67)",
+        "boxShadow": "none"
+      }
+    },
+    "invoice_detail_1440": {
+      "ths": [
+        {
+          "text": "DESCRIPTION",
+          "width": 826
+        },
+        {
+          "text": "QTY",
+          "width": 80
+        },
+        {
+          "text": "UNIT PRICE",
+          "width": 120
+        },
+        {
+          "text": "TOTAL",
+          "width": 120
+        },
+        {
+          "text": "PO MATCH",
+          "width": 132
+        },
+        {
+          "text": "SEAL",
+          "width": 54.53
+        },
+        {
+          "text": "TIME",
+          "width": 96
+        },
+        {
+          "text": "AGENT",
+          "width": 125.56
+        },
+        {
+          "text": "ACTION",
+          "width": 157
+        },
+        {
+          "text": "RULE",
+          "width": 199
+        },
+        {
+          "text": "CONF",
+          "width": 76
+        },
+        {
+          "text": "REASONING",
+          "width": 497.91
+        },
+        {
+          "text": "DUR",
+          "width": 72
+        }
+      ],
+      "regions": [
+        {
+          "ariaLabel": "Pipeline route for this instrument",
+          "scrollHeight": 54,
+          "clientHeight": 54,
+          "scrollWidth": 1246,
+          "clientWidth": 1246,
+          "overflowY": "visible",
+          "overflowX": "visible",
+          "tabindex": null
+        },
+        {
+          "ariaLabel": "Decision lines, scrolls vertically",
+          "scrollHeight": 650,
+          "clientHeight": 420,
+          "scrollWidth": 519,
+          "clientWidth": 519,
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "tabindex": "0"
+        },
+        {
+          "ariaLabel": "Line items, scrolls horizontally",
+          "scrollHeight": 77,
+          "clientHeight": 77,
+          "scrollWidth": 1278,
+          "clientWidth": 1278,
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "tabindex": "0"
+        },
+        {
+          "ariaLabel": "Full audit register, scrolls horizontally",
+          "scrollHeight": 422,
+          "clientHeight": 422,
+          "scrollWidth": 1278,
+          "clientWidth": 1278,
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "tabindex": "0"
+        }
+      ],
+      "ruleTokens": [
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal TQD5M5 \u00b7 rule: new_vendor_verification \u00b7 confidence: 94.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "div",
+          "cls": "mt-1.5 break-words font-mono text-[11.5px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 217,
+          "clientWidth": 217,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal TQD5M5 \u00b7 rule: new_vendor_verification \u00b7 confidence: 94.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal YT580N \u00b7 rule: new_vendor \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor",
+          "textOverflow": "clip",
+          "scrollWidth": 82,
+          "clientWidth": 82,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal PHGRNB \u00b7 rule: new_vendor_verification \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 173,
+          "clientWidth": 173,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal RXBYF8 \u00b7 rule: new_vendor_verification \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 173,
+          "clientWidth": 173,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "shrink-0 text-[10px] font-medium uppercase tracking-[0.08em] text-ink-2",
+          "text": "RULE",
+          "textOverflow": "clip",
+          "scrollWidth": 27,
+          "clientWidth": 27,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor",
+          "textOverflow": "clip",
+          "scrollWidth": 82,
+          "clientWidth": 82,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal YT580N \u00b7 rule: new_vendor \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num inline-block rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor",
+          "textOverflow": "clip",
+          "scrollWidth": 82,
+          "clientWidth": 82,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal PHGRNB \u00b7 rule: new_vendor_verification \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num inline-block rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 173,
+          "clientWidth": 173,
+          "clipped": false
+        },
+        {
+          "tag": "title",
+          "cls": "",
+          "text": "Seal RXBYF8 \u00b7 rule: new_vendor_verification \u00b7 confidence: 100.0%",
+          "textOverflow": "clip",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "cls": "num inline-block rounded-[2px] border border-rule-paper bg-ground/60 px-1.5 py-[1px] text-[11px] text-ink",
+          "text": "new_vendor_verification",
+          "textOverflow": "clip",
+          "scrollWidth": 173,
+          "clientWidth": 173,
+          "clipped": false
+        }
+      ],
+      "heroFocusResult": {
+        "focusableSvgCount": 1,
+        "totalSvgImgCount": 21,
+        "ariaLabel": "Decision seal TQD5M5",
+        "isActiveAfterFocus": true,
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(29, 77, 67)",
+        "boxShadow": "none"
+      },
+      "heroKeyboardTabResult": {
+        "found": true,
+        "ariaLabel": "Decision seal TQD5M5",
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(29, 77, 67)",
+        "tabSteps": 20
+      }
+    },
+    "upload_confirmation_slip": {
+      "hasSlipText": false,
+      "encodedSample": [
+        {
+          "tag": "a",
+          "text": "QUEUE 03 open queue items",
+          "textOverflow": "clip",
+          "scrollWidth": 61,
+          "clientWidth": 61,
+          "clipped": false
+        },
+        {
+          "tag": "a",
+          "text": "HOLDS 03 invoices held",
+          "textOverflow": "clip",
+          "scrollWidth": 73,
+          "clientWidth": 73,
+          "clipped": false
+        },
+        {
+          "tag": "div",
+          "text": "CLK",
+          "textOverflow": "clip",
+          "scrollWidth": 30,
+          "clientWidth": 30,
+          "clipped": false
+        },
+        {
+          "tag": "div",
+          "text": "PIPELINEINTAKE00\u00b7EXTRACT00\u00b7VALIDATE00\u00b7ROUTE01\u00b7HOLD02",
+          "textOverflow": "clip",
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "clipped": false
+        },
+        {
+          "tag": "p",
+          "text": "INTAKE DESK / OCR + PIPELINE",
+          "textOverflow": "clip",
+          "scrollWidth": 1160,
+          "clientWidth": 1160,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "text": "Select files",
+          "textOverflow": "clip",
+          "scrollWidth": 119,
+          "clientWidth": 119,
+          "clipped": false
+        },
+        {
+          "tag": "div",
+          "text": "STAGED1STATUSREADY",
+          "textOverflow": "clip",
+          "scrollWidth": 838,
+          "clientWidth": 838,
+          "clipped": false
+        },
+        {
+          "tag": "span",
+          "text": "every decision sealed on the record",
+          "textOverflow": "clip",
+          "scrollWidth": 276,
+          "clientWidth": 276,
+          "clipped": false
+        }
+      ],
+      "ellipsis": [
+        {
+          "text": "",
+          "clipped": false
+        },
+        {
+          "text": "sample-contract.pdf",
+          "clipped": false
+        }
+      ]
+    }
+  },
+  "step2b_defects": {},
+  "summary": {
+    "combinations_tested": 15,
+    "axe_critical_serious_rules_total": 0,
+    "axe_critical_serious_nodes_total": 0,
+    "page_overflow_failures": [],
+    "page_overflow_failure_count": 0,
+    "console_app_errors_total": 0
+  }
+}
