@@ -223,7 +223,7 @@ export default function PipelineRoute(props: PipelineRouteProps): JSX.Element {
                 </span>
               )}
             </div>
-            <div className="mt-1.5 truncate font-mono text-[11.5px] text-ink">
+            <div className="mt-1.5 break-words font-mono text-[11.5px] text-ink">
               {s.detail}
             </div>
           </div>

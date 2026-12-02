@@ -316,7 +316,7 @@ export default function ApprovalsPage() {
                         href={`/invoices/${a.invoice_id}`}
                         className="text-[16px] font-semibold text-ink underline decoration-rule-paper underline-offset-4 hover:decoration-structure"
                       >
-                        {inv?.vendor_name || "Unread vendor"}
+                        {inv?.vendor_name || "Unread document"}
                       </Link>
                       <span className="num text-[12px] font-normal text-ink-2">
                         {inv?.invoice_number || shortRef(a.invoice_id)}
@@ -512,7 +512,7 @@ export default function ApprovalsPage() {
                           href={`/invoices/${a.invoice_id}`}
                           className="font-medium text-ink underline decoration-rule-paper underline-offset-4 hover:decoration-structure"
                         >
-                          {inv?.vendor_name || "Unread vendor"}
+                          {inv?.vendor_name || "Unread document"}
                         </Link>
                       </td>
                       <td className="num px-3 py-2 text-right text-[12.5px] font-medium text-ink">

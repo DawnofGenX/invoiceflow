@@ -1,5 +1,7 @@
 import type { JSX, ReactNode } from "react";
 
+import { RuleToken } from "@/components/RuleTrace";
+
 export interface EncodedField {
   label: string;
   value: ReactNode;
@@ -53,7 +55,13 @@ export function EncodedLine({
             <span className="shrink-0 text-[10px] font-medium uppercase tracking-[0.08em] text-ink-2">
               {field.label}
             </span>
-            <span className="min-w-0 break-words text-ink">{field.value}</span>
+            <span className="min-w-0 break-words text-ink">
+              {typeof field.value === "string" ? (
+                <RuleToken text={field.value} />
+              ) : (
+                field.value
+              )}
+            </span>
           </div>
         ))}
       </div>

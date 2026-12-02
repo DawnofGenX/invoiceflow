@@ -512,7 +512,7 @@ export default function TransparencyPage() {
                     <option key={inv.id} value={inv.id}>
                       {(inv.invoice_number || shortRef(inv.id)) +
                         " · " +
-                        (inv.vendor_name || "Unread") +
+                        (inv.vendor_name || "Unread document") +
                         " · " +
                         fmtMoney(inv.amount, inv.currency)}
                     </option>

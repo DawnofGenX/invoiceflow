@@ -273,7 +273,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
           sealCode={code}
           fields={[
             { label: "REF", value: shortRef(invoice.id), w: 96 },
-            { label: "VENDOR", value: invoice.vendor_name || "unread" },
+            { label: "VENDOR", value: invoice.vendor_name || "Unread document" },
             {
               label: "AMT",
               value: fmtMoney(invoice.amount, invoice.currency),

@@ -184,7 +184,7 @@ export default function RegisterTable({
             <col className="w-[74px]" />
             <col className="w-[162px]" />
             <col className="w-[100px]" />
-            <col className="w-[108px]" />
+            <col className="w-[116px]" />
             <col className="w-[52px]" />
           </colgroup>
           <thead className="sticky top-0 z-10 bg-paper shadow-[inset_0_-1px_0_var(--rule)]">
