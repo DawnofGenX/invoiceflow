@@ -39,21 +39,21 @@ export function EncodedLine({
 }: EncodedLineProps): JSX.Element {
   return (
     <div
-      className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 whitespace-normal border-t font-mono tabular-nums sm:flex-nowrap sm:gap-3 sm:overflow-hidden sm:whitespace-nowrap ${CONTAINER_TONE[tone]} ${SIZE_CLASS[size]}`}
+      className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 whitespace-normal border-t font-mono tabular-nums sm:gap-3 ${CONTAINER_TONE[tone]} ${SIZE_CLASS[size]}`}
     >
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap sm:gap-3 sm:overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 sm:gap-3">
         {fields.map((field, idx) => (
           <div
             key={`${field.label}-${idx}`}
             style={field.w !== undefined ? { width: `${field.w}px` } : undefined}
-            className={`flex items-baseline gap-1.5 whitespace-normal sm:overflow-hidden sm:whitespace-nowrap ${
-              field.w !== undefined ? "shrink-0" : "sm:min-w-0 sm:flex-1"
+            className={`flex items-baseline gap-1.5 whitespace-normal ${
+              field.w !== undefined ? "shrink-0" : "min-w-[120px] flex-1"
             }`}
           >
             <span className="shrink-0 text-[10px] font-medium uppercase tracking-[0.08em] text-ink-2">
               {field.label}
             </span>
-            <span className="text-ink sm:min-w-0 sm:truncate">{field.value}</span>
+            <span className="min-w-0 break-words text-ink">{field.value}</span>
           </div>
         ))}
       </div>

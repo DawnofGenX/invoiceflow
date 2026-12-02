@@ -492,7 +492,7 @@ export default function TransparencyPage() {
         {/* Filter controls */}
         <div className="no-print flex flex-wrap items-center gap-2 border-b border-rule-paper bg-ground/40 px-4 py-2.5">
           {tab === "per_invoice" && (
-            <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial">
+            <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-initial">
               <label htmlFor="audit-invoice-select" className="micro shrink-0">
                 Instrument
               </label>
@@ -503,7 +503,7 @@ export default function TransparencyPage() {
                   setAuditLoading(true);
                   setSelectedInvoiceId(e.target.value);
                 }}
-                className="h-[32px] min-w-0 max-w-[280px] flex-1 rounded-[2px] border border-rule bg-paper px-2 text-[12.5px] text-ink"
+                className="h-[32px] min-w-[180px] flex-1 rounded-[2px] border border-rule bg-paper px-2 text-[12.5px] text-ink sm:min-w-0 sm:max-w-[280px]"
               >
                 {invoices.length === 0 ? (
                   <option value="">No invoices available</option>
@@ -676,7 +676,7 @@ export default function TransparencyPage() {
                       {d.invoice_number || shortRef(d.invoice_id)}
                     </Link>
                     {" · "}
-                    <span>{d.vendor_name || "Unread vendor"}</span>
+                    <span>{d.vendor_name || "Unread document"}</span>
                   </p>
                 </li>
               );

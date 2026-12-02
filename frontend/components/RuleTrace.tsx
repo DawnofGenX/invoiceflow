@@ -1,10 +1,27 @@
-import type { JSX } from "react";
+import { Fragment, type JSX } from "react";
 import {
   RULE_BADGE_CLASS,
   RULE_BAR_FILL,
   classifyRuleTone,
   decodeRuleSentence,
 } from "@/lib/rules";
+
+/** Renders a rule token with break opportunities only at underscores, so long
+ *  names like new_vendor_verification wrap on a word boundary instead of
+ *  splitting mid-token. */
+export function RuleToken({ text }: { text: string }): JSX.Element {
+  const parts = text.split(/(?<=_)/);
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && <wbr />}
+          {part}
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 export interface RuleTraceProps {
   rule: string | null;
@@ -32,12 +49,12 @@ export function RuleTrace({
 
   if (dense) {
     return (
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span
-          className={`min-w-0 truncate rounded-[2px] border px-1.5 py-[1px] font-mono text-[11px] leading-[1.2] ${RULE_BADGE_CLASS[tone]}`}
+          className={`min-w-0 max-w-full whitespace-normal break-words rounded-[2px] border px-1.5 py-[1px] font-mono text-[11px] leading-[1.2] ${RULE_BADGE_CLASS[tone]}`}
           title={rule ?? "No rule fired"}
         >
-          {rule ?? "no_rule"}
+          <RuleToken text={rule ?? "no_rule"} />
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           <svg
@@ -78,9 +95,9 @@ export function RuleTrace({
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-2">
         <span
-          className={`rounded-[2px] border px-1.5 py-[2px] font-mono text-[11px] leading-[1.2] tracking-[0.04em] ${RULE_BADGE_CLASS[tone]}`}
+          className={`min-w-0 max-w-full whitespace-normal break-words rounded-[2px] border px-1.5 py-[2px] font-mono text-[11px] leading-[1.2] tracking-[0.04em] ${RULE_BADGE_CLASS[tone]}`}
         >
-          {rule ?? "no_rule"}
+          <RuleToken text={rule ?? "no_rule"} />
         </span>
         <span className="flex items-center gap-1.5">
           <svg

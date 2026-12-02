@@ -122,6 +122,7 @@ export interface GuillocheProps {
   seed: string;
   size?: number;
   tone?: "structure" | "hold" | "void";
+  focusable?: boolean;
   className?: string;
 }
 
@@ -132,6 +133,7 @@ export function Guilloche({
   seed,
   size = 40,
   tone = "structure",
+  focusable = false,
   className,
 }: GuillocheProps): JSX.Element {
   const key = sealInputKey(rule, confidence, seed);
@@ -145,6 +147,9 @@ export function Guilloche({
   const tickWidth = Number((0.7 + 0.5 * smallBoost).toFixed(2));
   const confLabel =
     confidence !== null ? `${(confidence * 100).toFixed(1)}%` : "n/a";
+  const baseClass = focusable
+    ? "shrink-0 rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-structure"
+    : "shrink-0";
 
   return (
     <svg
@@ -154,7 +159,8 @@ export function Guilloche({
       fill="none"
       role="img"
       aria-label={`Decision seal ${code}`}
-      className={className ? `shrink-0 ${className}` : "shrink-0"}
+      tabIndex={focusable ? 0 : undefined}
+      className={className ? `${baseClass} ${className}` : baseClass}
     >
       <title>{`Seal ${code} · rule: ${rule ?? "none"} · confidence: ${confLabel}`}</title>
       {rings.map((d, i) => {

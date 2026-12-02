@@ -228,7 +228,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
             </div>
 
             <p className="mt-2 text-[15px] font-medium text-ink">
-              {invoice.vendor_name || "Unread vendor"}
+              {invoice.vendor_name || "Unread document"}
             </p>
 
             <div className="mt-4 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-y border-rule-paper py-3">
@@ -238,7 +238,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
                   {fmtMoney(invoice.amount, invoice.currency)}
                 </p>
               </div>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 max-w-full flex-1">
                 <p className="micro mb-1">Controlling decision</p>
                 <RuleTrace
                   rule={primaryRule}
@@ -258,6 +258,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
               seed={invoice.id}
               size={220}
               tone={tone}
+              focusable
               className="h-auto w-[140px] sm:w-[196px]"
             />
             <span className="num mt-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2">
@@ -323,7 +324,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
               />
               <Field
                 label="Vendor"
-                value={invoice.vendor_name || "Unread"}
+                value={invoice.vendor_name || "Unread document"}
               />
               <Field
                 label="Vendor mail"

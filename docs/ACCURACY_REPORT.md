@@ -197,7 +197,7 @@ original expectation.
   second copy of a clean invoice produced `rule=duplicate_detected` with the reasoning "Found 1
   possible duplicate(s) of this invoice" — i.e. the rule fires on real text-layer extraction, not
   only on synthetic pairs.
-- Offline suite (LLM stubbed): 31 passed after the fixes. Browser e2e smoke: 64/64 steps.
+- Offline suite (LLM stubbed): 31 passed after the fixes. Browser e2e smoke: 63/63 steps.
 
 ## 7. What would move the number (ranked)
 

@@ -3,7 +3,7 @@
 import type { InvoiceSummary } from "@/lib/api";
 import { ageLabel, fmtMoney, shortRef } from "@/lib/format";
 import { Guilloche } from "@/components/Guilloche";
-import { RuleTrace } from "@/components/RuleTrace";
+import { RuleToken, RuleTrace } from "@/components/RuleTrace";
 import { Lamp, StatusToken } from "@/components/StatusToken";
 import {
   formatConfidenceOrVoid,
@@ -134,7 +134,7 @@ export default function RegisterTable({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-[13.5px] font-medium text-ink">
-                      {inv.vendor_name || "Unread vendor"}
+                      {inv.vendor_name || "Unread document"}
                     </span>
                     <span className="num shrink-0 text-[13px] font-medium text-ink">
                       {fmtMoney(inv.amount, inv.currency)}
@@ -183,8 +183,8 @@ export default function RegisterTable({
             <col className="w-[104px]" />
             <col className="w-[74px]" />
             <col className="w-[162px]" />
-            <col className="w-[108px]" />
             <col className="w-[100px]" />
+            <col className="w-[108px]" />
             <col className="w-[52px]" />
           </colgroup>
           <thead className="sticky top-0 z-10 bg-paper shadow-[inset_0_-1px_0_var(--rule)]">
@@ -245,7 +245,7 @@ export default function RegisterTable({
               <th
                 scope="col"
                 aria-sort={ariaSort("confidence_score")}
-                className="micro px-2 py-2 text-right"
+                className="micro px-1 py-2 text-right"
               >
                 <SortHeader
                   label="Conf"
@@ -339,13 +339,13 @@ export default function RegisterTable({
                   </td>
                   <td className="px-2 py-1">
                     <span
-                      className={`inline-block max-w-full truncate rounded-[2px] border px-1.5 py-[1px] font-mono text-[11px] leading-[1.2] ${RULE_BADGE_CLASS[ruleTone]}`}
+                      className={`inline-block max-w-full whitespace-normal break-words rounded-[2px] border px-1.5 py-[1px] font-mono text-[11px] leading-[1.2] ${RULE_BADGE_CLASS[ruleTone]}`}
                       title={rule ?? "No rule fired"}
                     >
-                      {rule ?? "no_rule"}
+                      <RuleToken text={rule ?? "no_rule"} />
                     </span>
                   </td>
-                  <td className="px-2 py-1 text-right">
+                  <td className="px-1 py-1 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <div className="w-[40px] shrink-0">
                         <svg

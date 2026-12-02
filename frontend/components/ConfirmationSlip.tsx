@@ -174,7 +174,7 @@ export default function ConfirmationSlip({
         <Field label="Issued">
           <span className="num">{received ? fmtStamp(received) : "—"}</span>
         </Field>
-        <Field label="Vendor">{vendor || "Unread vendor"}</Field>
+        <Field label="Vendor">{vendor || "Unread document"}</Field>
         <Field label="Amount">
           <span className="num font-medium">
             {amount == null ? "—" : fmtMoney(amount, currency)}
