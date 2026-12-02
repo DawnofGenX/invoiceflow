@@ -125,48 +125,50 @@ export default function Navbar() {
             })}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-3 sm:gap-5">
-            <Link
-              href="/"
-              className="hidden min-h-[32px] items-baseline gap-1.5 font-mono text-structure-ink md:inline-flex md:items-center"
-              title="Open queue instruments"
-              aria-label={
-                openQueueCount === null
-                  ? "Open queue count unavailable"
-                  : `${openQueueCount} open queue item${openQueueCount === 1 ? "" : "s"}`
-              }
-            >
-              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-structure-ink/75">
-                QUEUE
-              </span>
-              <span className="text-[13px] font-medium tabular-nums">
-                {pad2(openQueueCount)}
-              </span>
-            </Link>
-
-            <Link
-              href="/approvals"
-              className="inline-flex min-h-[32px] items-center gap-1.5 font-mono text-structure-ink"
-              title="Invoices held for human decision"
-              aria-label={
-                holdsCount === null
-                  ? "Holds count unavailable"
-                  : `${holdsCount} invoice${holdsCount === 1 ? "" : "s"} held`
-              }
-            >
-              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-structure-ink/75">
-                HOLDS
-              </span>
-              <span
-                className={`text-[13px] font-medium tabular-nums ${
-                  (holdsCount ?? 0) > 0
-                    ? "rounded-[2px] bg-caution-wash px-1.5 py-[1px] text-ink"
-                    : ""
-                }`}
+          <div className="ml-auto hidden shrink-0 items-center gap-3 sm:flex sm:gap-5">
+            <div className="hidden items-center gap-5 md:inline-flex">
+              <Link
+                href="/"
+                className="inline-flex min-h-[32px] items-center gap-1.5 font-mono text-structure-ink"
+                title="Open queue instruments"
               >
-                {pad2(holdsCount)}
-              </span>
-            </Link>
+                <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-structure-ink/75">
+                  QUEUE
+                </span>{" "}
+                <span className="text-[13px] font-medium tabular-nums">
+                  {pad2(openQueueCount)}
+                </span>
+                <span className="sr-only">
+                  {openQueueCount === null
+                    ? " count unavailable"
+                    : ` open queue item${openQueueCount === 1 ? "" : "s"}`}
+                </span>
+              </Link>
+
+              <Link
+                href="/approvals"
+                className="inline-flex min-h-[32px] items-center gap-1.5 font-mono text-structure-ink"
+                title="Invoices held for human decision"
+              >
+                <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-structure-ink/75">
+                  HOLDS
+                </span>{" "}
+                <span
+                  className={`text-[13px] font-medium tabular-nums ${
+                    (holdsCount ?? 0) > 0
+                      ? "rounded-[2px] bg-caution-wash px-1.5 py-[1px] text-ink"
+                      : ""
+                  }`}
+                >
+                  {pad2(holdsCount)}
+                </span>
+                <span className="sr-only">
+                  {holdsCount === null
+                    ? " count unavailable"
+                    : ` invoice${holdsCount === 1 ? "" : "s"} held`}
+                </span>
+              </Link>
+            </div>
 
             <div
               className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-structure-ink/35 bg-structure-ink/10 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-structure-ink sm:flex"

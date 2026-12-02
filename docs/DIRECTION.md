@@ -47,9 +47,9 @@ Colour — every colour has a job, no grey-only screen:
 | `--settled-wash` | `#E2EDE5` | settled row/badge ground |
 | `--hold` | `#96161C` | held, failed rule, rejected, blocked |
 | `--hold-wash` | `#F6E7E4` | hold row/badge ground |
-| `--caution` | `#B4762A` | awaiting a human, pending approval, degraded |
+| `--caution` | `#855316` | awaiting a human, pending approval, degraded |
 | `--caution-wash` | `#F7EEDD` | caution row/badge ground |
-| `--void` | `#6E655C` | rejected/void stamp, cancelled |
+| `--void` | `#625A52` | rejected/void stamp, cancelled |
 | `--guilloche` | `#1D4D43` | seal stroke, used at 0.14–0.28 opacity only |
 
 Contrast floor: any text on `--ground`/`--paper` uses `--ink`, `--ink-2`, `--hold`, `--settled`, `--caution` (all

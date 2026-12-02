@@ -19,9 +19,9 @@
   --settled-wash: #E2EDE5;
   --hold: #96161C;
   --hold-wash: #F6E7E4;
-  --caution: #B4762A;
+  --caution: #855316;
   --caution-wash: #F7EEDD;
-  --void: #6E655C;
+  --void: #625A52;
   --guilloche: #1D4D43;
 }
 
@@ -39,9 +39,9 @@
   --color-settled-wash: #E2EDE5;
   --color-hold: #96161C;
   --color-hold-wash: #F6E7E4;
-  --color-caution: #B4762A;
+  --color-caution: #855316;
   --color-caution-wash: #F7EEDD;
-  --color-void: #6E655C;
+  --color-void: #625A52;
   --color-guilloche: #1D4D43;
 
   --font-display: var(--font-caslon), Georgia, "Times New Roman", serif;
@@ -72,6 +72,11 @@
 
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
     outline: 2px solid var(--structure);
+    outline-offset: 2px;
+  }
+
+  .shell-rail :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--structure-ink);
     outline-offset: 2px;
   }
 

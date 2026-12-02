@@ -198,7 +198,6 @@ export default function IntakePage() {
             <div
               role="button"
               tabIndex={0}
-              aria-label="Drop invoice PDF or image files here, or activate to browse"
               onClick={() => inputRef.current?.click()}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {

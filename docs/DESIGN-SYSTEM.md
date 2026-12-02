@@ -23,10 +23,12 @@ Defined in `frontend/app/globals.css` as `:root` CSS custom properties and Tailw
 | `--settled-wash` | `#E2EDE5` | `settled-wash` | Settled row / token ground |
 | `--hold` | `#96161C` | `hold` | Held, failed rule, rejected, blocked |
 | `--hold-wash` | `#F6E7E4` | `hold-wash` | Hold row / token ground |
-| `--caution` | `#B4762A` | `caution` | Awaiting a human, pending approval, degraded |
+| `--caution` | `#855316` | `caution` | Awaiting a human, pending approval, degraded |
 | `--caution-wash` | `#F7EEDD` | `caution-wash` | Caution row / change-tint ground |
-| `--void` | `#6E655C` | `void` | Rejected / void / error stamp, cancelled |
+| `--void` | `#625A52` | `void` | Rejected / void / error stamp, cancelled |
 | `--guilloche` | `#1D4D43` | `guilloche` | Seal stroke (0.14-0.28 opacity only) |
+
+`--caution` and `--void` were darkened to clear 4.5:1 contrast at 11px (measured, not guessed).
 
 Contrast floor:
 - Text on `--ground` or `--paper` uses `--ink`, `--ink-2`, `--hold`, `--settled`, or `--caution` (>= 4.6:1).
