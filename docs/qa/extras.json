@@ -1,623 +1,467 @@
 {
-  "home_svg_tabindex": [
-    {
-      "ariaLabel": "Decision seal FY51XQ",
-      "tabindex": null,
-      "inTable": false
+  "audit_390": {
+    "selectInfo": {
+      "width": 234.19,
+      "height": 32,
+      "paddingRight": "28px",
+      "paddingRightPx": 28,
+      "selectedText": "0C8B03D8 \u00b7 Unread document \u00b7 $0.00"
     },
-    {
-      "ariaLabel": "Pipeline route: 10 received, 3 held for human review, 5 settled, 2 void",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal D2EWM4",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal 0MMXP5",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal JP071G",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal A58R2E",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal 45WYKW",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal TQD5M5",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal 3PN17V",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal CA7KF7",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal 1FGZ0A",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal 949JCX",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal D2EWM4",
-      "tabindex": null,
-      "inTable": true
-    },
-    {
-      "ariaLabel": "Decision seal 0MMXP5",
-      "tabindex": null,
-      "inTable": true
-    },
-    {
-      "ariaLabel": "Decision seal JP071G",
-      "tabindex": null,
-      "inTable": true
-    },
-    {
-      "ariaLabel": "Decision seal A58R2E",
-      "tabindex": null,
-      "inTable": true
-    },
-    {
-      "ariaLabel": "Decision seal 45WYKW",
-      "tabindex": null,
-      "inTable": true
-    },
-    {
-      "ariaLabel": "Decision seal TQD5M5",
-      "tabindex": null,
-      "inTable": true
-    },
-    {
-      "ariaLabel": "Decision seal 3PN17V",
-      "tabindex": null,
-      "inTable": true
-    },
-    {
-      "ariaLabel": "Decision seal CA7KF7",
-      "tabindex": null,
-      "inTable": true
-    },
-    {
-      "ariaLabel": "Decision seal 1FGZ0A",
-      "tabindex": null,
-      "inTable": true
-    },
-    {
-      "ariaLabel": "Decision seal 949JCX",
-      "tabindex": null,
-      "inTable": true
-    },
-    {
-      "ariaLabel": "Decision seal D2EWM4",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal 6CNPZ4",
-      "tabindex": null,
-      "inTable": false
-    },
-    {
-      "ariaLabel": "Decision seal VKS1WA",
-      "tabindex": null,
-      "inTable": false
-    }
-  ],
-  "approvals_cards": [],
-  "audit_bars": {
-    "390": {
-      "selInfo": {
-        "width": 234.19,
-        "left": 122.81,
-        "right": 357,
-        "paddingRight": 28,
-        "selectedText": "6D4D377A \u00b7 Unread document \u00b7 $0.00",
-        "chevrons": []
+    "amPmCount": 0,
+    "hhmmssSample": [
+      "09:15:18",
+      "09:15:18"
+    ],
+    "hhmmssCount": 2,
+    "barLabels": [
+      {
+        "text": "po_match",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
       },
-      "bars": [
-        {
-          "label": "Rules that fired\nVerbatim rule tokens counted across audit_logs (count & share)\npo_match\n315%\nline_items_match\n315%\nvalidation_failed\n210%\nnot_an_invoice\n210%\nnew_vendor_verification\n210%\nduplicate_detected\n210%\nauto_approve\n210%\nadmin\n210%\nnew_vendor\n15%\nhuman_approval\n15%",
-          "scrollWidth": 356,
-          "clientWidth": 356,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 451.63
-        },
-        {
-          "label": "po_match",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "line_items_match",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "validation_failed",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "not_an_invoice",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "new_vendor_verification",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "duplicate_detected",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "auto_approve",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "admin",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "new_vendor",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "human_approval",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Validation",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Orchestrator",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Intake",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Extraction",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Approval",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Human",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        }
-      ]
-    },
-    "834": {
-      "selInfo": {
-        "width": 280,
-        "left": 122.81,
-        "right": 402.81,
-        "paddingRight": 28,
-        "selectedText": "6D4D377A \u00b7 Unread document \u00b7 $0.00",
-        "chevrons": []
+      {
+        "text": "line_items_match",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
       },
-      "bars": [
-        {
-          "label": "Rules that fired\nVerbatim rule tokens counted across audit_logs (count & share)\npo_match\n315%\nline_items_match\n315%\nvalidation_failed\n210%\nnot_an_invoice\n210%\nnew_vendor_verification\n210%\nduplicate_detected\n210%\nauto_approve\n210%\nadmin\n210%\nnew_vendor\n15%\nhuman_approval\n15%",
-          "scrollWidth": 800,
-          "clientWidth": 800,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 434.75
-        },
-        {
-          "label": "po_match",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "line_items_match",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "validation_failed",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "not_an_invoice",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "new_vendor_verification",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "duplicate_detected",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "auto_approve",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "admin",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "new_vendor",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "human_approval",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Validation",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Orchestrator",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Intake",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Extraction",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Approval",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Human",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        }
-      ]
-    },
-    "1440": {
-      "selInfo": {
-        "width": 280,
-        "left": 130.81,
-        "right": 410.81,
-        "paddingRight": 28,
-        "selectedText": "6D4D377A \u00b7 Unread document \u00b7 $0.00",
-        "chevrons": []
+      {
+        "text": "validation_failed",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
       },
-      "bars": [
-        {
-          "label": "Rules that fired\nVerbatim rule tokens counted across audit_logs (count & share)\npo_match\n315%\nline_items_match\n315%\nvalidation_failed\n210%\nnot_an_invoice\n210%\nnew_vendor_verification\n210%\nduplicate_detected\n210%\nauto_approve\n210%\nadmin\n210%\nnew_vendor\n15%\nhuman_approval\n15%",
-          "scrollWidth": 684,
-          "clientWidth": 684,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 434.75
-        },
-        {
-          "label": "po_match",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "line_items_match",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "validation_failed",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "not_an_invoice",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "new_vendor_verification",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "duplicate_detected",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "auto_approve",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "admin",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "new_vendor",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "human_approval",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Validation",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Orchestrator",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Intake",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Extraction",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Approval",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        },
-        {
-          "label": "Human",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false,
-          "height": 15.59
-        }
-      ]
-    }
+      {
+        "text": "not_an_invoice",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "new_vendor_verification",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "duplicate_detected",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "auto_approve",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "admin",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "new_vendor",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "human_approval",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Validation",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Orchestrator",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Intake",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Extraction",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Approval",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Human",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      }
+    ]
   },
-  "confirmation_slip": {
-    "slipVisible": true,
-    "encoded": [
+  "audit_834": {
+    "selectInfo": {
+      "width": 280,
+      "height": 32,
+      "paddingRight": "28px",
+      "paddingRightPx": 28,
+      "selectedText": "0C8B03D8 \u00b7 Unread document \u00b7 $0.00"
+    },
+    "amPmCount": 0,
+    "hhmmssSample": [
+      "09:15:18",
+      "09:15:18"
+    ],
+    "hhmmssCount": 2,
+    "barLabels": [
       {
-        "tag": "span",
-        "text": "validation_failed",
+        "text": "po_match",
+        "scrollWidth": 190,
+        "clientWidth": 190,
         "textOverflow": "clip",
-        "scrollWidth": 0,
-        "clientWidth": 0,
         "clipped": false
       },
       {
-        "tag": "span",
-        "text": "validation_failed",
+        "text": "line_items_match",
+        "scrollWidth": 190,
+        "clientWidth": 190,
         "textOverflow": "clip",
-        "scrollWidth": 131,
-        "clientWidth": 131,
         "clipped": false
       },
       {
-        "tag": "span",
-        "text": "RULE",
+        "text": "validation_failed",
+        "scrollWidth": 190,
+        "clientWidth": 190,
         "textOverflow": "clip",
-        "scrollWidth": 27,
-        "clientWidth": 27,
+        "clipped": false
+      },
+      {
+        "text": "not_an_invoice",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "new_vendor_verification",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "duplicate_detected",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "auto_approve",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "admin",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "new_vendor",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "human_approval",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Validation",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Orchestrator",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Intake",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Extraction",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Approval",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Human",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
         "clipped": false
       }
+    ]
+  },
+  "audit_1440": {
+    "selectInfo": {
+      "width": 280,
+      "height": 32,
+      "paddingRight": "28px",
+      "paddingRightPx": 28,
+      "selectedText": "0C8B03D8 \u00b7 Unread document \u00b7 $0.00"
+    },
+    "amPmCount": 0,
+    "hhmmssSample": [
+      "09:15:18",
+      "09:15:18"
     ],
-    "ellipsis": [
+    "hhmmssCount": 2,
+    "barLabels": [
       {
-        "tag": "input",
-        "text": "",
+        "text": "po_match",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
         "clipped": false
       },
       {
-        "tag": "span",
-        "text": "sample-clean.pdf",
+        "text": "line_items_match",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
         "clipped": false
       },
       {
-        "tag": "div",
-        "text": "sample-clean.pdf",
+        "text": "validation_failed",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "not_an_invoice",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "new_vendor_verification",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "duplicate_detected",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "auto_approve",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "admin",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "new_vendor",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "human_approval",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Validation",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Orchestrator",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Intake",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Extraction",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Approval",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
+        "clipped": false
+      },
+      {
+        "text": "Human",
+        "scrollWidth": 190,
+        "clientWidth": 190,
+        "textOverflow": "clip",
         "clipped": false
       }
-    ],
-    "uploaded_file": "sample-clean.pdf"
+    ]
+  },
+  "detail_390": {
+    "reasoningWidth": 240,
+    "decisionScroll": {
+      "ariaLabel": "Decision lines, scrolls vertically",
+      "scrollHeight": 912,
+      "clientHeight": 420,
+      "scrollable": true
+    },
+    "totalSvgImgs": 21,
+    "focusableSvgCount": 1,
+    "heroFocus": {
+      "ariaLabel": "Decision seal SYVMN7",
+      "activeIsHero": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(29, 77, 67)"
+    },
+    "encodedLines": [
+      {
+        "text": "RULE new_vendor_verification",
+        "scrollWidth": 139,
+        "clientWidth": 139,
+        "textOverflow": "clip"
+      }
+    ]
+  },
+  "detail_834": {
+    "reasoningWidth": 240,
+    "decisionScroll": {
+      "ariaLabel": "Decision lines, scrolls vertically",
+      "scrollHeight": 558,
+      "clientHeight": 420,
+      "scrollable": true
+    },
+    "totalSvgImgs": 21,
+    "focusableSvgCount": 1,
+    "heroFocus": {
+      "ariaLabel": "Decision seal SYVMN7",
+      "activeIsHero": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(29, 77, 67)"
+    },
+    "encodedLines": [
+      {
+        "text": "RULE new_vendor_verification",
+        "scrollWidth": 479,
+        "clientWidth": 479,
+        "textOverflow": "clip"
+      }
+    ]
+  },
+  "detail_1440": {
+    "reasoningWidth": 497.91,
+    "decisionScroll": {
+      "ariaLabel": "Decision lines, scrolls vertically",
+      "scrollHeight": 650,
+      "clientHeight": 420,
+      "scrollable": true
+    },
+    "totalSvgImgs": 21,
+    "focusableSvgCount": 1,
+    "heroFocus": {
+      "ariaLabel": "Decision seal SYVMN7",
+      "activeIsHero": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(29, 77, 67)"
+    },
+    "encodedLines": [
+      {
+        "text": "RULE new_vendor_verification",
+        "scrollWidth": 199,
+        "clientWidth": 199,
+        "textOverflow": "clip"
+      }
+    ]
   }
 }

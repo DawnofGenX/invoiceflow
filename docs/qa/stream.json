@@ -1,0 +1,88 @@
+{
+  "console_errors": [],
+  "page_errors": [],
+  "app_console_errors": [],
+  "duplicate_key_errors": [],
+  "rows": [
+    "09:20:15 INTAKE classify_document \u2014 started",
+    "09:20:15 INTAKE classify_document 97.0% no_rule 97.0% The document is titled INVOICE and carries a line-item table with a grand Total, which is the structural signature of a bill.",
+    "09:20:15 EXTRACTION extract_fields \u2014 started",
+    "09:20:15 EXTRACTION extract_fields 94.0% no_rule 94.0% Read the vendor name, invoice number, dates and 1 line item(s) directly from the labelled fields; the amount is the stated grand total.",
+    "09:20:15 VALIDATION validate \u2014 started",
+    "09:20:15 VALIDATION validate \u2014 1 blocking issue(s), 0 informational",
+    "09:20:15 SYSTEM Pipeline settled REVIEW"
+  ],
+  "row_count": 7,
+  "unique_rows": 7,
+  "wire_sse_events_count": 7,
+  "wire_sse_events": [
+    {
+      "type": "agent_started",
+      "agent": "intake",
+      "action": "classify_document",
+      "status": "running",
+      "invoice_status": "extracting"
+    },
+    {
+      "type": "agent_done",
+      "agent": "intake",
+      "action": "classify_document",
+      "status": "done",
+      "reasoning": "The document is titled INVOICE and carries a line-item table with a grand Total, which is the structural signature of a bill.",
+      "confidence": 0.97,
+      "document_type": "invoice"
+    },
+    {
+      "type": "agent_started",
+      "agent": "extraction",
+      "action": "extract_fields",
+      "status": "running",
+      "invoice_status": "extracting"
+    },
+    {
+      "type": "agent_done",
+      "agent": "extraction",
+      "action": "extract_fields",
+      "status": "done",
+      "reasoning": "Read the vendor name, invoice number, dates and 1 line item(s) directly from the labelled fields; the amount is the stated grand total.",
+      "confidence": 0.94,
+      "vendor_name": "Nova Robotics LLC",
+      "amount": 200
+    },
+    {
+      "type": "agent_started",
+      "agent": "validation",
+      "action": "validate",
+      "status": "running",
+      "invoice_status": "validating"
+    },
+    {
+      "type": "agent_done",
+      "agent": "validation",
+      "action": "validate",
+      "status": "done",
+      "valid": false,
+      "reasoning": "1 blocking issue(s), 0 informational",
+      "issues": [
+        {
+          "check": "duplicate",
+          "severity": "block",
+          "reason": "Found 4 possible duplicate(s) of this invoice"
+        }
+      ]
+    },
+    {
+      "type": "invoice_completed",
+      "status": "done",
+      "invoice_status": "needs_review"
+    }
+  ],
+  "encodedLines": [
+    {
+      "text": "RULE validation_failed",
+      "scrollWidth": 517,
+      "clientWidth": 517,
+      "textOverflow": "clip"
+    }
+  ]
+}
