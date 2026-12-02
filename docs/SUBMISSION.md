@@ -11,8 +11,9 @@ Source: **<https://github.com/DawnofGenX/invoiceflow>**
 ## What it does
 
 Upload an invoice PDF. Within seconds the pipeline classifies the document, extracts
-vendor/number/amount/dates/PO/line items, runs five validation checks (PO match,
-line-item compare, duplicate detection, amount math, anomaly scan), applies approval
+vendor/number/amount/dates/PO/line items, runs six deterministic validation checks (PO
+match, line-item compare, document identity, duplicate detection, amount and tax math,
+anomaly scan), applies approval
 thresholds, and schedules a mock payment — or halts the invoice for review. Each step
 writes an audit row: `agent_name`, `action`, `reasoning`, `rule_fired`, `confidence`,
 `input_data`/`output_data`, `duration_ms`. The UI streams those decisions live over SSE
@@ -45,7 +46,7 @@ public ingress through a Tailscale Funnel because the Azure NSG exposes only SSH
 |---|---|---|
 | intake | is this an invoice? | `classify_document` + confidence |
 | extraction | vendor, number, amount, dates, PO, line items | `extract_fields` + per-field confidence |
-| validation | `po_match` → `line_item_compare` → `duplicate_check` → `amount_verification` → `anomaly_check` | one entry per check, each with `rule_fired` |
+| validation | `po_match` → `line_item_compare` → `invoice_identity` → `duplicate_check` → `amount_verification` → `anomaly_check` | one entry per check, each with `rule_fired` |
 | approval | auto-approve / route by threshold / force new-vendor review | `route_approval` + rule name |
 | orchestrator | final status | `finalize` (`not_an_invoice`, `validation_failed`, `auto_approve`, …) |
 

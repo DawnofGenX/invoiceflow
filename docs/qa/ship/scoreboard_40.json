@@ -1,0 +1,112 @@
+{
+ "raw": "backend/demo-data/accuracy/raw_v4.json",
+ "generated_at": "2026-12-02T15:15:21",
+ "meta": {
+  "started_at": "2026-12-02T14:20:38+00:00",
+  "base_url": "http://127.0.0.1:8051",
+  "corpus": "invoiceflow-accuracy",
+  "corpus_version": 1,
+  "database": "fresh DB + POST /api/seed/ (3 POs, 3 prior invoices)",
+  "model": "backend default",
+  "llm_stub": null,
+  "planned": 40,
+  "finished_at": "2026-12-02T14:27:49+00:00"
+ },
+ "records": 40,
+ "decision": {
+  "overall_pct": 100.0,
+  "overall": "40/40",
+  "status_only_pct": 100.0,
+  "by_class": {
+   "clean": "5/5",
+   "duplicate": "5/5",
+   "po_mismatch": "5/5",
+   "line_total_tamper": "5/5",
+   "math_error": "5/5",
+   "unknown_vendor": "5/5",
+   "high_value": "5/5",
+   "non_invoice": "5/5"
+  },
+  "by_variant": {
+   "scan": "20/20",
+   "text": "20/20"
+  }
+ },
+ "extraction": {
+  "all_fields_pct": 96.67,
+  "all_fields": "232/240",
+  "by_field": {
+   "invoice_number": "35/35",
+   "vendor_name": "35/35",
+   "amount": "35/35",
+   "currency": "35/35",
+   "tax_amount": "4/5",
+   "invoice_date": "34/35",
+   "due_date": "29/35",
+   "po_number": "25/25"
+  },
+  "by_variant": {
+   "scan": "122/126",
+   "text": "110/114"
+  },
+  "line_item_docs": "35/35",
+  "line_item_rows": "45/45"
+ },
+ "gates": {
+  "decision >= 90%": true,
+  "field exact-match >= 95%": true,
+  "no error status": true,
+  "all uploads accepted": true
+ },
+ "decision_misses": [],
+ "field_misses": [
+  {
+   "file": "invoices/clean_05.pdf",
+   "field": "due_date",
+   "want": "2026-02-13",
+   "got": null
+  },
+  {
+   "file": "invoices/po_mismatch_05.pdf",
+   "field": "due_date",
+   "want": "2026-02-20",
+   "got": null
+  },
+  {
+   "file": "invoices/line_total_tamper_05.pdf",
+   "field": "due_date",
+   "want": "2026-02-26",
+   "got": null
+  },
+  {
+   "file": "scans/math_error_04.png",
+   "field": "tax_amount",
+   "want": null,
+   "got": 0.0
+  },
+  {
+   "file": "scans/math_error_05.png",
+   "field": "invoice_date",
+   "want": "2026-02-03",
+   "got": "2026-03-02"
+  },
+  {
+   "file": "scans/math_error_05.png",
+   "field": "due_date",
+   "want": "2026-03-05",
+   "got": null
+  },
+  {
+   "file": "scans/unknown_vendor_05.png",
+   "field": "due_date",
+   "want": "2026-03-12",
+   "got": null
+  },
+  {
+   "file": "invoices/high_value_05.pdf",
+   "field": "due_date",
+   "want": "2026-03-19",
+   "got": null
+  }
+ ]
+}
