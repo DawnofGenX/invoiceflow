@@ -2,8 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, type AgentEvent } from "@/lib/api";
-import { agentLabel, fmtConfidence } from "@/lib/format";
-import { StatusToken } from "@/components/StatusToken";
+import { agentLabel } from "@/lib/format";
+import { Guilloche } from "@/components/Guilloche";
+import { PaperPanel } from "@/components/PaperPanel";
+import { RuleTrace } from "@/components/RuleTrace";
+import { Lamp, StatusToken } from "@/components/StatusToken";
+import { formatConfidenceOrVoid } from "@/components/decisionHelpers";
 
 type Line = { ev: AgentEvent; at: string; n: number };
 
@@ -17,10 +21,20 @@ function clockNow() {
 }
 
 /**
- * The live run, printed into fixed cells. Each line prints in from the left
- * rather than sliding; the cursor stays visible while work is in flight.
+ * Live pipeline stream printed into fixed-column rows inside a PaperPanel.
+ * Reasoning is always rendered in full, selectable text.
  */
 export default function AgentStream({
+  invoiceId,
+  onComplete,
+}: {
+  invoiceId: string;
+  onComplete: (status: string) => void;
+}) {
+  return <AgentStreamInner key={invoiceId} invoiceId={invoiceId} onComplete={onComplete} />;
+}
+
+function AgentStreamInner({
   invoiceId,
   onComplete,
 }: {
@@ -31,146 +45,160 @@ export default function AgentStream({
   const [done, setDone] = useState(false);
   const doneRef = useRef(false);
   const countRef = useRef(0);
+  const onCompleteRef = useRef(onComplete);
 
   useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  useEffect(() => {
+    doneRef.current = false;
+    countRef.current = 0;
+
     const es = new EventSource(api.streamUrl(invoiceId));
 
-    es.addEventListener("agent_event", (ev) => {
-      const data = JSON.parse((ev as MessageEvent).data) as AgentEvent;
-      countRef.current += 1;
-      setLines((prev) => [
-        ...prev,
-        { ev: data, at: clockNow(), n: countRef.current },
-      ]);
-      if (data.type === "invoice_completed" || data.type === "error") {
-        if (!doneRef.current) {
-          doneRef.current = true;
-          setDone(true);
-          es.close();
-          onComplete(data.invoice_status ?? "error");
-        }
-      }
-    });
-
-    es.onerror = () => {
+    const finish = (status: string) => {
       if (!doneRef.current) {
-        es.close();
+        doneRef.current = true;
         setDone(true);
-        onComplete("stream_error");
+        es.close();
+        onCompleteRef.current(status);
       }
     };
 
+    es.addEventListener("agent_event", (ev) => {
+      try {
+        const data = JSON.parse((ev as MessageEvent).data) as AgentEvent;
+        countRef.current += 1;
+        setLines((prev) => [
+          ...prev,
+          { ev: data, at: clockNow(), n: countRef.current },
+        ]);
+        if (data.type === "invoice_completed" || data.type === "error") {
+          finish(data.invoice_status ?? data.status ?? "error");
+        }
+      } catch {
+        // Ignore malformed frame and keep listening.
+      }
+    });
+
+    es.addEventListener("timeout", () => {
+      finish("stream_timeout");
+    });
+
+    es.onerror = () => {
+      finish("stream_error");
+    };
+
     return () => es.close();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [invoiceId]);
 
   return (
-    <section className="border border-rule-firm bg-slip">
-      <header className="flex items-center justify-between border-b border-ink px-4 py-2.5">
-        <div className="flex items-baseline gap-2">
-          <span className="micro">Live run</span>
-          <span className="num text-[10.5px] text-ink-mute">
-            {String(lines.length).padStart(2, "0")} lines
+    <PaperPanel
+      padded={false}
+      title={
+        <div className="flex items-center gap-2">
+          <span>Live pipeline stream</span>
+          <span className="num text-[12px] font-normal text-ink-2">
+            {String(lines.length).padStart(2, "0")} events
           </span>
         </div>
-        <span className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className={`h-[6px] w-[6px] ${
-              done ? "border border-rule-firm" : "lamp-live bg-signal"
-            }`}
-          />
-          <span className="micro !text-ink">
-            {done ? "complete" : "streaming"}
-          </span>
+      }
+      actions={
+        <span className="inline-flex items-center gap-2">
+          <Lamp live={!done} />
+          <span className="micro">{done ? "Complete" : "Streaming"}</span>
         </span>
-      </header>
-
+      }
+    >
       <div
         role="log"
         aria-live="polite"
         aria-label="Agent decisions as they are made"
-        className="max-h-[420px] overflow-auto"
+        className="max-h-[420px] overflow-y-auto"
       >
         {lines.length === 0 && (
-          <p className="px-4 py-5 text-[12.5px] text-ink-mute">
-            Waiting for the first agent to report…
+          <p className="px-4 py-5 text-[13.5px] text-ink-2">
+            Waiting for the intake agent to report…
           </p>
         )}
-        <ol>
-          {lines.map(({ ev, at, n }) => (
-            <li
-              key={n}
-              className="printed grid grid-cols-[54px_78px_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-rule px-4 py-1.5 last:border-0"
-            >
-              <span className="num pt-[2px] text-[10px] text-ink-mute">
-                {at}
-              </span>
-              <span className="pt-[1px] text-[10px] font-medium uppercase tracking-[0.08em] text-ink">
-                {ev.agent ? agentLabel(ev.agent) : "System"}
-              </span>
+        <ol className="divide-y divide-rule-paper">
+          {lines.map(({ ev, at, n }) => {
+            const conf =
+              ev.confidence != null && !Number.isNaN(ev.confidence)
+                ? ev.confidence
+                : null;
+            return (
+              <li
+                key={n}
+                className="grid grid-cols-1 gap-x-3 gap-y-1 px-4 py-2.5 sm:grid-cols-[72px_96px_minmax(0,1fr)]"
+              >
+                <span className="num pt-[2px] text-[12px] text-ink-2">
+                  {at}
+                </span>
+                <span className="pt-[1px] text-[11px] font-semibold uppercase tracking-[0.08em] text-ink">
+                  {ev.agent ? agentLabel(ev.agent) : "System"}
+                </span>
 
-              <div className="min-w-0">
-                {ev.type === "agent_started" && (
-                  <span className="num text-[11px] text-ink-mute">
-                    {ev.action} — started
-                  </span>
-                )}
+                <div className="min-w-0">
+                  {ev.type === "agent_started" && (
+                    <span className="num text-[12px] text-ink-2">
+                      {ev.action ?? "running"} — started
+                    </span>
+                  )}
 
-                {ev.type === "agent_done" && (
-                  <div>
-                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                      <span className="num text-[11px] text-ink-soft">
-                        {ev.action}
-                      </span>
-                      {ev.confidence != null && (
-                        <span className="num text-[10.5px] text-ink-mute">
-                          {fmtConfidence(ev.confidence)}
+                  {ev.type === "agent_done" && (
+                    <div>
+                      <div className="mb-1 flex flex-wrap items-center gap-2">
+                        <Guilloche
+                          rule={ev.rule_fired ?? null}
+                          confidence={conf}
+                          seed={`${invoiceId}:ev:${n}`}
+                          size={16}
+                        />
+                        <span className="num text-[12px] text-ink">
+                          {ev.action}
                         </span>
-                      )}
-                      {ev.rule_fired && (
-                        <span className="num rounded-[2px] border border-rule-firm px-1.5 py-[1px] text-[10px] text-ink">
-                          {ev.rule_fired}
+                        <span className="num ml-auto text-[12px] text-ink-2">
+                          {formatConfidenceOrVoid(conf)}
                         </span>
+                      </div>
+                      {ev.rule_fired || conf !== null ? (
+                        <RuleTrace
+                          rule={ev.rule_fired ?? null}
+                          confidence={conf}
+                          reasoning={ev.reasoning ?? null}
+                        />
+                      ) : (
+                        ev.reasoning && (
+                          <p className="whitespace-pre-wrap text-[12.5px] leading-[1.45] text-ink">
+                            {ev.reasoning}
+                          </p>
+                        )
                       )}
                     </div>
-                    {ev.reasoning && (
-                      <p className="mt-1 max-w-[62ch] text-[12px] leading-[1.5] text-ink-soft">
-                        {ev.reasoning}
-                      </p>
-                    )}
-                  </div>
-                )}
+                  )}
 
-                {ev.type === "invoice_completed" && (
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="num text-[11px] text-ink">
-                      pipeline closed
+                  {ev.type === "invoice_completed" && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="num text-[12px] text-ink">
+                        Pipeline settled
+                      </span>
+                      <StatusToken status={ev.invoice_status ?? "error"} />
+                    </div>
+                  )}
+
+                  {ev.type === "error" && (
+                    <span className="num text-[12px] text-hold">
+                      Error · {ev.invoice_status ?? ev.status ?? "error"}
                     </span>
-                    <StatusToken status={ev.invoice_status ?? "error"} />
-                  </span>
-                )}
-
-                {ev.type === "error" && (
-                  <span className="num text-[11px] text-void">
-                    error · {ev.invoice_status}
-                  </span>
-                )}
-              </div>
-            </li>
-          ))}
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ol>
-
-        {!done && lines.length > 0 && (
-          <div className="flex items-center gap-2 px-4 py-2">
-            <span
-              aria-hidden="true"
-              className="lamp-live inline-block h-[11px] w-[6px] bg-signal"
-            />
-            <span className="micro">printing</span>
-          </div>
-        )}
       </div>
-    </section>
+    </PaperPanel>
   );
 }

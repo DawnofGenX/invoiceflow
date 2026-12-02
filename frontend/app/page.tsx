@@ -10,59 +10,80 @@ import {
   type InvoiceSummary,
 } from "@/lib/api";
 import { fmtMoney, fmtStamp, statusLabel } from "@/lib/format";
-import RegisterTable from "@/components/RegisterTable";
-import PipelineRoute from "@/components/PipelineRoute";
 import ConfirmationSlip, { slipReference } from "@/components/ConfirmationSlip";
+import { Guilloche } from "@/components/Guilloche";
+import { PaperPanel } from "@/components/PaperPanel";
+import PipelineRoute from "@/components/PipelineRoute";
+import RegisterTable, {
+  type RegisterSortDir,
+  type RegisterSortKey,
+} from "@/components/RegisterTable";
+import { pickPrimaryRule } from "@/components/decisionHelpers";
 
-function Meta({ label, value }: { label: string; value: string }) {
+function LedgerStat({ label, value }: { label: string; value: string }) {
   return (
-    <span className="flex items-baseline gap-1.5">
-      <span className="micro">{label}</span>
-      <span className="num text-[11.5px] text-ink">{value}</span>
-    </span>
+    <div className="min-w-0 px-3 py-2">
+      <p className="micro">{label}</p>
+      <p className="num mt-0.5 truncate text-[13.5px] font-medium text-ink">
+        {value}
+      </p>
+    </div>
   );
 }
 
 export default function RegisterPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [invoices, setInvoices] = useState<InvoiceSummary[]>([]);
+  const [rulesByInvoiceId, setRulesByInvoiceId] = useState<
+    Record<string, string | null>
+  >({});
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Filters
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [ruleFilter, setRuleFilter] = useState("all");
+  const [amountMin, setAmountMin] = useState("");
+  const [amountMax, setAmountMax] = useState("");
+  const [heldOnly, setHeldOnly] = useState(false);
+
+  // Sorting
+  const [sortBy, setSortBy] = useState<RegisterSortKey>("created_at");
+  const [sortDir, setSortDir] = useState<RegisterSortDir>("desc");
+
+  // Selection + drawer (<1280px)
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [detail, setDetail] = useState<InvoiceDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [changed, setChanged] = useState<Set<string>>(new Set());
   const [seeding, setSeeding] = useState(false);
   const prevStatus = useRef<Map<string, string>>(new Map());
 
-  const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return invoices.filter((inv) => {
-      const matchesStatus =
-        statusFilter === "all" || inv.status === statusFilter;
-      if (!matchesStatus) return false;
-      if (!needle) return true;
-      return [inv.invoice_number, inv.vendor_name, inv.po_number ?? ""]
-        .join(" ")
-        .toLowerCase()
-        .includes(needle);
-    });
-  }, [invoices, query, statusFilter]);
-
-  const statusOptions = useMemo(() => {
-    const seen = new Set(invoices.map((i) => i.status));
-    return ["all", ...Array.from(seen).sort()];
-  }, [invoices]);
-
   const load = useCallback(async () => {
     try {
-      const [s, invs] = await Promise.all([api.dashboard(), api.listInvoices()]);
+      const [s, invs, auditSum] = await Promise.all([
+        api.dashboard(),
+        api.listInvoices(),
+        api.auditSummary().catch(() => null),
+      ]);
       setStats(s);
       setInvoices(invs);
       setError(null);
+      setLoaded(true);
 
-      // Rows whose disposition moved since the last read hold a lamp.
+      const seedRules: Record<string, string | null> = {};
+      if (auditSum?.recent) {
+        // Recent decisions are newest-first; keep first rule_fired seen per invoice.
+        for (const d of auditSum.recent) {
+          if (!(d.invoice_id in seedRules) && d.rule_fired) {
+            seedRules[d.invoice_id] = d.rule_fired;
+          }
+        }
+      }
+      setRulesByInvoiceId((prev) => ({ ...seedRules, ...prev }));
+
       const moved = new Set<string>();
       invs.forEach((inv) => {
         const before = prevStatus.current.get(inv.id);
@@ -74,38 +95,235 @@ export default function RegisterPage() {
       setSelectedId((cur) => cur ?? invs[0]?.id ?? null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      setLoaded(true);
     }
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let live = true;
+    Promise.all([
+      api.dashboard(),
+      api.listInvoices(),
+      api.auditSummary().catch(() => null),
+    ])
+      .then(([s, invs, auditSum]) => {
+        if (!live) return;
+        setStats(s);
+        setInvoices(invs);
+        setError(null);
+        setLoaded(true);
+
+        const seedRules: Record<string, string | null> = {};
+        if (auditSum?.recent) {
+          for (const d of auditSum.recent) {
+            if (!(d.invoice_id in seedRules) && d.rule_fired) {
+              seedRules[d.invoice_id] = d.rule_fired;
+            }
+          }
+        }
+        setRulesByInvoiceId((prev) => ({ ...seedRules, ...prev }));
+
+        const moved = new Set<string>();
+        invs.forEach((inv) => {
+          const before = prevStatus.current.get(inv.id);
+          if (before && before !== inv.status) moved.add(inv.id);
+          prevStatus.current.set(inv.id, inv.status);
+        });
+        if (moved.size > 0) setChanged(moved);
+
+        setSelectedId((cur) => cur ?? invs[0]?.id ?? null);
+      })
+      .catch((e) => {
+        if (!live) return;
+        setError(e instanceof Error ? e.message : String(e));
+        setLoaded(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  // Populate primary rule tokens from audit logs in bounded batches without inventing defaults.
+  useEffect(() => {
+    if (invoices.length === 0) return;
+    let cancelled = false;
+    const targets = invoices.slice(0, 60).map((i) => i.id);
+
+    async function hydrateRules() {
+      const batchSize = 6;
+      for (let i = 0; i < targets.length; i += batchSize) {
+        if (cancelled) return;
+        const slice = targets.slice(i, i + batchSize);
+        const results = await Promise.all(
+          slice.map(async (id) => {
+            try {
+              const entries = await api.getAudit(id);
+              return [id, pickPrimaryRule(entries)] as const;
+            } catch {
+              return [id, null] as const;
+            }
+          }),
+        );
+        if (cancelled) return;
+        setRulesByInvoiceId((prev) => {
+          const next = { ...prev };
+          for (const [id, rule] of results) {
+            next[id] = rule;
+          }
+          return next;
+        });
+      }
+    }
+
+    hydrateRules();
+    return () => {
+      cancelled = true;
+    };
+  }, [invoices]);
 
   useEffect(() => {
-    if (!selectedId) {
-      setDetail(null);
-      return;
-    }
+    if (!selectedId) return;
     let live = true;
-    setDetailLoading(true);
     api
       .getInvoice(selectedId)
       .then((d) => {
-        if (live) setDetail(d);
+        if (!live) return;
+        setDetail(d);
+        setDetailLoading(false);
+        const rule = pickPrimaryRule(d.audit_entries);
+        setRulesByInvoiceId((prev) => ({ ...prev, [d.id]: rule }));
       })
       .catch(() => {
-        if (live) setDetail(null);
-      })
-      .finally(() => {
-        if (live) setDetailLoading(false);
+        if (live) {
+          setDetail(null);
+          setDetailLoading(false);
+        }
       });
     return () => {
       live = false;
     };
   }, [selectedId]);
 
+  // Close mobile/tablet drawer on Escape
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerOpen]);
+
+  const statusOptions = useMemo(() => {
+    const seen = new Set(invoices.map((i) => i.status));
+    return ["all", ...Array.from(seen).sort()];
+  }, [invoices]);
+
+  const ruleOptions = useMemo(() => {
+    const seen = new Set<string>();
+    for (const val of Object.values(rulesByInvoiceId)) {
+      if (val) seen.add(val);
+    }
+    return ["all", ...Array.from(seen).sort()];
+  }, [rulesByInvoiceId]);
+
+  const visible = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const min = amountMin.trim() !== "" ? Number(amountMin) : null;
+    const max = amountMax.trim() !== "" ? Number(amountMax) : null;
+
+    const filtered = invoices.filter((inv) => {
+      if (
+        heldOnly &&
+        inv.status !== "awaiting_approval" &&
+        inv.status !== "needs_review"
+      ) {
+        return false;
+      }
+      if (statusFilter !== "all" && inv.status !== statusFilter) {
+        return false;
+      }
+      if (ruleFilter !== "all" && rulesByInvoiceId[inv.id] !== ruleFilter) {
+        return false;
+      }
+      if (min !== null && !Number.isNaN(min) && inv.amount < min) {
+        return false;
+      }
+      if (max !== null && !Number.isNaN(max) && inv.amount > max) {
+        return false;
+      }
+      if (needle) {
+        const hay = [inv.invoice_number, inv.vendor_name, inv.po_number ?? ""]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    });
+
+    const sorted = [...filtered].sort((a, b) => {
+      let cmp = 0;
+      if (sortBy === "amount") {
+        cmp = a.amount - b.amount;
+      } else if (sortBy === "confidence_score") {
+        cmp = (a.confidence_score ?? -1) - (b.confidence_score ?? -1);
+      } else if (sortBy === "vendor_name") {
+        cmp = (a.vendor_name || "").localeCompare(b.vendor_name || "");
+      } else if (sortBy === "invoice_number") {
+        cmp = (a.invoice_number || "").localeCompare(b.invoice_number || "");
+      } else {
+        cmp =
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      }
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+
+    return sorted;
+  }, [
+    invoices,
+    query,
+    statusFilter,
+    ruleFilter,
+    amountMin,
+    amountMax,
+    heldOnly,
+    rulesByInvoiceId,
+    sortBy,
+    sortDir,
+  ]);
+
+  const hasActiveFilters =
+    query.trim() !== "" ||
+    statusFilter !== "all" ||
+    ruleFilter !== "all" ||
+    amountMin.trim() !== "" ||
+    amountMax.trim() !== "" ||
+    heldOnly;
+
+  function resetFilters() {
+    setQuery("");
+    setStatusFilter("all");
+    setRuleFilter("all");
+    setAmountMin("");
+    setAmountMax("");
+    setHeldOnly(false);
+  }
+
+  function handleSort(key: RegisterSortKey) {
+    if (sortBy === key) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortBy(key);
+      setSortDir(key === "vendor_name" || key === "invoice_number" ? "asc" : "desc");
+    }
+  }
+
   function select(id: string) {
+    if (id !== selectedId) {
+      setDetailLoading(true);
+    }
     setSelectedId(id);
+    setDrawerOpen(true);
     setChanged((prev) => {
       if (!prev.has(id)) return prev;
       const next = new Set(prev);
@@ -119,6 +337,7 @@ export default function RegisterPage() {
     try {
       await api.seed();
       await load();
+      window.dispatchEvent(new Event("invoiceflow:changed"));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -128,15 +347,34 @@ export default function RegisterPage() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8">
-        <div className="border border-void/40 bg-void-soft p-5">
-          <p className="text-[12.5px] font-medium text-void">
-            The register could not be read — the API did not answer.
-          </p>
-          <pre className="num mt-2 whitespace-pre-wrap text-[11px] text-void/90">
+      <div className="space-y-4">
+        <PaperPanel
+          tone="hold"
+          seal={
+            <Guilloche
+              rule="error"
+              confidence={null}
+              seed="register-error"
+              size={96}
+              tone="hold"
+            />
+          }
+          title="Decision register unavailable"
+          meta="The API did not answer while reading the invoice ledger."
+          actions={
+            <button
+              type="button"
+              onClick={load}
+              className="min-h-[32px] rounded-[3px] border border-hold px-3 py-1.5 font-ui text-[12px] font-medium text-hold hover:bg-paper"
+            >
+              Retry
+            </button>
+          }
+        >
+          <pre className="num whitespace-pre-wrap text-[12px] text-hold">
             {error}
           </pre>
-        </div>
+        </PaperPanel>
       </div>
     );
   }
@@ -150,153 +388,399 @@ export default function RegisterPage() {
     (stats?.by_status.needs_review ?? 0);
   const voided = stats?.by_status.rejected ?? 0;
   const newest = invoices[0]?.created_at;
-
   const entries: AuditEntry[] = detail?.audit_entries ?? [];
 
-  return (
-    <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-3 pt-6">
-        <div className="min-w-0">
-          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em]">
-            Register
-          </h1>
-          <p className="mt-1 max-w-[64ch] text-[13px] text-ink-mute">
-            Every invoice on the book. Open a row to read its confirmation lines:
-            what each agent decided, how sure it was, and which rule made the
-            call.
-          </p>
+  const sheetContent = detail ? (
+    <ConfirmationSlip
+      invoiceId={detail.id}
+      reference={slipReference(detail.invoice_number, detail.id)}
+      status={detail.status}
+      vendor={detail.vendor_name}
+      amount={detail.amount}
+      currency={detail.currency}
+      po={detail.po_number}
+      confidence={detail.confidence_score}
+      received={detail.created_at}
+      entries={entries}
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="micro">
+            {detail.line_items.length} line item
+            {detail.line_items.length === 1 ? "" : "s"}
+          </span>
+          <div className="flex items-center gap-3">
+            {(detail.status === "awaiting_approval" ||
+              detail.status === "needs_review") && (
+              <Link
+                href="/approvals"
+                className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-hold underline underline-offset-4"
+              >
+                Review hold
+              </Link>
+            )}
+            <Link
+              href={`/invoices/${detail.id}`}
+              className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-structure underline underline-offset-4"
+            >
+              Open dossier →
+            </Link>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+      }
+    />
+  ) : (
+    <PaperPanel
+      title="Confirmation slip"
+      meta={
+        detailLoading
+          ? "Reading instrument record…"
+          : "Select an instrument row to inspect its seal and decision lines."
+      }
+      seal={
+        <Guilloche
+          rule={null}
+          confidence={null}
+          seed="empty-selection"
+          size={40}
+        />
+      }
+    >
+      <p className="text-[13.5px] text-ink-2">
+        Every settled or held decision prints its own engraved seal derived from
+        its rule, confidence, and identity.
+      </p>
+    </PaperPanel>
+  );
+
+  return (
+    <div className="space-y-4">
+      {/* Page header */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">
+            QUEUE / {invoices.length} INSTRUMENT{invoices.length === 1 ? "" : "S"}
+          </p>
+          <h1 className="mt-1 font-display text-[26px] font-normal leading-[1.15] text-ink">
+            Decision register
+          </h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
             onClick={handleSeed}
             disabled={seeding}
-            className="rounded-[3px] border border-rule-firm px-3 py-2 text-[10.5px] font-medium uppercase tracking-[0.1em] text-ink transition-colors duration-150 hover:bg-print-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="min-h-[34px] rounded-[3px] border border-rule bg-paper px-3 py-1.5 font-ui text-[12px] font-medium text-ink transition-colors duration-150 hover:border-structure disabled:cursor-not-allowed disabled:opacity-45"
           >
             {seeding ? "Seeding…" : "Seed demo ledger"}
           </button>
           <Link
             href="/upload"
-            className="rounded-[3px] bg-ink px-3 py-2 text-[10.5px] font-medium uppercase tracking-[0.1em] text-print transition-colors duration-150 hover:bg-ink-soft"
+            className="inline-flex min-h-[34px] items-center rounded-[3px] bg-structure px-3.5 py-1.5 font-ui text-[12px] font-medium text-structure-ink transition-opacity duration-150 hover:opacity-90"
           >
             Intake an invoice
           </Link>
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-y border-rule py-2.5">
-        <PipelineRoute
-          received={stats?.total_invoices ?? 0}
-          settled={settled}
-          held={held}
-          voided={voided}
-        />
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <Meta label="On book" value={stats ? fmtMoney(stats.total_amount) : "—"} />
-          {newest && <Meta label="Last entry" value={fmtStamp(newest)} />}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="sr-only" htmlFor="register-search">
-                Search the register
-              </label>
-              <input
-                id="register-search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Reference, vendor or PO"
-                className="w-52 border border-field bg-slip px-2.5 py-1.5 text-[12.5px] text-ink placeholder:text-ink-mute focus:border-ink focus:outline-none"
-              />
-              <label className="sr-only" htmlFor="register-status">
-                Filter by disposition
-              </label>
-              <select
-                id="register-status"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="border border-field bg-slip px-2 py-1.5 text-[12px] text-ink focus:border-ink focus:outline-none"
-              >
-                {statusOptions.map((s) => (
-                  <option key={s} value={s}>
-                    {s === "all" ? "All dispositions" : statusLabel(s)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <p className="num text-[10.5px] text-ink-mute">
-              {visible.length} of {invoices.length} rows
-            </p>
-          </div>
-
-          <div className="border border-rule-firm bg-slip">
-            <RegisterTable
-              rows={visible}
-              selectedId={selectedId}
-              onSelect={select}
-              changedIds={changed}
+      {/* Ruled pipeline & aggregate ledger strip (not KPI cards) */}
+      <PaperPanel padded={false}>
+        <div className="grid grid-cols-1 divide-y divide-rule-paper lg:grid-cols-[minmax(0,1fr)_auto] lg:divide-x lg:divide-y-0">
+          <div className="px-4 py-2.5">
+            <PipelineRoute
+              mode="aggregate"
+              received={stats?.total_invoices ?? 0}
+              settled={settled}
+              held={held}
+              voided={voided}
             />
           </div>
-
-          <p className="mt-2 text-[11px] text-ink-mute">
-            A lit lamp means a row changed since you last read it. Opening the
-            row clears it.
-          </p>
-        </div>
-
-        <aside className="self-start lg:sticky lg:top-[68px]">
-          {detail ? (
-            <ConfirmationSlip
-              reference={slipReference(
-                detail.invoice_number,
-                detail.id,
-              )}
-              status={detail.status}
-              vendor={detail.vendor_name}
-              amount={detail.amount}
-              currency={detail.currency}
-              po={detail.po_number}
-              confidence={detail.confidence_score}
-              received={detail.created_at}
-              entries={entries}
-              footer={
-                <div className="flex items-center justify-between gap-3">
-                  <span className="micro">
-                    {detail.line_items.length} line items
-                  </span>
-                  <Link
-                    href={`/invoices/${detail.id}`}
-                    className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink underline decoration-rule-firm underline-offset-4 hover:decoration-ink"
-                  >
-                    Open full record
-                  </Link>
-                </div>
+          <div className="grid grid-cols-2 divide-x divide-y divide-rule-paper sm:grid-cols-4 sm:divide-y-0">
+            <LedgerStat
+              label="On book"
+              value={stats ? fmtMoney(stats.total_amount) : "—"}
+            />
+            <LedgerStat
+              label="Auto-approved"
+              value={stats ? String(stats.auto_approved) : "—"}
+            />
+            <LedgerStat
+              label="Held / Review"
+              value={
+                stats
+                  ? `${stats.pending_approvals} / ${stats.needs_review}`
+                  : "—"
               }
             />
-          ) : (
-            <div className="border border-rule-firm bg-slip px-4 py-6">
-              <p className="micro">Confirmation</p>
-              <p className="mt-2 text-[12.5px] text-ink-mute">
-                {detailLoading
-                  ? "Reading the record…"
-                  : "Select a row in the register to read its confirmation slip."}
-              </p>
-            </div>
+            <LedgerStat
+              label="Last entry"
+              value={newest ? fmtStamp(newest) : "—"}
+            />
+          </div>
+        </div>
+      </PaperPanel>
+
+      {/* Filter bar: single select at 390px, 40px row on --ground at md+ */}
+      <div className="rounded-[2px] border border-rule bg-ground px-2.5 py-1.5">
+        {/* Mobile 390px filter: single select + reset */}
+        <div className="flex items-center gap-2 md:hidden">
+          <label htmlFor="mobile-filter" className="sr-only">
+            Filter register
+          </label>
+          <select
+            id="mobile-filter"
+            value={heldOnly ? "__held__" : statusFilter}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "__held__") {
+                setHeldOnly(true);
+                setStatusFilter("all");
+              } else {
+                setHeldOnly(false);
+                setStatusFilter(v);
+              }
+            }}
+            className="min-h-[34px] flex-1 rounded-[2px] border border-rule bg-paper px-2.5 py-1 text-[13px] text-ink"
+          >
+            <option value="all">All dispositions ({invoices.length})</option>
+            <option value="__held__">Held for human ({held})</option>
+            {statusOptions
+              .filter((s) => s !== "all")
+              .map((s) => (
+                <option key={s} value={s}>
+                  {statusLabel(s)}
+                </option>
+              ))}
+          </select>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="min-h-[34px] rounded-[3px] border border-rule bg-paper px-2.5 text-[12px] font-medium text-ink"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+
+        {/* Tablet/Desktop filter row */}
+        <div className="hidden min-h-[32px] flex-wrap items-center gap-2 md:flex">
+          <label htmlFor="filter-status" className="sr-only">
+            Disposition
+          </label>
+          <select
+            id="filter-status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-[32px] rounded-[2px] border border-rule bg-paper px-2 text-[12.5px] text-ink"
+          >
+            {statusOptions.map((s) => (
+              <option key={s} value={s}>
+                {s === "all" ? "All dispositions" : statusLabel(s)}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="filter-rule" className="sr-only">
+            Rule fired
+          </label>
+          <select
+            id="filter-rule"
+            value={ruleFilter}
+            onChange={(e) => setRuleFilter(e.target.value)}
+            className="h-[32px] max-w-[180px] rounded-[2px] border border-rule bg-paper px-2 font-mono text-[12px] text-ink"
+          >
+            {ruleOptions.map((r) => (
+              <option key={r} value={r}>
+                {r === "all" ? "All rules" : r}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="filter-search" className="sr-only">
+            Search vendor, reference or PO
+          </label>
+          <input
+            id="filter-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Vendor, ref or PO"
+            className="h-[32px] w-44 rounded-[2px] border border-rule bg-paper px-2.5 text-[12.5px] text-ink placeholder:text-ink-2"
+          />
+
+          <div className="flex items-center gap-1">
+            <label htmlFor="filter-min" className="sr-only">
+              Minimum amount
+            </label>
+            <input
+              id="filter-min"
+              type="number"
+              inputMode="decimal"
+              value={amountMin}
+              onChange={(e) => setAmountMin(e.target.value)}
+              placeholder="Min $"
+              className="num h-[32px] w-20 rounded-[2px] border border-rule bg-paper px-2 text-[12px] text-ink placeholder:text-ink-2"
+            />
+            <span className="text-[12px] text-ink-2" aria-hidden="true">
+              –
+            </span>
+            <label htmlFor="filter-max" className="sr-only">
+              Maximum amount
+            </label>
+            <input
+              id="filter-max"
+              type="number"
+              inputMode="decimal"
+              value={amountMax}
+              onChange={(e) => setAmountMax(e.target.value)}
+              placeholder="Max $"
+              className="num h-[32px] w-20 rounded-[2px] border border-rule bg-paper px-2 text-[12px] text-ink placeholder:text-ink-2"
+            />
+          </div>
+
+          <button
+            type="button"
+            aria-pressed={heldOnly}
+            onClick={() => setHeldOnly((h) => !h)}
+            className={`h-[32px] rounded-[3px] border px-2.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors duration-150 ${
+              heldOnly
+                ? "border-hold bg-hold-wash text-hold"
+                : "border-rule bg-paper text-ink-2 hover:text-ink"
+            }`}
+          >
+            Held only
+          </button>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="h-[32px] rounded-[3px] border border-rule bg-paper px-2.5 text-[12px] font-medium text-ink hover:border-structure"
+            >
+              Reset
+            </button>
           )}
 
-          <div className="mt-3 border border-rule bg-print-2/60 px-4 py-3">
-            <p className="micro">How a decision is printed</p>
-            <p className="mt-1.5 text-[11.5px] leading-[1.55] text-ink-mute">
-              Intake reads the document type, extraction pulls the fields, five
-              validation rules run in order, and routing stamps a disposition.
-              Each step writes one line — the reasoning, the confidence, and the
-              rule that fired.
-            </p>
-          </div>
+          <span className="num ml-auto text-[12px] text-ink-2">
+            {visible.length} of {invoices.length}
+          </span>
+        </div>
+      </div>
+
+      {/* Main 2-column register + sticky 420px sheet (>=1280px) */}
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="min-w-0">
+          {loaded && invoices.length === 0 ? (
+            <PaperPanel>
+              <div className="flex flex-col items-center px-4 py-10 text-center">
+                <Guilloche
+                  rule={null}
+                  confidence={null}
+                  seed="empty-ledger"
+                  size={220}
+                  className="h-auto w-[160px] opacity-40 sm:w-[220px]"
+                />
+                <h2 className="mt-3 font-display text-[22px] text-ink">
+                  No instruments in the register
+                </h2>
+                <p className="mt-1 max-w-[46ch] text-[13.5px] text-ink-2">
+                  Seed the three demo invoices and purchase orders, or send a
+                  PDF or image through intake to print the first sealed record.
+                </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleSeed}
+                    disabled={seeding}
+                    className="min-h-[34px] rounded-[3px] border border-rule bg-paper px-3.5 py-1.5 text-[12.5px] font-medium text-ink hover:border-structure"
+                  >
+                    {seeding ? "Seeding…" : "Seed demo ledger"}
+                  </button>
+                  <Link
+                    href="/upload"
+                    className="inline-flex min-h-[34px] items-center rounded-[3px] bg-structure px-3.5 py-1.5 text-[12.5px] font-medium text-structure-ink"
+                  >
+                    Intake an invoice
+                  </Link>
+                </div>
+              </div>
+            </PaperPanel>
+          ) : loaded && visible.length === 0 ? (
+            <PaperPanel>
+              <div className="flex flex-col items-center px-4 py-10 text-center">
+                <Guilloche
+                  rule={null}
+                  confidence={null}
+                  seed="empty-filter"
+                  size={220}
+                  className="h-auto w-[160px] opacity-35 sm:w-[220px]"
+                />
+                <h2 className="mt-3 font-display text-[22px] text-ink">
+                  No instrument matches this filter
+                </h2>
+                <p className="mt-1 text-[13.5px] text-ink-2">
+                  Adjust the disposition, rule, vendor query, or amount range.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-4 min-h-[34px] rounded-[3px] bg-structure px-4 py-1.5 text-[12.5px] font-medium text-structure-ink"
+                >
+                  Reset filters
+                </button>
+              </div>
+            </PaperPanel>
+          ) : (
+            <PaperPanel padded={false}>
+              <RegisterTable
+                rows={visible}
+                selectedId={selectedId}
+                onSelect={select}
+                changedIds={changed}
+                rulesByInvoiceId={rulesByInvoiceId}
+                sortBy={sortBy}
+                sortDir={sortDir}
+                onSort={handleSort}
+              />
+            </PaperPanel>
+          )}
+        </div>
+
+        {/* Sticky 420px inspector on >=1280px */}
+        <aside
+          aria-label="Selected invoice sheet"
+          className="hidden xl:sticky xl:top-[112px] xl:block xl:max-h-[calc(100dvh-132px)] xl:overflow-y-auto"
+        >
+          {sheetContent}
         </aside>
       </div>
+
+      {/* Bottom drawer under 1280px */}
+      {drawerOpen && selectedId && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col justify-end bg-ink/35 xl:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Selected instrument confirmation slip"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDrawerOpen(false);
+          }}
+        >
+          <div className="max-h-[90dvh] w-full overflow-y-auto rounded-t-[2px] border-t border-rule bg-ground p-3 sm:p-4">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="micro">Selected instrument</span>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="min-h-[32px] rounded-[3px] border border-rule bg-paper px-3 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink"
+              >
+                Close
+              </button>
+            </div>
+            {sheetContent}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
