@@ -1,6 +1,6 @@
 {
-  "detail_id": "0ec26cd7-305d-4abe-ac1a-46105304f04a",
-  "base_url": "http://localhost:3050",
+  "detail_id": "e29f3565-227e-4b0c-81e4-b4cf2050390e",
+  "base_url": "http://localhost:3060",
   "combinations": {
     "home-390": {
       "route": "/",
@@ -29,32 +29,15 @@
       "unreadMatches": [
         {
           "match": "Unread document",
-          "context": "PO 10 of 10 Filters Unread document $0.00 0C8B03D8 1m n"
+          "context": "PO 10 of 10 Filters Unread document $0.00 1A0273B2 1m n"
         },
         {
           "match": "Unread document",
-          "context": "n_failed 94% REVIEW Unread document $0.00 EA9B278B 1m n"
+          "context": "n_failed 94% REVIEW Unread document $0.00 28972D89 1m n"
         }
       ],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        }
-      ],
+      "navItemCount": 5,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -94,32 +77,15 @@
       "unreadMatches": [
         {
           "match": "Unread document",
-          "context": " AGE \u25bc 0C8B03D8 Unread document $0.00 \u2014 not_an_invo"
+          "context": " AGE \u25bc 1A0273B2 Unread document $0.00 \u2014 not_an_invo"
         },
         {
           "match": "Unread document",
-          "context": "EVIEW 1m EA9B278B Unread document $0.00 \u2014 not_an_invo"
+          "context": "EVIEW 1m 28972D89 Unread document $0.00 \u2014 not_an_invo"
         }
       ],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        }
-      ],
+      "navItemCount": 7,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -159,36 +125,19 @@
       "unreadMatches": [
         {
           "match": "Unread document",
-          "context": " AGE \u25bc 0C8B03D8 Unread document $0.00 \u2014 not_an_invo"
+          "context": " AGE \u25bc 1A0273B2 Unread document $0.00 \u2014 not_an_invo"
         },
         {
           "match": "Unread document",
-          "context": "EVIEW 1m EA9B278B Unread document $0.00 \u2014 not_an_invo"
+          "context": "EVIEW 1m 28972D89 Unread document $0.00 \u2014 not_an_invo"
         },
         {
           "match": "Unread document",
-          "context": "Dec 02 09:15 VENDOR Unread document AMOUNT $0.00 PO \u2014 C"
+          "context": "Dec 02 14:43 VENDOR Unread document AMOUNT $0.00 PO \u2014 C"
         }
       ],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        }
-      ],
+      "navItemCount": 7,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -216,24 +165,7 @@
       "ellipsisEls": [],
       "unreadMatches": [],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        }
-      ],
+      "navItemCount": 5,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -261,24 +193,7 @@
       "ellipsisEls": [],
       "unreadMatches": [],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        }
-      ],
+      "navItemCount": 7,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -306,24 +221,7 @@
       "ellipsisEls": [],
       "unreadMatches": [],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        }
-      ],
+      "navItemCount": 7,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -362,24 +260,7 @@
       "ellipsisEls": [],
       "unreadMatches": [],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        }
-      ],
+      "navItemCount": 5,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -418,24 +299,7 @@
       "ellipsisEls": [],
       "unreadMatches": [],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        }
-      ],
+      "navItemCount": 7,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -474,24 +338,7 @@
       "ellipsisEls": [],
       "unreadMatches": [],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        }
-      ],
+      "navItemCount": 7,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -531,32 +378,15 @@
       "unreadMatches": [
         {
           "match": "Unread document",
-          "context": "STRUMENT 0C8B03D8 \u00b7 Unread document \u00b7 $0.00 INV-2024-00"
+          "context": "STRUMENT 1A0273B2 \u00b7 Unread document \u00b7 $0.00 INV-2024-00"
         },
         {
           "match": "Unread document",
-          "context": " $450.00 EA9B278B \u00b7 Unread document \u00b7 $0.00 INV-2024-03"
+          "context": " $450.00 28972D89 \u00b7 Unread document \u00b7 $0.00 INV-2024-03"
         }
       ],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        }
-      ],
+      "navItemCount": 5,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -596,32 +426,15 @@
       "unreadMatches": [
         {
           "match": "Unread document",
-          "context": "STRUMENT 0C8B03D8 \u00b7 Unread document \u00b7 $0.00 INV-2024-00"
+          "context": "STRUMENT 1A0273B2 \u00b7 Unread document \u00b7 $0.00 INV-2024-00"
         },
         {
           "match": "Unread document",
-          "context": " $450.00 EA9B278B \u00b7 Unread document \u00b7 $0.00 INV-2024-03"
+          "context": " $450.00 28972D89 \u00b7 Unread document \u00b7 $0.00 INV-2024-03"
         }
       ],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        }
-      ],
+      "navItemCount": 7,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -661,32 +474,15 @@
       "unreadMatches": [
         {
           "match": "Unread document",
-          "context": "STRUMENT 0C8B03D8 \u00b7 Unread document \u00b7 $0.00 INV-2024-00"
+          "context": "STRUMENT 1A0273B2 \u00b7 Unread document \u00b7 $0.00 INV-2024-00"
         },
         {
           "match": "Unread document",
-          "context": " $450.00 EA9B278B \u00b7 Unread document \u00b7 $0.00 INV-2024-03"
+          "context": " $450.00 28972D89 \u00b7 Unread document \u00b7 $0.00 INV-2024-03"
         }
       ],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        }
-      ],
+      "navItemCount": 7,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -700,7 +496,7 @@
       "axeViolations": []
     },
     "invoice-detail-390": {
-      "route": "/invoices/0ec26cd7-305d-4abe-ac1a-46105304f04a",
+      "route": "/invoices/e29f3565-227e-4b0c-81e4-b4cf2050390e",
       "width": 390,
       "height": 844,
       "paperVar": "#fbfbf6",
@@ -755,24 +551,7 @@
       "ellipsisEls": [],
       "unreadMatches": [],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        },
-        {
-          "text": "\u00b7",
-          "display": "none"
-        }
-      ],
+      "navItemCount": 5,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -786,7 +565,7 @@
       "axeViolations": []
     },
     "invoice-detail-834": {
-      "route": "/invoices/0ec26cd7-305d-4abe-ac1a-46105304f04a",
+      "route": "/invoices/e29f3565-227e-4b0c-81e4-b4cf2050390e",
       "width": 834,
       "height": 1080,
       "paperVar": "#fbfbf6",
@@ -841,24 +620,7 @@
       "ellipsisEls": [],
       "unreadMatches": [],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        }
-      ],
+      "navItemCount": 7,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -872,7 +634,7 @@
       "axeViolations": []
     },
     "invoice-detail-1440": {
-      "route": "/invoices/0ec26cd7-305d-4abe-ac1a-46105304f04a",
+      "route": "/invoices/e29f3565-227e-4b0c-81e4-b4cf2050390e",
       "width": 1440,
       "height": 900,
       "paperVar": "#fbfbf6",
@@ -927,24 +689,7 @@
       "ellipsisEls": [],
       "unreadMatches": [],
       "navOverlaps": [],
-      "stripSeparators": [
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        },
-        {
-          "text": "\u00b7",
-          "display": "block"
-        }
-      ],
+      "navItemCount": 7,
       "consoleErrors": [],
       "pageErrors": [],
       "appErrorCount": 0,
@@ -958,7 +703,102 @@
       "axeViolations": []
     }
   },
-  "step2_dom_claims": {
+  "step2a_polish": {
+    "2_audit_select_390": {
+      "width": 324,
+      "clientWidth": 322,
+      "paddingLeftPx": 8,
+      "paddingRightPx": 28,
+      "contentWidth": 286,
+      "selectedText": "1A0273B2 \u00b7 Unread document \u00b7 $0.00",
+      "selectedTextLength": 34,
+      "measuredTextWidth": 207,
+      "fitsContentBox": true,
+      "allOptions": [
+        {
+          "text": "1A0273B2 \u00b7 Unread document \u00b7 $0.00",
+          "length": 34,
+          "width": 207,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-001 \u00b7 Acme Industrial\u2026 \u00b7 $450.00",
+          "length": 41,
+          "width": 240,
+          "fits": true
+        },
+        {
+          "text": "28972D89 \u00b7 Unread document \u00b7 $0.00",
+          "length": 34,
+          "width": 209,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-030 \u00b7 Cobalt Logistics \u00b7 $8,750.00",
+          "length": 43,
+          "width": 240,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-000 \u00b7 Acme Industrial\u2026 \u00b7 $400.00",
+          "length": 41,
+          "width": 242,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-101 \u00b7 Nova Robotics L\u2026 \u00b7 $200.00",
+          "length": 41,
+          "width": 238,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-001 \u00b7 Acme Industrial\u2026 \u00b7 $450.00",
+          "length": 41,
+          "width": 240,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-020 \u00b7 Cobalt Logistics \u00b7 $7,000.00",
+          "length": 43,
+          "width": 238,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-010 \u00b7 Baker Manufactu\u2026 \u00b7 $980.00",
+          "length": 41,
+          "width": 247,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-900 \u00b7 Acme Industrial\u2026 \u00b7 $400.00",
+          "length": 41,
+          "width": 242,
+          "fits": true
+        }
+      ]
+    },
+    "1_controlling_decision_1440": {
+      "text": "CONTROLLING DECISION\n\nnew_vendor_verification\n94.0%\n\nNew vendor 'Nova Robotics LLC' requires manual verification before payment",
+      "manualVerificationOccurrences": 1
+    },
+    "3_detail_two_col_1440": {
+      "ocrPanel": null,
+      "slipPanel": null,
+      "panelBottomDiffPx": null,
+      "leftColRect": {
+        "top": 689.27,
+        "bottom": 1564.42,
+        "height": 875.16
+      },
+      "rightColRect": {
+        "top": 689.27,
+        "bottom": 1564.42,
+        "height": 875.16
+      },
+      "colBottomDiffPx": 0.0
+    }
+  },
+  "step2c_design_claims": {
     "home_390": {
       "searchVisible": true,
       "searchRect": {
@@ -1172,25 +1012,137 @@
           "width": 40
         }
       ],
-      "newVendorRuleCheck": {
-        "text": "new_vendor_verification",
-        "exactMatch": true,
-        "tdScrollWidth": 162,
-        "tdClientWidth": 162,
-        "elScrollWidth": 144,
-        "elClientWidth": 144,
-        "lines": [
-          "new_vendor_",
-          "verification"
-        ],
-        "breaksOnlyAtUnderscore": true
-      },
+      "ruleCells": [
+        {
+          "text": "not_an_invoice",
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "elScrollWidth": 110,
+          "elClientWidth": 110,
+          "textOverflow": "clip",
+          "lines": [
+            "not_an_invoice"
+          ],
+          "breaksOnlyAtUnderscore": true
+        },
+        {
+          "text": "validation_failed",
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "elScrollWidth": 131,
+          "elClientWidth": 131,
+          "textOverflow": "clip",
+          "lines": [
+            "validation_failed"
+          ],
+          "breaksOnlyAtUnderscore": true
+        },
+        {
+          "text": "not_an_invoice",
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "elScrollWidth": 110,
+          "elClientWidth": 110,
+          "textOverflow": "clip",
+          "lines": [
+            "not_an_invoice"
+          ],
+          "breaksOnlyAtUnderscore": true
+        },
+        {
+          "text": "human_approval",
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "elScrollWidth": 110,
+          "elClientWidth": 110,
+          "textOverflow": "clip",
+          "lines": [
+            "human_approval"
+          ],
+          "breaksOnlyAtUnderscore": true
+        },
+        {
+          "text": "validation_failed",
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "elScrollWidth": 131,
+          "elClientWidth": 131,
+          "textOverflow": "clip",
+          "lines": [
+            "validation_failed"
+          ],
+          "breaksOnlyAtUnderscore": true
+        },
+        {
+          "text": "new_vendor_verification",
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "elScrollWidth": 144,
+          "elClientWidth": 144,
+          "textOverflow": "clip",
+          "lines": [
+            "new_vendor_",
+            "verification"
+          ],
+          "breaksOnlyAtUnderscore": true
+        },
+        {
+          "text": "auto_approve",
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "elScrollWidth": 96,
+          "elClientWidth": 96,
+          "textOverflow": "clip",
+          "lines": [
+            "auto_approve"
+          ],
+          "breaksOnlyAtUnderscore": true
+        },
+        {
+          "text": "no_rule",
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "elScrollWidth": 61,
+          "elClientWidth": 61,
+          "textOverflow": "clip",
+          "lines": [
+            "no_rule"
+          ],
+          "breaksOnlyAtUnderscore": true
+        },
+        {
+          "text": "no_rule",
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "elScrollWidth": 61,
+          "elClientWidth": 61,
+          "textOverflow": "clip",
+          "lines": [
+            "no_rule"
+          ],
+          "breaksOnlyAtUnderscore": true
+        },
+        {
+          "text": "no_rule",
+          "tdScrollWidth": 162,
+          "tdClientWidth": 162,
+          "elScrollWidth": 61,
+          "elClientWidth": 61,
+          "textOverflow": "clip",
+          "lines": [
+            "no_rule"
+          ],
+          "breaksOnlyAtUnderscore": true
+        }
+      ],
       "dispositionBadges": [
         {
           "text": "VOID",
           "badgeScrollWidth": 55,
           "badgeClientWidth": 55,
+          "badgeLeft": 819,
           "badgeRight": 875.53,
+          "cellContentLeft": 819,
           "cellContentRight": 919,
           "fits": true
         },
@@ -1198,7 +1150,9 @@
           "text": "REVIEW",
           "badgeScrollWidth": 70,
           "badgeClientWidth": 70,
+          "badgeLeft": 819,
           "badgeRight": 891.28,
+          "cellContentLeft": 819,
           "cellContentRight": 919,
           "fits": true
         },
@@ -1206,7 +1160,9 @@
           "text": "VOID",
           "badgeScrollWidth": 55,
           "badgeClientWidth": 55,
+          "badgeLeft": 819,
           "badgeRight": 875.53,
+          "cellContentLeft": 819,
           "cellContentRight": 919,
           "fits": true
         },
@@ -1214,7 +1170,9 @@
           "text": "SCHEDULED",
           "badgeScrollWidth": 94,
           "badgeClientWidth": 94,
+          "badgeLeft": 819,
           "badgeRight": 914.92,
+          "cellContentLeft": 819,
           "cellContentRight": 919,
           "fits": true
         },
@@ -1222,7 +1180,9 @@
           "text": "REVIEW",
           "badgeScrollWidth": 70,
           "badgeClientWidth": 70,
+          "badgeLeft": 819,
           "badgeRight": 891.28,
+          "cellContentLeft": 819,
           "cellContentRight": 919,
           "fits": true
         },
@@ -1230,7 +1190,9 @@
           "text": "HELD",
           "badgeScrollWidth": 55,
           "badgeClientWidth": 55,
+          "badgeLeft": 819,
           "badgeRight": 875.53,
+          "cellContentLeft": 819,
           "cellContentRight": 919,
           "fits": true
         },
@@ -1238,7 +1200,9 @@
           "text": "SCHEDULED",
           "badgeScrollWidth": 94,
           "badgeClientWidth": 94,
+          "badgeLeft": 819,
           "badgeRight": 914.92,
+          "cellContentLeft": 819,
           "cellContentRight": 919,
           "fits": true
         },
@@ -1246,7 +1210,9 @@
           "text": "SETTLED",
           "badgeScrollWidth": 78,
           "badgeClientWidth": 78,
+          "badgeLeft": 819,
           "badgeRight": 899.17,
+          "cellContentLeft": 819,
           "cellContentRight": 919,
           "fits": true
         },
@@ -1254,7 +1220,9 @@
           "text": "SETTLED",
           "badgeScrollWidth": 78,
           "badgeClientWidth": 78,
+          "badgeLeft": 819,
           "badgeRight": 899.17,
+          "cellContentLeft": 819,
           "cellContentRight": 919,
           "fits": true
         },
@@ -1262,7 +1230,9 @@
           "text": "SETTLED",
           "badgeScrollWidth": 78,
           "badgeClientWidth": 78,
+          "badgeLeft": 819,
           "badgeRight": 899.17,
+          "cellContentLeft": 819,
           "cellContentRight": 919,
           "fits": true
         }
@@ -1289,676 +1259,354 @@
     "approvals_1440": {
       "hasThresholdFigure": false,
       "repeatedSentences": []
-    }
-  },
-  "step2b_defects": {
-    "1_rule_token_register": {
-      "text": "new_vendor_verification",
-      "exactMatch": true,
-      "tdScrollWidth": 162,
-      "tdClientWidth": 162,
-      "elScrollWidth": 144,
-      "elClientWidth": 144,
-      "lines": [
-        "new_vendor_",
-        "verification"
-      ],
-      "breaksOnlyAtUnderscore": true
     },
-    "2_disposition_badges": [
-      {
-        "text": "VOID",
-        "badgeScrollWidth": 55,
-        "badgeClientWidth": 55,
-        "badgeRight": 875.53,
-        "cellContentRight": 919,
-        "fits": true
-      },
-      {
-        "text": "REVIEW",
-        "badgeScrollWidth": 70,
-        "badgeClientWidth": 70,
-        "badgeRight": 891.28,
-        "cellContentRight": 919,
-        "fits": true
-      },
-      {
-        "text": "VOID",
-        "badgeScrollWidth": 55,
-        "badgeClientWidth": 55,
-        "badgeRight": 875.53,
-        "cellContentRight": 919,
-        "fits": true
-      },
-      {
-        "text": "SCHEDULED",
-        "badgeScrollWidth": 94,
-        "badgeClientWidth": 94,
-        "badgeRight": 914.92,
-        "cellContentRight": 919,
-        "fits": true
-      },
-      {
-        "text": "REVIEW",
-        "badgeScrollWidth": 70,
-        "badgeClientWidth": 70,
-        "badgeRight": 891.28,
-        "cellContentRight": 919,
-        "fits": true
-      },
-      {
-        "text": "HELD",
-        "badgeScrollWidth": 55,
-        "badgeClientWidth": 55,
-        "badgeRight": 875.53,
-        "cellContentRight": 919,
-        "fits": true
-      },
-      {
-        "text": "SCHEDULED",
-        "badgeScrollWidth": 94,
-        "badgeClientWidth": 94,
-        "badgeRight": 914.92,
-        "cellContentRight": 919,
-        "fits": true
-      },
-      {
-        "text": "SETTLED",
-        "badgeScrollWidth": 78,
-        "badgeClientWidth": 78,
-        "badgeRight": 899.17,
-        "cellContentRight": 919,
-        "fits": true
-      },
-      {
-        "text": "SETTLED",
-        "badgeScrollWidth": 78,
-        "badgeClientWidth": 78,
-        "badgeRight": 899.17,
-        "cellContentRight": 919,
-        "fits": true
-      },
-      {
-        "text": "SETTLED",
-        "badgeScrollWidth": 78,
-        "badgeClientWidth": 78,
-        "badgeRight": 899.17,
-        "cellContentRight": 919,
-        "fits": true
+    "detail_seal_1440": {
+      "totalSvgImgs": 21,
+      "focusableSvgCount": 1,
+      "heroFocus": {
+        "ariaLabel": "Decision seal 3PZ57Z",
+        "activeIsHero": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineWidthPx": 2,
+        "outlineColor": "rgb(29, 77, 67)"
       }
-    ],
-    "3_encoded_lines_detail_and_upload": {
-      "detail_1440": [
+    },
+    "regions_by_combo": {
+      "home-390": [
         {
-          "text": "RULE new_vendor_verification",
-          "scrollWidth": 199,
-          "clientWidth": 199,
-          "textOverflow": "clip"
+          "ariaLabel": "Decision lines, scrolls vertically",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "scrollHeight": 0,
+          "clientHeight": 0
         }
       ],
-      "upload_confirmation_1440": [
+      "home-834": [
         {
-          "text": "RULE validation_failed",
-          "scrollWidth": 517,
-          "clientWidth": 517,
-          "textOverflow": "clip"
+          "ariaLabel": "Decision lines, scrolls vertically",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 0,
+          "clientWidth": 0,
+          "scrollHeight": 0,
+          "clientHeight": 0
+        }
+      ],
+      "home-1440": [
+        {
+          "ariaLabel": "Decision lines, scrolls vertically",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 418,
+          "clientWidth": 418,
+          "scrollHeight": 180,
+          "clientHeight": 180
+        }
+      ],
+      "upload-390": [],
+      "upload-834": [],
+      "upload-1440": [],
+      "approvals-390": [
+        {
+          "ariaLabel": "Pending approval amounts plotted on policy threshold ladder",
+          "tabindex": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "scrollWidth": 322,
+          "clientWidth": 322,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "approvals-834": [
+        {
+          "ariaLabel": "Pending approval amounts plotted on policy threshold ladder",
+          "tabindex": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "scrollWidth": 766,
+          "clientWidth": 766,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "approvals-1440": [
+        {
+          "ariaLabel": "Pending approval amounts plotted on policy threshold ladder",
+          "tabindex": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "scrollWidth": 1244,
+          "clientWidth": 1244,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "audit-390": [
+        {
+          "ariaLabel": "Vendor baseline, scrolls horizontally",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 696,
+          "clientWidth": 356,
+          "scrollHeight": 314,
+          "clientHeight": 314
+        }
+      ],
+      "audit-834": [
+        {
+          "ariaLabel": "Vendor baseline, scrolls horizontally",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 247,
+          "clientHeight": 247
+        }
+      ],
+      "audit-1440": [
+        {
+          "ariaLabel": "Vendor baseline, scrolls horizontally",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 1390,
+          "clientWidth": 1390,
+          "scrollHeight": 209,
+          "clientHeight": 209
+        }
+      ],
+      "invoice-detail-390": [
+        {
+          "ariaLabel": "Pipeline route for this instrument",
+          "tabindex": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "scrollWidth": 324,
+          "clientWidth": 324,
+          "scrollHeight": 304,
+          "clientHeight": 304
+        },
+        {
+          "ariaLabel": "Decision lines, scrolls vertically",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 355,
+          "clientWidth": 355,
+          "scrollHeight": 912,
+          "clientHeight": 420
+        },
+        {
+          "ariaLabel": "Line items, scrolls horizontally",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 600,
+          "clientWidth": 356,
+          "scrollHeight": 77,
+          "clientHeight": 77
+        },
+        {
+          "ariaLabel": "Full audit register, scrolls horizontally",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 974,
+          "clientWidth": 356,
+          "scrollHeight": 619,
+          "clientHeight": 619
+        }
+      ],
+      "invoice-detail-834": [
+        {
+          "ariaLabel": "Pipeline route for this instrument",
+          "tabindex": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "scrollHeight": 179,
+          "clientHeight": 179
+        },
+        {
+          "ariaLabel": "Decision lines, scrolls vertically",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 799,
+          "clientWidth": 799,
+          "scrollHeight": 558,
+          "clientHeight": 420
+        },
+        {
+          "ariaLabel": "Line items, scrolls horizontally",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 800,
+          "clientWidth": 800,
+          "scrollHeight": 77,
+          "clientHeight": 77
+        },
+        {
+          "ariaLabel": "Full audit register, scrolls horizontally",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 974,
+          "clientWidth": 800,
+          "scrollHeight": 619,
+          "clientHeight": 619
+        }
+      ],
+      "invoice-detail-1440": [
+        {
+          "ariaLabel": "Pipeline route for this instrument",
+          "tabindex": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "scrollWidth": 1246,
+          "clientWidth": 1246,
+          "scrollHeight": 54,
+          "clientHeight": 54
+        },
+        {
+          "ariaLabel": "Decision lines, scrolls vertically",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 519,
+          "clientWidth": 519,
+          "scrollHeight": 650,
+          "clientHeight": 420
+        },
+        {
+          "ariaLabel": "Line items, scrolls horizontally",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 1278,
+          "clientWidth": 1278,
+          "scrollHeight": 77,
+          "clientHeight": 77
+        },
+        {
+          "ariaLabel": "Full audit register, scrolls horizontally",
+          "tabindex": "0",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "scrollWidth": 1278,
+          "clientWidth": 1278,
+          "scrollHeight": 422,
+          "clientHeight": 422
         }
       ]
     },
-    "4_hero_seal_focus_vs_row_seals": {
-      "detail_1440": {
-        "totalSvgImgs": 21,
-        "focusableSvgCount": 1,
-        "heroFocus": {
-          "ariaLabel": "Decision seal SYVMN7",
-          "activeIsHero": true,
-          "outlineStyle": "solid",
-          "outlineWidth": "2px",
-          "outlineColor": "rgb(29, 77, 67)"
-        }
-      },
-      "home_1440_row_seals_with_tabindex": 0,
-      "home_1440_row_seals_total": 25
-    },
-    "5_and_8_unread_occurrences": {
+    "unread_occurrences": {
       "matches": [
         {
           "combo": "home-390",
           "match": "Unread document",
-          "context": "PO 10 of 10 Filters Unread document $0.00 0C8B03D8 1m n"
+          "context": "PO 10 of 10 Filters Unread document $0.00 1A0273B2 1m n"
         },
         {
           "combo": "home-390",
           "match": "Unread document",
-          "context": "n_failed 94% REVIEW Unread document $0.00 EA9B278B 1m n"
+          "context": "n_failed 94% REVIEW Unread document $0.00 28972D89 1m n"
         },
         {
           "combo": "home-834",
           "match": "Unread document",
-          "context": " AGE \u25bc 0C8B03D8 Unread document $0.00 \u2014 not_an_invo"
+          "context": " AGE \u25bc 1A0273B2 Unread document $0.00 \u2014 not_an_invo"
         },
         {
           "combo": "home-834",
           "match": "Unread document",
-          "context": "EVIEW 1m EA9B278B Unread document $0.00 \u2014 not_an_invo"
+          "context": "EVIEW 1m 28972D89 Unread document $0.00 \u2014 not_an_invo"
         },
         {
           "combo": "home-1440",
           "match": "Unread document",
-          "context": " AGE \u25bc 0C8B03D8 Unread document $0.00 \u2014 not_an_invo"
+          "context": " AGE \u25bc 1A0273B2 Unread document $0.00 \u2014 not_an_invo"
         },
         {
           "combo": "home-1440",
           "match": "Unread document",
-          "context": "EVIEW 1m EA9B278B Unread document $0.00 \u2014 not_an_invo"
+          "context": "EVIEW 1m 28972D89 Unread document $0.00 \u2014 not_an_invo"
         },
         {
           "combo": "home-1440",
           "match": "Unread document",
-          "context": "Dec 02 09:15 VENDOR Unread document AMOUNT $0.00 PO \u2014 C"
+          "context": "Dec 02 14:43 VENDOR Unread document AMOUNT $0.00 PO \u2014 C"
         },
         {
           "combo": "audit-390",
           "match": "Unread document",
-          "context": "STRUMENT 0C8B03D8 \u00b7 Unread document \u00b7 $0.00 INV-2024-00"
+          "context": "STRUMENT 1A0273B2 \u00b7 Unread document \u00b7 $0.00 INV-2024-00"
         },
         {
           "combo": "audit-390",
           "match": "Unread document",
-          "context": " $450.00 EA9B278B \u00b7 Unread document \u00b7 $0.00 INV-2024-03"
+          "context": " $450.00 28972D89 \u00b7 Unread document \u00b7 $0.00 INV-2024-03"
         },
         {
           "combo": "audit-834",
           "match": "Unread document",
-          "context": "STRUMENT 0C8B03D8 \u00b7 Unread document \u00b7 $0.00 INV-2024-00"
+          "context": "STRUMENT 1A0273B2 \u00b7 Unread document \u00b7 $0.00 INV-2024-00"
         },
         {
           "combo": "audit-834",
           "match": "Unread document",
-          "context": " $450.00 EA9B278B \u00b7 Unread document \u00b7 $0.00 INV-2024-03"
+          "context": " $450.00 28972D89 \u00b7 Unread document \u00b7 $0.00 INV-2024-03"
         },
         {
           "combo": "audit-1440",
           "match": "Unread document",
-          "context": "STRUMENT 0C8B03D8 \u00b7 Unread document \u00b7 $0.00 INV-2024-00"
+          "context": "STRUMENT 1A0273B2 \u00b7 Unread document \u00b7 $0.00 INV-2024-00"
         },
         {
           "combo": "audit-1440",
           "match": "Unread document",
-          "context": " $450.00 EA9B278B \u00b7 Unread document \u00b7 $0.00 INV-2024-03"
+          "context": " $450.00 28972D89 \u00b7 Unread document \u00b7 $0.00 INV-2024-03"
         }
       ],
+      "count": 13,
       "all_exact_unread_document": true
     },
-    "6_and_10_audit_select_390": {
-      "width": 234.19,
-      "height": 32,
-      "paddingRight": "28px",
-      "paddingRightPx": 28,
-      "selectedText": "0C8B03D8 \u00b7 Unread document \u00b7 $0.00"
-    },
-    "7_accuracy_report_63_63": {
-      "has_63_63": true,
-      "has_64": false
-    },
-    "9_ellipsis_rule_or_stage": [],
-    "11_header_strip_separators_390": [
-      {
-        "combo": "home-390",
-        "seps": [
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          }
+    "audit_timestamps": {
+      "390": {
+        "amPmCount": 0,
+        "hhmmssCount": 2,
+        "hhmmssSample": [
+          "14:43:36",
+          "14:43:36"
         ]
       },
-      {
-        "combo": "upload-390",
-        "seps": [
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          }
+      "834": {
+        "amPmCount": 0,
+        "hhmmssCount": 2,
+        "hhmmssSample": [
+          "14:43:36",
+          "14:43:36"
         ]
       },
-      {
-        "combo": "approvals-390",
-        "seps": [
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          }
-        ]
-      },
-      {
-        "combo": "audit-390",
-        "seps": [
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          }
-        ]
-      },
-      {
-        "combo": "invoice-detail-390",
-        "seps": [
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          },
-          {
-            "text": "\u00b7",
-            "display": "none"
-          }
+      "1440": {
+        "amPmCount": 0,
+        "hhmmssCount": 2,
+        "hhmmssSample": [
+          "14:43:36",
+          "14:43:36"
         ]
       }
-    ],
-    "12_audit_barrow_labels": {
-      "390": [
-        {
-          "text": "po_match",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "line_items_match",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "validation_failed",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "not_an_invoice",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "new_vendor_verification",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "duplicate_detected",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "auto_approve",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "admin",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "new_vendor",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "human_approval",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Validation",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Orchestrator",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Intake",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Extraction",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Approval",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Human",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        }
-      ],
-      "834": [
-        {
-          "text": "po_match",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "line_items_match",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "validation_failed",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "not_an_invoice",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "new_vendor_verification",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "duplicate_detected",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "auto_approve",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "admin",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "new_vendor",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "human_approval",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Validation",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Orchestrator",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Intake",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Extraction",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Approval",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Human",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        }
-      ],
-      "1440": [
-        {
-          "text": "po_match",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "line_items_match",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "validation_failed",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "not_an_invoice",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "new_vendor_verification",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "duplicate_detected",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "auto_approve",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "admin",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "new_vendor",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "human_approval",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Validation",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Orchestrator",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Intake",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Extraction",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Approval",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        },
-        {
-          "text": "Human",
-          "scrollWidth": 190,
-          "clientWidth": 190,
-          "textOverflow": "clip",
-          "clipped": false
-        }
-      ]
-    },
-    "13_live_stream_upload": {
-      "app_console_errors_count": 0,
-      "duplicate_key_errors_count": 0,
-      "row_count": 7,
-      "unique_rows": 7,
-      "wire_sse_events_count": 7
     }
   }
 }

@@ -290,9 +290,10 @@ the 85 % is auditable rather than erased.
 **Second draw — 20/20 decisions (100 %), 108/111 fields (97.3 %)**, 8/8 scans and 12/12 text-layer
 documents, 0 error statuses, 20/20 line-item rows. The three remaining field misses are the known
 class, not new: two documents state no tax and were read as `0.0` instead of null
-(`gen_math_01`, `gen_math_02` — the same behaviour `invoices/math_error_04` shows in the main
+(`gen_math_01`, `gen_math_02` — the same behaviour `scans/math_error_04.png` shows in the main
 corpus), and one statement-layout date was read `2026-09-03` instead of `2026-03-09` (an
-ambiguous-format date in a scan, the same failure class as `scans/math_error_05.png`).
+ambiguous day/month order that the model resolved the wrong way round — the same failure class as
+`scans/math_error_05.png`, though `gen_clean_06` is a text-layer PDF, not a scan).
 
 What this buys and what it does not: the engine generalizes to documents it did not find its bugs
 with, on the axes this corpus varies (vendor, layout, amount band, defect class, scan vs text). It
@@ -328,10 +329,10 @@ generator family (§9).
    revise those six expectations to `null` (238/240 = 99.2 %) or declare default payment terms as a
    scored behaviour with its own rule token. Until it is decided the honest number is 232/240.
 2. **Absent tax read as `0.0` instead of null** — three field misses across both corpora
-   (`invoices/math_error_04`, `gen_math_01`, `gen_math_02`). A prompt/schema tightening, and the
+   (`scans/math_error_04.png`, `gen_math_01`, `gen_math_02`). A prompt/schema tightening, and the
    most mechanical of the remaining gaps.
 3. **Ambiguous numeric dates in scans** — `03/02/2026` costs both corpora one field each
-   (`scans/math_error_05.png`, `gen_clean_06`), read day-first where the generator meant
+   (`scans/math_error_05.png`, `generalization/invoices/gen_clean_06.pdf`), read day-first where the generator meant
    month-first. The resolver already refuses to *parse* ambiguous dates; the model still guesses
    them. Calibrating on the scan layout would close it.
 4. **Intake classifier calibration** — expose the classifier's own uncertainty so a 0.98-but-wrong

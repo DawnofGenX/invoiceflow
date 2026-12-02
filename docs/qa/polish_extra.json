@@ -1,0 +1,35 @@
+{
+  "detail_cards_1440": {
+    "leftCol": {
+      "top": 689.27,
+      "bottom": 1564.42,
+      "height": 875.16
+    },
+    "rightCol": {
+      "top": 689.27,
+      "bottom": 1564.42,
+      "height": 875.16
+    },
+    "ocrCard": {
+      "top": 1119.16,
+      "bottom": 1564.42,
+      "height": 445.27
+    },
+    "slipCard": {
+      "top": 689.27,
+      "bottom": 1564.42,
+      "height": 875.16
+    },
+    "ocrTitle": "Source text (OCR)",
+    "slipTitle": "CONFIRMATION SLIP"
+  },
+  "approvals_table_wrap_390": {
+    "tag": "DIV",
+    "role": null,
+    "tabindex": null,
+    "ariaLabel": null,
+    "overflowX": "auto",
+    "scrollWidth": 680,
+    "clientWidth": 356
+  }
+}

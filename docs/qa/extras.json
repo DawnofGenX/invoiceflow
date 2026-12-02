@@ -1,467 +1,326 @@
 {
   "audit_390": {
     "selectInfo": {
-      "width": 234.19,
-      "height": 32,
-      "paddingRight": "28px",
+      "width": 324,
+      "clientWidth": 322,
+      "paddingLeftPx": 8,
       "paddingRightPx": 28,
-      "selectedText": "0C8B03D8 \u00b7 Unread document \u00b7 $0.00"
+      "contentWidth": 286,
+      "selectedText": "1A0273B2 \u00b7 Unread document \u00b7 $0.00",
+      "selectedTextLength": 34,
+      "measuredTextWidth": 207,
+      "fitsContentBox": true,
+      "allOptions": [
+        {
+          "text": "1A0273B2 \u00b7 Unread document \u00b7 $0.00",
+          "length": 34,
+          "width": 207,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-001 \u00b7 Acme Industrial\u2026 \u00b7 $450.00",
+          "length": 41,
+          "width": 240,
+          "fits": true
+        },
+        {
+          "text": "28972D89 \u00b7 Unread document \u00b7 $0.00",
+          "length": 34,
+          "width": 209,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-030 \u00b7 Cobalt Logistics \u00b7 $8,750.00",
+          "length": 43,
+          "width": 240,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-000 \u00b7 Acme Industrial\u2026 \u00b7 $400.00",
+          "length": 41,
+          "width": 242,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-101 \u00b7 Nova Robotics L\u2026 \u00b7 $200.00",
+          "length": 41,
+          "width": 238,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-001 \u00b7 Acme Industrial\u2026 \u00b7 $450.00",
+          "length": 41,
+          "width": 240,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-020 \u00b7 Cobalt Logistics \u00b7 $7,000.00",
+          "length": 43,
+          "width": 238,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-010 \u00b7 Baker Manufactu\u2026 \u00b7 $980.00",
+          "length": 41,
+          "width": 247,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-900 \u00b7 Acme Industrial\u2026 \u00b7 $400.00",
+          "length": 41,
+          "width": 242,
+          "fits": true
+        }
+      ]
     },
     "amPmCount": 0,
+    "amPmSamples": [],
     "hhmmssSample": [
-      "09:15:18",
-      "09:15:18"
+      "14:43:36",
+      "14:43:36"
     ],
-    "hhmmssCount": 2,
-    "barLabels": [
-      {
-        "text": "po_match",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "line_items_match",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "validation_failed",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "not_an_invoice",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "new_vendor_verification",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "duplicate_detected",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "auto_approve",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "admin",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "new_vendor",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "human_approval",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Validation",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Orchestrator",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Intake",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Extraction",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Approval",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Human",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      }
-    ]
+    "hhmmssCount": 2
   },
   "audit_834": {
     "selectInfo": {
-      "width": 280,
-      "height": 32,
-      "paddingRight": "28px",
+      "width": 305,
+      "clientWidth": 303,
+      "paddingLeftPx": 8,
       "paddingRightPx": 28,
-      "selectedText": "0C8B03D8 \u00b7 Unread document \u00b7 $0.00"
+      "contentWidth": 267,
+      "selectedText": "1A0273B2 \u00b7 Unread document \u00b7 $0.00",
+      "selectedTextLength": 34,
+      "measuredTextWidth": 207,
+      "fitsContentBox": true,
+      "allOptions": [
+        {
+          "text": "1A0273B2 \u00b7 Unread document \u00b7 $0.00",
+          "length": 34,
+          "width": 207,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-001 \u00b7 Acme Industrial\u2026 \u00b7 $450.00",
+          "length": 41,
+          "width": 240,
+          "fits": true
+        },
+        {
+          "text": "28972D89 \u00b7 Unread document \u00b7 $0.00",
+          "length": 34,
+          "width": 209,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-030 \u00b7 Cobalt Logistics \u00b7 $8,750.00",
+          "length": 43,
+          "width": 240,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-000 \u00b7 Acme Industrial\u2026 \u00b7 $400.00",
+          "length": 41,
+          "width": 242,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-101 \u00b7 Nova Robotics L\u2026 \u00b7 $200.00",
+          "length": 41,
+          "width": 238,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-001 \u00b7 Acme Industrial\u2026 \u00b7 $450.00",
+          "length": 41,
+          "width": 240,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-020 \u00b7 Cobalt Logistics \u00b7 $7,000.00",
+          "length": 43,
+          "width": 238,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-010 \u00b7 Baker Manufactu\u2026 \u00b7 $980.00",
+          "length": 41,
+          "width": 247,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-900 \u00b7 Acme Industrial\u2026 \u00b7 $400.00",
+          "length": 41,
+          "width": 242,
+          "fits": true
+        }
+      ]
     },
     "amPmCount": 0,
+    "amPmSamples": [],
     "hhmmssSample": [
-      "09:15:18",
-      "09:15:18"
+      "14:43:36",
+      "14:43:36"
     ],
-    "hhmmssCount": 2,
-    "barLabels": [
-      {
-        "text": "po_match",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "line_items_match",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "validation_failed",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "not_an_invoice",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "new_vendor_verification",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "duplicate_detected",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "auto_approve",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "admin",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "new_vendor",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "human_approval",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Validation",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Orchestrator",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Intake",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Extraction",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Approval",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Human",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      }
-    ]
+    "hhmmssCount": 2
   },
   "audit_1440": {
     "selectInfo": {
-      "width": 280,
-      "height": 32,
-      "paddingRight": "28px",
+      "width": 305,
+      "clientWidth": 303,
+      "paddingLeftPx": 8,
       "paddingRightPx": 28,
-      "selectedText": "0C8B03D8 \u00b7 Unread document \u00b7 $0.00"
+      "contentWidth": 267,
+      "selectedText": "1A0273B2 \u00b7 Unread document \u00b7 $0.00",
+      "selectedTextLength": 34,
+      "measuredTextWidth": 207,
+      "fitsContentBox": true,
+      "allOptions": [
+        {
+          "text": "1A0273B2 \u00b7 Unread document \u00b7 $0.00",
+          "length": 34,
+          "width": 207,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-001 \u00b7 Acme Industrial\u2026 \u00b7 $450.00",
+          "length": 41,
+          "width": 240,
+          "fits": true
+        },
+        {
+          "text": "28972D89 \u00b7 Unread document \u00b7 $0.00",
+          "length": 34,
+          "width": 209,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-030 \u00b7 Cobalt Logistics \u00b7 $8,750.00",
+          "length": 43,
+          "width": 240,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-000 \u00b7 Acme Industrial\u2026 \u00b7 $400.00",
+          "length": 41,
+          "width": 242,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-101 \u00b7 Nova Robotics L\u2026 \u00b7 $200.00",
+          "length": 41,
+          "width": 238,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-001 \u00b7 Acme Industrial\u2026 \u00b7 $450.00",
+          "length": 41,
+          "width": 240,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-020 \u00b7 Cobalt Logistics \u00b7 $7,000.00",
+          "length": 43,
+          "width": 238,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-010 \u00b7 Baker Manufactu\u2026 \u00b7 $980.00",
+          "length": 41,
+          "width": 247,
+          "fits": true
+        },
+        {
+          "text": "INV-2024-900 \u00b7 Acme Industrial\u2026 \u00b7 $400.00",
+          "length": 41,
+          "width": 242,
+          "fits": true
+        }
+      ]
     },
     "amPmCount": 0,
+    "amPmSamples": [],
     "hhmmssSample": [
-      "09:15:18",
-      "09:15:18"
+      "14:43:36",
+      "14:43:36"
     ],
-    "hhmmssCount": 2,
-    "barLabels": [
-      {
-        "text": "po_match",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "line_items_match",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "validation_failed",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "not_an_invoice",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "new_vendor_verification",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "duplicate_detected",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "auto_approve",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "admin",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "new_vendor",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "human_approval",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Validation",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Orchestrator",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Intake",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Extraction",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Approval",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      },
-      {
-        "text": "Human",
-        "scrollWidth": 190,
-        "clientWidth": 190,
-        "textOverflow": "clip",
-        "clipped": false
-      }
-    ]
+    "hhmmssCount": 2
   },
   "detail_390": {
-    "reasoningWidth": 240,
-    "decisionScroll": {
-      "ariaLabel": "Decision lines, scrolls vertically",
-      "scrollHeight": 912,
-      "clientHeight": 420,
-      "scrollable": true
+    "controllingDecisionText": "CONTROLLING DECISION\n\nnew_vendor_verification\n94.0%\n\nNew vendor 'Nova Robotics LLC' requires manual verification before payment",
+    "manualVerificationOccurrences": 1,
+    "ocrPanel": null,
+    "slipPanel": null,
+    "leftColRect": {
+      "top": 1238.38,
+      "bottom": 1959.33,
+      "height": 720.95
+    },
+    "rightColRect": {
+      "top": 1979.33,
+      "bottom": 2881.05,
+      "height": 901.72
     },
     "totalSvgImgs": 21,
     "focusableSvgCount": 1,
     "heroFocus": {
-      "ariaLabel": "Decision seal SYVMN7",
+      "ariaLabel": "Decision seal 3PZ57Z",
       "activeIsHero": true,
       "outlineStyle": "solid",
       "outlineWidth": "2px",
+      "outlineWidthPx": 2,
       "outlineColor": "rgb(29, 77, 67)"
-    },
-    "encodedLines": [
-      {
-        "text": "RULE new_vendor_verification",
-        "scrollWidth": 139,
-        "clientWidth": 139,
-        "textOverflow": "clip"
-      }
-    ]
+    }
   },
   "detail_834": {
-    "reasoningWidth": 240,
-    "decisionScroll": {
-      "ariaLabel": "Decision lines, scrolls vertically",
-      "scrollHeight": 558,
-      "clientHeight": 420,
-      "scrollable": true
+    "controllingDecisionText": "CONTROLLING DECISION\n\nnew_vendor_verification\n94.0%\n\nNew vendor 'Nova Robotics LLC' requires manual verification before payment",
+    "manualVerificationOccurrences": 1,
+    "ocrPanel": null,
+    "slipPanel": null,
+    "leftColRect": {
+      "top": 813.98,
+      "bottom": 1534.94,
+      "height": 720.95
+    },
+    "rightColRect": {
+      "top": 1554.94,
+      "bottom": 2430.09,
+      "height": 875.16
     },
     "totalSvgImgs": 21,
     "focusableSvgCount": 1,
     "heroFocus": {
-      "ariaLabel": "Decision seal SYVMN7",
+      "ariaLabel": "Decision seal 3PZ57Z",
       "activeIsHero": true,
       "outlineStyle": "solid",
       "outlineWidth": "2px",
+      "outlineWidthPx": 2,
       "outlineColor": "rgb(29, 77, 67)"
-    },
-    "encodedLines": [
-      {
-        "text": "RULE new_vendor_verification",
-        "scrollWidth": 479,
-        "clientWidth": 479,
-        "textOverflow": "clip"
-      }
-    ]
+    }
   },
   "detail_1440": {
-    "reasoningWidth": 497.91,
-    "decisionScroll": {
-      "ariaLabel": "Decision lines, scrolls vertically",
-      "scrollHeight": 650,
-      "clientHeight": 420,
-      "scrollable": true
+    "controllingDecisionText": "CONTROLLING DECISION\n\nnew_vendor_verification\n94.0%\n\nNew vendor 'Nova Robotics LLC' requires manual verification before payment",
+    "manualVerificationOccurrences": 1,
+    "ocrPanel": null,
+    "slipPanel": null,
+    "leftColRect": {
+      "top": 689.27,
+      "bottom": 1564.42,
+      "height": 875.16
+    },
+    "rightColRect": {
+      "top": 689.27,
+      "bottom": 1564.42,
+      "height": 875.16
     },
     "totalSvgImgs": 21,
     "focusableSvgCount": 1,
     "heroFocus": {
-      "ariaLabel": "Decision seal SYVMN7",
+      "ariaLabel": "Decision seal 3PZ57Z",
       "activeIsHero": true,
       "outlineStyle": "solid",
       "outlineWidth": "2px",
+      "outlineWidthPx": 2,
       "outlineColor": "rgb(29, 77, 67)"
-    },
-    "encodedLines": [
-      {
-        "text": "RULE new_vendor_verification",
-        "scrollWidth": 199,
-        "clientWidth": 199,
-        "textOverflow": "clip"
-      }
-    ]
+    }
   }
 }

@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
-"""Independent QA verification script for InvoiceFlow release gate."""
+"""Independent QA verification script for InvoiceFlow release gate (verify6)."""
 import json
-import os
 import re
-import sys
-import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE_URL = "http://localhost:3050"
-ROOT = Path("/home/hermes/invoiceflow-wt-verify5")
+BASE_URL = "http://localhost:3060"
+ROOT = Path("/home/hermes/invoiceflow-wt-verify6")
 QA_DIR = ROOT / "qa"
 SCREENS_DIR = QA_DIR / "screens"
 AXE_DIR = QA_DIR / "axe"
@@ -30,7 +27,7 @@ def classify_console_error(text: str) -> str:
     low = text.lower()
     if "_next/hmr" in low or "webpack-hmr" in low or "hot-reloader" in low:
         return "dev_hmr"
-    if "websocket" in low and ("3050" in low or "hmr" in low):
+    if "websocket" in low and ("3060" in low or "hmr" in low):
         return "dev_hmr"
     return "app"
 
@@ -59,8 +56,8 @@ def main() -> None:
         "detail_id": detail_id,
         "base_url": BASE_URL,
         "combinations": {},
-        "step2_dom_claims": {},
-        "step2b_defects": {},
+        "step2a_polish": {},
+        "step2c_design_claims": {},
     }
     extras = {}
 
@@ -98,11 +95,9 @@ def main() -> None:
                 page.goto(url, wait_until="networkidle", timeout=45000)
                 page.wait_for_timeout(2500)
 
-                # Screenshot
                 screen_path = SCREENS_DIR / f"{key}.png"
                 page.screenshot(path=str(screen_path), full_page=True)
 
-                # CSS token + overflow + generic DOM checks
                 dom_info = page.evaluate("""() => {
                     const docEl = document.documentElement;
                     const body = document.body;
@@ -112,7 +107,6 @@ def main() -> None:
                     const bodySW = body.scrollWidth;
                     const bodyCW = body.clientWidth;
 
-                    // Offending elements if overflow exists
                     const offenders = [];
                     if (docSW > docCW || bodySW > bodyCW) {
                         for (const el of document.querySelectorAll('*')) {
@@ -120,7 +114,7 @@ def main() -> None:
                             if (r.right > docCW + 0.5 || r.left < -0.5) {
                                 const chain = [];
                                 let cur = el;
-                                while (cur && chain.length < 5) {
+                                while (cur && chain.length < 6) {
                                     const cs = getComputedStyle(cur);
                                     chain.push({
                                         tag: cur.tagName.toLowerCase(),
@@ -141,7 +135,6 @@ def main() -> None:
                         }
                     }
 
-                    // role="region" scroll wrappers
                     const regions = Array.from(document.querySelectorAll('[role="region"]')).map((el) => {
                         const cs = getComputedStyle(el);
                         return {
@@ -156,14 +149,13 @@ def main() -> None:
                         };
                     });
 
-                    // Check text-overflow: ellipsis elements
                     const ellipsisEls = [];
                     for (const el of document.querySelectorAll('*')) {
                         const cs = getComputedStyle(el);
                         if (cs.textOverflow === 'ellipsis') {
                             const txt = (el.textContent || '').trim();
                             const clipped = el.scrollWidth > el.clientWidth + 0.5;
-                            if (txt && (clipped || txt.includes('_') || /intake|extract|validate|route|hold|rule|vendor|approval/i.test(txt))) {
+                            if (txt && (clipped || txt.includes('_'))) {
                                 ellipsisEls.push({
                                     tag: el.tagName.toLowerCase(),
                                     cls: typeof el.className === 'string' ? el.className : '',
@@ -176,7 +168,6 @@ def main() -> None:
                         }
                     }
 
-                    // Unread occurrences in visible body text
                     const bodyText = body.innerText || '';
                     const unreadMatches = [];
                     const re = /\\b\\w*unread\\w*(?:\\s+\\w+)?/gi;
@@ -190,35 +181,33 @@ def main() -> None:
                         });
                     }
 
-                    // Header nav overlap & strip separators
                     const header = document.querySelector('header');
                     let navOverlaps = [];
-                    let stripSeparators = [];
+                    let navItems = [];
                     if (header) {
-                        const navLinks = Array.from(header.querySelectorAll('a')).map((a) => {
+                        navItems = Array.from(header.querySelectorAll('a, button')).map((a) => {
                             const r = a.getBoundingClientRect();
-                            return { text: a.innerText.trim(), rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height } };
+                            return {
+                                tag: a.tagName.toLowerCase(),
+                                text: (a.innerText || '').trim().replace(/\\s+/g, ' '),
+                                rect: {
+                                    left: Math.round(r.left * 100) / 100,
+                                    top: Math.round(r.top * 100) / 100,
+                                    right: Math.round(r.right * 100) / 100,
+                                    bottom: Math.round(r.bottom * 100) / 100,
+                                    width: Math.round(r.width * 100) / 100,
+                                    height: Math.round(r.height * 100) / 100,
+                                }
+                            };
                         }).filter(x => x.rect.width > 0 && x.rect.height > 0);
-                        for (let i = 0; i < navLinks.length; i++) {
-                            for (let j = i + 1; j < navLinks.length; j++) {
-                                const a = navLinks[i].rect;
-                                const b = navLinks[j].rect;
+                        for (let i = 0; i < navItems.length; i++) {
+                            for (let j = i + 1; j < navItems.length; j++) {
+                                const a = navItems[i].rect;
+                                const b = navItems[j].rect;
                                 const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
                                 const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
                                 if (overlapX > 0.5 && overlapY > 0.5) {
-                                    navOverlaps.push({ a: navLinks[i], b: navLinks[j] });
-                                }
-                            }
-                        }
-                        const strip = header.querySelector('.shell-strip');
-                        if (strip) {
-                            for (const sp of strip.querySelectorAll('span')) {
-                                if (sp.textContent && sp.textContent.trim() === '·') {
-                                    const cs = getComputedStyle(sp);
-                                    stripSeparators.push({
-                                        text: sp.textContent.trim(),
-                                        display: cs.display,
-                                    });
+                                    navOverlaps.push({ a: navItems[i], b: navItems[j] });
                                 }
                             }
                         }
@@ -236,11 +225,10 @@ def main() -> None:
                         ellipsisEls,
                         unreadMatches,
                         navOverlaps,
-                        stripSeparators,
+                        navItemCount: navItems.length,
                     };
                 }""")
 
-                # Inject and run axe-core
                 page.evaluate(axe_source)
                 axe_res = page.evaluate("""async () => {
                     return await axe.run(document, {
@@ -258,8 +246,9 @@ def main() -> None:
                     violation_summary.append({
                         "id": v.get("id"),
                         "impact": imp,
+                        "description": v.get("description"),
                         "nodes": len(v.get("nodes", [])),
-                        "targets": [n.get("target") for n in v.get("nodes", [])[:5]],
+                        "targets": [n.get("target") for n in v.get("nodes", [])[:10]],
                     })
 
                 app_console_errs = [e for e in console_errors if e["classification"] == "app"]
@@ -280,7 +269,7 @@ def main() -> None:
                     "ellipsisEls": dom_info["ellipsisEls"],
                     "unreadMatches": dom_info["unreadMatches"],
                     "navOverlaps": dom_info["navOverlaps"],
-                    "stripSeparators": dom_info["stripSeparators"],
+                    "navItemCount": dom_info["navItemCount"],
                     "consoleErrors": console_errors,
                     "pageErrors": page_errors,
                     "appErrorCount": len(app_console_errs) + len(app_page_errs),
@@ -288,7 +277,6 @@ def main() -> None:
                     "axeViolations": violation_summary,
                 }
 
-                # Route-specific STEP 2 & STEP 2b measurements
                 if route_name == "home" and width == 1440:
                     home1440 = page.evaluate("""() => {
                         const rows = Array.from(document.querySelectorAll('table tbody tr'));
@@ -302,8 +290,8 @@ def main() -> None:
                         const moneyCells = [];
                         const vendorCells = [];
                         const confBars = [];
+                        const ruleCells = [];
                         const dispositionBadges = [];
-                        let newVendorRuleCheck = null;
 
                         for (const tr of rows) {
                             const tds = Array.from(tr.querySelectorAll('td'));
@@ -332,7 +320,6 @@ def main() -> None:
                             }
                             if (confIdx >= 0 && tds[confIdx]) {
                                 const td = tds[confIdx];
-                                // Find the bar track element (bg-ground or first span/div with width ~ 40px)
                                 const candidates = Array.from(td.querySelectorAll('span, div'));
                                 const track = candidates.find(el => {
                                     const r = el.getBoundingClientRect();
@@ -349,48 +336,47 @@ def main() -> None:
                             if (ruleIdx >= 0 && tds[ruleIdx]) {
                                 const td = tds[ruleIdx];
                                 const txt = td.innerText.trim();
-                                if (txt.includes('new_vendor_verification')) {
-                                    const tokenEl = td.querySelector('span, code') || td;
-                                    // Measure line breaks inside text node using Range
-                                    const lines = [];
-                                    const walker = document.createTreeWalker(tokenEl, NodeFilter.SHOW_TEXT);
-                                    let node;
-                                    let currentTop = null;
-                                    let currentLine = '';
-                                    while ((node = walker.nextNode())) {
-                                        const val = node.nodeValue || '';
-                                        for (let i = 0; i < val.length; i++) {
-                                            const range = document.createRange();
-                                            range.setStart(node, i);
-                                            range.setEnd(node, i + 1);
-                                            const rect = range.getBoundingClientRect();
-                                            if (currentTop === null || Math.abs(rect.top - currentTop) > 3) {
-                                                if (currentLine) lines.push(currentLine);
-                                                currentLine = val[i];
-                                                currentTop = rect.top;
-                                            } else {
-                                                currentLine += val[i];
-                                            }
+                                const tokenEl = td.querySelector('span, code') || td;
+                                const cs = getComputedStyle(tokenEl);
+                                const lines = [];
+                                const walker = document.createTreeWalker(tokenEl, NodeFilter.SHOW_TEXT);
+                                let node;
+                                let currentTop = null;
+                                let currentLine = '';
+                                while ((node = walker.nextNode())) {
+                                    const val = node.nodeValue || '';
+                                    for (let i = 0; i < val.length; i++) {
+                                        const range = document.createRange();
+                                        range.setStart(node, i);
+                                        range.setEnd(node, i + 1);
+                                        const rect = range.getBoundingClientRect();
+                                        if (currentTop === null || Math.abs(rect.top - currentTop) > 3) {
+                                            if (currentLine) lines.push(currentLine);
+                                            currentLine = val[i];
+                                            currentTop = rect.top;
+                                        } else {
+                                            currentLine += val[i];
                                         }
                                     }
-                                    if (currentLine) lines.push(currentLine);
-                                    newVendorRuleCheck = {
-                                        text: txt,
-                                        exactMatch: txt === 'new_vendor_verification',
-                                        tdScrollWidth: td.scrollWidth,
-                                        tdClientWidth: td.clientWidth,
-                                        elScrollWidth: tokenEl.scrollWidth,
-                                        elClientWidth: tokenEl.clientWidth,
-                                        lines,
-                                        breaksOnlyAtUnderscore: lines.length <= 1 || lines.slice(0, -1).every(l => l.endsWith('_')),
-                                    };
                                 }
+                                if (currentLine) lines.push(currentLine);
+                                ruleCells.push({
+                                    text: txt,
+                                    tdScrollWidth: td.scrollWidth,
+                                    tdClientWidth: td.clientWidth,
+                                    elScrollWidth: tokenEl.scrollWidth,
+                                    elClientWidth: tokenEl.clientWidth,
+                                    textOverflow: cs.textOverflow,
+                                    lines,
+                                    breaksOnlyAtUnderscore: lines.length <= 1 || lines.slice(0, -1).every(l => l.endsWith('_')),
+                                });
                             }
                             if (dispIdx >= 0 && tds[dispIdx]) {
                                 const td = tds[dispIdx];
                                 const tdRect = td.getBoundingClientRect();
                                 const tdCs = getComputedStyle(td);
                                 const cellContentRight = tdRect.right - parseFloat(tdCs.paddingRight || '0') - parseFloat(tdCs.borderRightWidth || '0');
+                                const cellContentLeft = tdRect.left + parseFloat(tdCs.paddingLeft || '0') + parseFloat(tdCs.borderLeftWidth || '0');
                                 const badge = td.querySelector('span');
                                 if (badge) {
                                     const br = badge.getBoundingClientRect();
@@ -398,18 +384,17 @@ def main() -> None:
                                         text: badge.innerText.trim(),
                                         badgeScrollWidth: badge.scrollWidth,
                                         badgeClientWidth: badge.clientWidth,
+                                        badgeLeft: Math.round(br.left * 100) / 100,
                                         badgeRight: Math.round(br.right * 100) / 100,
+                                        cellContentLeft: Math.round(cellContentLeft * 100) / 100,
                                         cellContentRight: Math.round(cellContentRight * 100) / 100,
-                                        fits: badge.scrollWidth <= badge.clientWidth + 0.5 && br.right <= cellContentRight + 0.5,
+                                        fits: badge.scrollWidth <= badge.clientWidth + 0.5 && br.right <= cellContentRight + 0.5 && br.left >= cellContentLeft - 0.5,
                                     });
                                 }
                             }
                         }
 
-                        // Register panel vs aside vertical extent
-                        const mainPanel = document.querySelector('main section, main > div > div > div:first-child') || document.querySelector('table')?.closest('div[class*="border"]');
                         const aside = document.querySelector('aside');
-                        // More reliably: find the parent grid of aside
                         let panelRect = null;
                         let asideRect = null;
                         if (aside && aside.parentElement) {
@@ -424,7 +409,6 @@ def main() -> None:
                             }
                         }
 
-                        // Row seals svg[role="img"] tabindex check
                         const rowSeals = Array.from(document.querySelectorAll('svg[role="img"]')).map(s => ({
                             ariaLabel: s.getAttribute('aria-label'),
                             tabindex: s.getAttribute('tabindex'),
@@ -436,7 +420,7 @@ def main() -> None:
                             moneyCells,
                             vendorCells,
                             confBars,
-                            newVendorRuleCheck,
+                            ruleCells,
                             dispositionBadges,
                             panelRect,
                             asideRect,
@@ -444,7 +428,7 @@ def main() -> None:
                             rowSealsWithTabindex: rowSeals.filter(s => s.tabindex !== null).length,
                         };
                     }""")
-                    metrics["step2_dom_claims"]["home_1440"] = home1440
+                    metrics["step2c_design_claims"]["home_1440"] = home1440
 
                 if route_name == "home" and width == 390:
                     home390 = page.evaluate("""() => {
@@ -461,7 +445,7 @@ def main() -> None:
                             details,
                         };
                     }""")
-                    metrics["step2_dom_claims"]["home_390"] = home390
+                    metrics["step2c_design_claims"]["home_390"] = home390
 
                 if route_name == "upload" and width == 1440:
                     upload1440 = page.evaluate("""() => {
@@ -474,13 +458,12 @@ def main() -> None:
                             visibleText: (drop.innerText || '').trim().slice(0, 200),
                         };
                     }""")
-                    metrics["step2_dom_claims"]["upload_1440"] = upload1440
+                    metrics["step2c_design_claims"]["upload_1440"] = upload1440
 
                 if route_name == "approvals" and width == 1440:
                     approvals1440 = page.evaluate("""() => {
                         const text = document.body.innerText || '';
                         const hasThresholdFigure = /Threshold figure/i.test(text);
-                        // Check repeated sentences in approval cards
                         const cards = Array.from(document.querySelectorAll('article, section, div[class*="border"]'));
                         const repeatedSentences = [];
                         for (const card of cards) {
@@ -496,7 +479,7 @@ def main() -> None:
                             repeatedSentences: Array.from(new Set(repeatedSentences)),
                         };
                     }""")
-                    metrics["step2_dom_claims"]["approvals_1440"] = approvals1440
+                    metrics["step2c_design_claims"]["approvals_1440"] = approvals1440
 
                 if route_name == "audit":
                     audit_info = page.evaluate("""() => {
@@ -505,63 +488,96 @@ def main() -> None:
                         if (sel) {
                             const r = sel.getBoundingClientRect();
                             const cs = getComputedStyle(sel);
+                            const selectedText = sel.options[sel.selectedIndex]?.text || '';
+                            const padLeft = parseFloat(cs.paddingLeft || '0');
+                            const padRight = parseFloat(cs.paddingRight || '0');
+                            const contentWidth = sel.clientWidth - padLeft - padRight;
+                            const canvas = document.createElement('canvas');
+                            const ctx = canvas.getContext('2d');
+                            ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+                            const measuredTextWidth = ctx.measureText(selectedText).width;
                             selectInfo = {
                                 width: Math.round(r.width * 100) / 100,
-                                height: Math.round(r.height * 100) / 100,
-                                paddingRight: cs.paddingRight,
-                                paddingRightPx: parseFloat(cs.paddingRight || '0'),
-                                selectedText: sel.options[sel.selectedIndex]?.text || '',
+                                clientWidth: sel.clientWidth,
+                                paddingLeftPx: padLeft,
+                                paddingRightPx: padRight,
+                                contentWidth: Math.round(contentWidth * 100) / 100,
+                                selectedText,
+                                selectedTextLength: selectedText.length,
+                                measuredTextWidth: Math.round(measuredTextWidth * 100) / 100,
+                                fitsContentBox: measuredTextWidth <= contentWidth + 0.5,
+                                allOptions: Array.from(sel.options).map(o => ({
+                                    text: o.text,
+                                    length: o.text.length,
+                                    width: Math.round(ctx.measureText(o.text).width * 100) / 100,
+                                    fits: ctx.measureText(o.text).width <= contentWidth + 0.5,
+                                })),
                             };
                         }
-                        // Timestamps check
                         const bodyText = document.body.innerText || '';
                         const amPmMatches = bodyText.match(/\\b\\d{1,2}:\\d{2}(?::\\d{2})?\\s*(?:AM|PM)\\b/gi) || [];
                         const hhmmssMatches = bodyText.match(/\\b(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\b/g) || [];
-
-                        // BarRow labels: grid with grid-cols-[minmax(120px,190px)_minmax(0,1fr)_auto]
-                        const barLabels = [];
-                        for (const row of document.querySelectorAll('div')) {
-                            if (typeof row.className === 'string' && row.className.includes('minmax(120px,190px)')) {
-                                const labelSpan = row.querySelector('span');
-                                if (labelSpan) {
-                                    const cs = getComputedStyle(labelSpan);
-                                    barLabels.push({
-                                        text: labelSpan.innerText.trim(),
-                                        scrollWidth: labelSpan.scrollWidth,
-                                        clientWidth: labelSpan.clientWidth,
-                                        textOverflow: cs.textOverflow,
-                                        clipped: labelSpan.scrollWidth > labelSpan.clientWidth + 0.5,
-                                    });
-                                }
-                            }
-                        }
                         return {
                             selectInfo,
                             amPmCount: amPmMatches.length,
+                            amPmSamples: amPmMatches.slice(0, 5),
                             hhmmssSample: hhmmssMatches.slice(0, 5),
                             hhmmssCount: hhmmssMatches.length,
-                            barLabels,
                         };
                     }""")
                     extras[f"audit_{width}"] = audit_info
+                    if width == 390:
+                        metrics["step2a_polish"]["2_audit_select_390"] = audit_info["selectInfo"]
 
                 if route_name == "invoice-detail":
                     detail_info = page.evaluate("""() => {
-                        const ths = Array.from(document.querySelectorAll('th'));
-                        const reasoningTh = ths.find(th => /REASONING/i.test(th.innerText || ''));
-                        const reasoningWidth = reasoningTh ? Math.round(reasoningTh.getBoundingClientRect().width * 100) / 100 : null;
+                        // STEP 2a item 1: CONTROLLING DECISION block
+                        const blocks = Array.from(document.querySelectorAll('section, div')).filter(el => {
+                            const t = el.innerText || '';
+                            return t.includes('CONTROLLING DECISION') && t.length < 1500;
+                        });
+                        // Pick innermost container that has CONTROLLING DECISION
+                        blocks.sort((a, b) => (a.innerText || '').length - (b.innerText || '').length);
+                        const controllingBlock = blocks[0] || null;
+                        const controllingText = controllingBlock ? controllingBlock.innerText.trim() : '';
+                        const manualVerifMatches = controllingText.match(/manual verification/gi) || [];
 
-                        // Decision-lines region (scrollable vertically)
-                        const regions = Array.from(document.querySelectorAll('[role="region"]'));
-                        const decisionRegion = regions.find(r => /decision|log|lines/i.test(r.getAttribute('aria-label') || '') || r.scrollHeight > r.clientHeight);
-                        const decisionScroll = decisionRegion ? {
-                            ariaLabel: decisionRegion.getAttribute('aria-label'),
-                            scrollHeight: decisionRegion.scrollHeight,
-                            clientHeight: decisionRegion.clientHeight,
-                            scrollable: decisionRegion.scrollHeight > decisionRegion.clientHeight,
-                        } : null;
+                        // STEP 2a item 3: two-column alignment at 1440 (left OCR / column vs right Confirmation slip)
+                        const headings = Array.from(document.querySelectorAll('h2, h3, [class*="font-serif"]'));
+                        const findPanelByTitle = (re) => {
+                            const h = headings.find(el => re.test((el.innerText || '').trim()));
+                            if (!h) return null;
+                            let cur = h.parentElement;
+                            while (cur && cur.tagName !== 'BODY') {
+                                const cls = typeof cur.className === 'string' ? cur.className : '';
+                                if (cls.includes('bg-paper') || cur.tagName === 'SECTION') {
+                                    const r = cur.getBoundingClientRect();
+                                    return {
+                                        title: h.innerText.trim(),
+                                        top: Math.round(r.top * 100) / 100,
+                                        bottom: Math.round(r.bottom * 100) / 100,
+                                        height: Math.round(r.height * 100) / 100,
+                                    };
+                                }
+                                cur = cur.parentElement;
+                            }
+                            return null;
+                        };
+                        const ocrPanel = findPanelByTitle(/^Source text/i);
+                        const slipPanel = findPanelByTitle(/^Confirmation slip/i);
+                        const gridContainer = Array.from(document.querySelectorAll('div')).find(d =>
+                            typeof d.className === 'string' && d.className.includes('lg:grid-cols-12')
+                        );
+                        let leftColRect = null;
+                        let rightColRect = null;
+                        if (gridContainer && gridContainer.children.length >= 2) {
+                            const lr = gridContainer.children[0].getBoundingClientRect();
+                            const rr = gridContainer.children[1].getBoundingClientRect();
+                            leftColRect = { top: Math.round(lr.top*100)/100, bottom: Math.round(lr.bottom*100)/100, height: Math.round(lr.height*100)/100 };
+                            rightColRect = { top: Math.round(rr.top*100)/100, bottom: Math.round(rr.bottom*100)/100, height: Math.round(rr.height*100)/100 };
+                        }
 
-                        // svg[role="img"] focus check
+                        // STEP 2c: svg[role="img"] focus check
                         const svgs = Array.from(document.querySelectorAll('svg[role="img"]'));
                         const focusableSvgs = svgs.filter(s => s.getAttribute('tabindex') === '0');
                         let heroFocus = null;
@@ -575,51 +591,52 @@ def main() -> None:
                                 activeIsHero,
                                 outlineStyle: cs.outlineStyle,
                                 outlineWidth: cs.outlineWidth,
+                                outlineWidthPx: parseFloat(cs.outlineWidth || '0'),
                                 outlineColor: cs.outlineColor,
                             };
                         }
 
-                        // EncodedLine rule checks
-                        const encodedLines = Array.from(document.querySelectorAll('div, p, span, dl, dd')).filter(el => {
-                            const t = (el.innerText || '').trim();
-                            return t.startsWith('RULE') && t.includes('_');
-                        }).slice(0, 10).map(el => ({
-                            text: el.innerText.trim().replace(/\\s+/g, ' '),
-                            scrollWidth: el.scrollWidth,
-                            clientWidth: el.clientWidth,
-                            textOverflow: getComputedStyle(el).textOverflow,
-                        }));
-
                         return {
-                            reasoningWidth,
-                            decisionScroll,
+                            controllingDecisionText: controllingText,
+                            manualVerificationOccurrences: manualVerifMatches.length,
+                            ocrPanel,
+                            slipPanel,
+                            leftColRect,
+                            rightColRect,
                             totalSvgImgs: svgs.length,
                             focusableSvgCount: focusableSvgs.length,
                             heroFocus,
-                            encodedLines,
                         };
                     }""")
                     extras[f"detail_{width}"] = detail_info
+                    if width == 1440:
+                        metrics["step2a_polish"]["1_controlling_decision_1440"] = {
+                            "text": detail_info["controllingDecisionText"],
+                            "manualVerificationOccurrences": detail_info["manualVerificationOccurrences"],
+                        }
+                        left_b = detail_info["ocrPanel"]["bottom"] if detail_info["ocrPanel"] else None
+                        right_b = detail_info["slipPanel"]["bottom"] if detail_info["slipPanel"] else None
+                        col_left_b = detail_info["leftColRect"]["bottom"] if detail_info["leftColRect"] else None
+                        col_right_b = detail_info["rightColRect"]["bottom"] if detail_info["rightColRect"] else None
+                        metrics["step2a_polish"]["3_detail_two_col_1440"] = {
+                            "ocrPanel": detail_info["ocrPanel"],
+                            "slipPanel": detail_info["slipPanel"],
+                            "panelBottomDiffPx": round(abs(left_b - right_b), 2) if (left_b is not None and right_b is not None) else None,
+                            "leftColRect": detail_info["leftColRect"],
+                            "rightColRect": detail_info["rightColRect"],
+                            "colBottomDiffPx": round(abs(col_left_b - col_right_b), 2) if (col_left_b is not None and col_right_b is not None) else None,
+                        }
+                        metrics["step2c_design_claims"]["detail_seal_1440"] = {
+                            "totalSvgImgs": detail_info["totalSvgImgs"],
+                            "focusableSvgCount": detail_info["focusableSvgCount"],
+                            "heroFocus": detail_info["heroFocus"],
+                        }
 
                 context.close()
 
-        # STEP 2c: LIVE INTAKE STREAM on /upload at 1440
+        # STEP 2b: LIVE INTAKE STREAM on /upload at 1440
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         page = ctx.new_page()
-        page.add_init_script("""
-            window.__qaSseEvents = [];
-            window.__qaEsUrls = [];
-            const origAdd = EventSource.prototype.addEventListener;
-            EventSource.prototype.addEventListener = function(type, listener, options) {
-                if (type === "agent_event") {
-                    window.__qaEsUrls.push(this.url);
-                    origAdd.call(this, type, (ev) => {
-                        window.__qaSseEvents.push({ url: this.url, data: ev.data, ts: Date.now() });
-                    }, options);
-                }
-                return origAdd.call(this, type, listener, options);
-            };
-        """)
         stream_console_errors = []
         stream_page_errors = []
 
@@ -647,34 +664,16 @@ def main() -> None:
         intake_btn = page.locator("button", has_text=re.compile("intake", re.I)).first
         intake_btn.click()
 
-        # Wait at least 15 seconds after click to collect full stream and any delayed console errors
         page.wait_for_timeout(15000)
-
         page.screenshot(path=str(SCREENS_DIR / "upload-confirmation-1440.png"), full_page=True)
 
         stream_dom = page.evaluate("""() => {
             const lis = Array.from(document.querySelectorAll('[role="log"] li')).map(li => li.innerText.trim().replace(/\\s+/g, ' '));
             const unique = Array.from(new Set(lis));
-            const wireEvents = window.__qaSseEvents || [];
-            // Also check ConfirmationSlip EncodedLine after upload
-            const encodedLines = Array.from(document.querySelectorAll('div, p, span')).filter(el => {
-                const t = (el.innerText || '').trim();
-                return t.startsWith('RULE') && t.includes('_');
-            }).slice(0, 6).map(el => ({
-                text: el.innerText.trim().replace(/\\s+/g, ' '),
-                scrollWidth: el.scrollWidth,
-                clientWidth: el.clientWidth,
-                textOverflow: getComputedStyle(el).textOverflow,
-            }));
             return {
                 rows: lis,
                 row_count: lis.length,
                 unique_rows: unique.length,
-                wire_sse_events_count: wireEvents.length,
-                wire_sse_events: wireEvents.map(e => {
-                    try { return JSON.parse(e.data); } catch { return e.data; }
-                }),
-                encodedLines,
             };
         }""")
 
@@ -686,76 +685,36 @@ def main() -> None:
             "rows": stream_dom["rows"],
             "row_count": stream_dom["row_count"],
             "unique_rows": stream_dom["unique_rows"],
-            "wire_sse_events_count": stream_dom["wire_sse_events_count"],
-            "wire_sse_events": stream_dom["wire_sse_events"],
-            "encodedLines": stream_dom["encodedLines"],
         }
         (QA_DIR / "stream.json").write_text(json.dumps(stream_out, indent=2))
         ctx.close()
         browser.close()
 
-    # Check docs/ACCURACY_REPORT.md line for 63/63
-    acc_text = (ROOT / "docs/ACCURACY_REPORT.md").read_text()
-    acc_has_63 = "63/63" in acc_text
-    acc_has_64 = "64/64" in acc_text or "64 steps" in acc_text
-
-    # Summarize STEP 2b checks into metrics["step2b_defects"]
-    h1440 = metrics["step2_dom_claims"].get("home_1440", {})
+    # Roll up region, unread, audit timestamps across combinations
+    all_regions = {}
     all_unread = []
-    all_ellipsis_clipped = []
-    all_390_seps = []
     for k, v in metrics["combinations"].items():
+        all_regions[k] = v["regions"]
         for u in v["unreadMatches"]:
             all_unread.append({"combo": k, **u})
-        for el in v["ellipsisEls"]:
-            if el["clipped"] or "_" in el["text"]:
-                all_ellipsis_clipped.append({"combo": k, **el})
-        if k.endswith("-390"):
-            all_390_seps.append({"combo": k, "seps": v["stripSeparators"]})
-
-    metrics["step2b_defects"] = {
-        "1_rule_token_register": h1440.get("newVendorRuleCheck"),
-        "2_disposition_badges": h1440.get("dispositionBadges"),
-        "3_encoded_lines_detail_and_upload": {
-            "detail_1440": extras.get("detail_1440", {}).get("encodedLines"),
-            "upload_confirmation_1440": stream_out.get("encodedLines"),
-        },
-        "4_hero_seal_focus_vs_row_seals": {
-            "detail_1440": {
-                "totalSvgImgs": extras.get("detail_1440", {}).get("totalSvgImgs"),
-                "focusableSvgCount": extras.get("detail_1440", {}).get("focusableSvgCount"),
-                "heroFocus": extras.get("detail_1440", {}).get("heroFocus"),
-            },
-            "home_1440_row_seals_with_tabindex": h1440.get("rowSealsWithTabindex"),
-            "home_1440_row_seals_total": h1440.get("rowSealsTotal"),
-        },
-        "5_and_8_unread_occurrences": {
-            "matches": all_unread,
-            "all_exact_unread_document": all(m["match"] == "Unread document" for m in all_unread),
-        },
-        "6_and_10_audit_select_390": extras.get("audit_390", {}).get("selectInfo"),
-        "7_accuracy_report_63_63": {
-            "has_63_63": acc_has_63,
-            "has_64": acc_has_64,
-        },
-        "9_ellipsis_rule_or_stage": all_ellipsis_clipped,
-        "11_header_strip_separators_390": all_390_seps,
-        "12_audit_barrow_labels": {
-            w: extras.get(f"audit_{w}", {}).get("barLabels")
-            for w in (390, 834, 1440)
-        },
-        "13_live_stream_upload": {
-            "app_console_errors_count": len(stream_out["app_console_errors"]),
-            "duplicate_key_errors_count": len(stream_out["duplicate_key_errors"]),
-            "row_count": stream_out["row_count"],
-            "unique_rows": stream_out["unique_rows"],
-            "wire_sse_events_count": stream_out["wire_sse_events_count"],
-        },
+    metrics["step2c_design_claims"]["regions_by_combo"] = all_regions
+    metrics["step2c_design_claims"]["unread_occurrences"] = {
+        "matches": all_unread,
+        "count": len(all_unread),
+        "all_exact_unread_document": all(m["match"] == "Unread document" for m in all_unread),
+    }
+    metrics["step2c_design_claims"]["audit_timestamps"] = {
+        w: {
+            "amPmCount": extras.get(f"audit_{w}", {}).get("amPmCount"),
+            "hhmmssCount": extras.get(f"audit_{w}", {}).get("hhmmssCount"),
+            "hhmmssSample": extras.get(f"audit_{w}", {}).get("hhmmssSample"),
+        }
+        for w in (390, 834, 1440)
     }
 
     (QA_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2))
     (QA_DIR / "extras.json").write_text(json.dumps(extras, indent=2))
-    print("QA script completed successfully.")
+    print("verify_gate.py finished cleanly.")
 
 
 if __name__ == "__main__":

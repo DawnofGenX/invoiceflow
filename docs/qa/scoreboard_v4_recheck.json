@@ -1,16 +1,16 @@
 {
- "raw": "backend/demo-data/accuracy/raw_after.json",
- "generated_at": "2026-12-02T09:17:33",
+ "raw": "backend/demo-data/accuracy/raw_v4.json",
+ "generated_at": "2026-12-02T14:44:58",
  "meta": {
-  "started_at": "2026-12-02T04:45:14+00:00",
-  "base_url": "http://127.0.0.1:8016",
+  "started_at": "2026-12-02T14:20:38+00:00",
+  "base_url": "http://127.0.0.1:8051",
   "corpus": "invoiceflow-accuracy",
   "corpus_version": 1,
   "database": "fresh DB + POST /api/seed/ (3 POs, 3 prior invoices)",
   "model": "backend default",
   "llm_stub": null,
   "planned": 40,
-  "finished_at": "2026-12-02T04:52:28+00:00"
+  "finished_at": "2026-12-02T14:27:49+00:00"
  },
  "records": 40,
  "decision": {
