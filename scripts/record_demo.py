@@ -32,11 +32,15 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
 
 from playwright.async_api import Page, async_playwright
+
+# Set from --nar-dir: lets a recorded hold match its narration length.
+NAR_DIR: str | None = None
 
 VIEW_W, VIEW_H = 1920, 1080
 
@@ -110,10 +114,14 @@ CAMERA_HEADER_GAP = 16  # px between the sticky nav and the framed block
 # The live-run panel: the section whose .micro label says "live run".
 LIVE_RUN_FINDER = """
 () => {
-  const needle = 'live pipeline stream'.toLowerCase();
-  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+  // AgentStream prints into a PaperPanel whose log region carries a stable
+  // aria-label (frontend/components/AgentStream.tsx:121).
+  const log = document.querySelector('[aria-label="Agent decisions as they are made"]');
+  if (log) return log.closest('.paper-panel') || log;
+  const needle = 'agent decisions as they are made';
+  const hit = [...document.querySelectorAll('.micro, h2, h3')].find(e =>
     (e.innerText || '').trim().toLowerCase().includes(needle));
-  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
+  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || null) : null;
 }
 """
 
@@ -125,10 +133,39 @@ LIVE_RUN_FINDER = """
 #    lines" and the lines live in the <ol> inside the same <section>.
 RECORD_LINES_FINDER = """
 () => {
-  const needle = 'decision lines'.toLowerCase();
-  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+  // The printed decision lines sit in a keyboard-scrollable region whose
+  // aria-label is stable (frontend/components/ConfirmationSlip.tsx:215).
+  // Falling back to the eyebrow label and then to its panel keeps the camera
+  // alive if the copy changes.
+  const region = document.querySelector('[aria-label^="Decision lines"]');
+  if (region) return region;
+  const needle = 'decision lines';
+  const hit = [...document.querySelectorAll('.micro, h2, h3')].find(e =>
     (e.innerText || '').trim().toLowerCase().includes(needle));
-  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
+  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || null) : null;
+}
+"""
+
+# The row inside the decision lines that carries the duplicate verdict. The
+# region scrolls vertically (max-height 420px), so framing the region alone
+# leaves the deciding row below its fold; this finder scrolls the region to the
+# row first and then hands the region to the camera for context.
+DUPLICATE_RULE_FINDER = """
+() => {
+  const region = document.querySelector('[aria-label^="Decision lines"]');
+  if (!region) return null;
+  const rows = [...region.querySelectorAll('li, div')]
+    .filter(e => (e.innerText || '').toLowerCase().includes('duplicate_detected'));
+  if (!rows.length) return region;
+  // deepest match = the row itself, not an ancestor that happens to contain it
+  const row = rows.sort((a, b) => a.getBoundingClientRect().height -
+                                  b.getBoundingClientRect().height)[0];
+  const rr = row.getBoundingClientRect();
+  const gr = region.getBoundingClientRect();
+  if (rr.top < gr.top + 8 || rr.bottom > gr.bottom - 8) {
+    region.scrollTop += (rr.top - gr.top) - (gr.height - rr.height) / 2;
+  }
+  return region;
 }
 """
 
@@ -138,10 +175,13 @@ RECORD_LINES_FINDER = """
 #     purchase-order match state of every extracted line.
 LINE_ITEMS_FINDER = """
 () => {
-  const needle = 'line items'.toLowerCase();
-  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+  // Stable anchor: the table's scroll wrapper (frontend/components/InvoiceDetail.tsx:464).
+  const region = document.querySelector('[aria-label^="Line items"]');
+  if (region) return region.closest('.paper-panel') || region;
+  const needle = 'line items';
+  const hit = [...document.querySelectorAll('.micro, h2, h3')].find(e =>
     (e.innerText || '').trim().toLowerCase().includes(needle));
-  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
+  return hit ? (hit.closest('.paper-panel') || hit.closest('section') || null) : null;
 }
 """
 
@@ -150,7 +190,7 @@ LINE_ITEMS_FINDER = """
 HELD_CARD_FINDER = """
 () => {
   const needle = 'routing rule & reason'.toLowerCase();
-  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+  const hit = [...document.querySelectorAll('.micro, h2, h3')].find(e =>
     (e.innerText || '').trim().toLowerCase().includes(needle));
   return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
 }
@@ -161,7 +201,7 @@ HELD_CARD_FINDER = """
 AUDIT_KPI_FINDER = """
 () => {
   const needle = 'total decisions'.toLowerCase();
-  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+  const hit = [...document.querySelectorAll('.micro, h2, h3')].find(e =>
     (e.innerText || '').trim().toLowerCase().includes(needle));
   return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
 }
@@ -172,7 +212,7 @@ AUDIT_KPI_FINDER = """
 AUDIT_RECENT_FINDER = """
 () => {
   const needle = 'recent decisions'.toLowerCase();
-  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+  const hit = [...document.querySelectorAll('.micro, h2, h3')].find(e =>
     (e.innerText || '').trim().toLowerCase().includes(needle));
   return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
 }
@@ -182,7 +222,7 @@ AUDIT_RECENT_FINDER = """
 AUDIT_RULES_FINDER = """
 () => {
   const needle = 'rules that fired'.toLowerCase();
-  const hit = [...document.querySelectorAll('.micro, h2, h3, p, span, div')].find(e =>
+  const hit = [...document.querySelectorAll('.micro, h2, h3')].find(e =>
     (e.innerText || '').trim().toLowerCase().includes(needle));
   return hit ? (hit.closest('.paper-panel') || hit.closest('section') || hit.parentElement) : null;
 }
@@ -328,8 +368,10 @@ async ([zoom, finderSrc, block, gap]) => {
   await new Promise(r => setTimeout(r, 700));
   const nav = document.querySelector('header');
   const navH = nav ? nav.getBoundingClientRect().height : 0;
-  const desired = navH + gap;
   const r0 = finder().getBoundingClientRect();
+  // Centre in the space below the sticky navbar: a top-pinned panel can end up
+  // half-hidden under the header when the page cannot scroll any further.
+  const desired = navH + Math.max(gap, (window.innerHeight - navH - gap - r0.height) / 2);
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
   const target = Math.max(0, Math.min(window.scrollY + (r0.top - desired) / z, maxScroll));
   window.scrollTo({top: target, behavior: 'smooth'});
@@ -457,6 +499,66 @@ async def _push(page: Page, finder: str, block: str, zoom: float | None) -> dict
     log(f"camera: zoom={out.get('zoom')} target={out['width']}x{out['height']} "
         f"at y={out['top']}..{out['bottom']} nav={out.get('navH')} "
         f"resid={out.get('residual')}")
+    return out
+
+
+# Slow push while the narration talks. A static frame for five seconds reads
+# as a hung page in a demo video (and fails a freeze check), so every hold is
+# a slow 5 % push on the framed block instead of a still.
+#
+# The push is a compositor transform on <body>, NOT a CSS zoom: zoom reflows
+# the layout and can cross a breakpoint mid-shot (the 1056 px column cap means
+# a 1.9 zoom at 1440 CSS px would drop the app into its mobile layout), while
+# a transform scales the painted frame and leaves every breakpoint alone.
+CAMERA_DRIFT_JS = """
+async ([ms, factor]) => {
+  const body = document.body;
+  const prev = body.style.transform || '';
+  const prevOrigin = body.style.transformOrigin || '';
+  body.style.transformOrigin = '50% 42%';
+  const t0 = performance.now();
+  await new Promise(resolve => {
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / ms);
+      const eased = 1 - Math.pow(1 - k, 2);
+      body.style.transform = `scale(${1 + (factor - 1) * eased})`;
+      if (k < 1) requestAnimationFrame(step); else resolve();
+    };
+    requestAnimationFrame(step);
+  });
+  return {scale: 1 + (factor - 1)};
+}
+"""
+
+
+def nar_seconds(name: str, default: float = 6.0) -> float:
+    """Narration length for a scene, so the recorded hold matches the voice-over."""
+    if NAR_DIR is None:
+        return default
+    f = Path(NAR_DIR) / f"{name}.mp3"
+    if not f.exists():
+        return default
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "csv=p=0", str(f)],
+            capture_output=True, text=True, timeout=30)
+        return float(out.stdout.strip())
+    except Exception:  # noqa: BLE001
+        return default
+
+
+async def drift_hold(page: Page, name: str, lead: float = 2.0,
+                     factor: float = 1.05) -> dict | None:
+    """Hold the camera with a slow push sized to that scene's narration."""
+    ms = max(1500, int((nar_seconds(name) - lead) * 1000))
+    try:
+        out = await page.evaluate(CAMERA_DRIFT_JS, [ms, factor])
+    except Exception as exc:  # noqa: BLE001 - never kill a scene
+        log(f"drift failed: {type(exc).__name__}: {exc}")
+        await page.wait_for_timeout(ms)
+        return None
+    log(f"drift {ms}ms on '{name}' -> scale {out.get('scale'):.3f}")
     return out
 
 
@@ -607,7 +709,7 @@ async def scene_register(runner: SceneRunner, page: Page) -> dict:
     """The register: every invoice, its disposition, its confidence."""
     await goto(page, runner.base, "/")
     await scroll_steps(page, [0, 260, 520, 380], ms=1100)
-    await settle(page, 1600)
+    await drift_hold(page, "register", lead=4.0)
     await shot(page, runner.out / "shots", "register")
     body = await page.inner_text("body")
     return {"title": await page.title(), "amounts_seen": re.findall(r"\$[\d,]+(?:\.\d\d)?", body)[:8]}
@@ -627,7 +729,7 @@ async def scene_settle(runner: SceneRunner, page: Page) -> dict:
     # Push the camera in so the reasoning is readable at video scale, then
     # hold on the panel while the narration talks about it.
     framing = await push_in(page)
-    await settle(page, 1600)
+    await drift_hold(page, "settle")
     await shot(page, runner.out / "shots", "settle_stream")
     # Record links carry no label text on the Security-Print UI: select by href.
     link = page.locator('a[href^="/invoices/"]').first
@@ -647,7 +749,7 @@ async def scene_record(runner: SceneRunner, page: Page) -> dict:
     audit = await read_record_audit(page)
     # Frame the printed decision lines: those are the claim of the product.
     framing = await push_in_finder(page, RECORD_LINES_FINDER)
-    await settle(page, 1800)
+    await drift_hold(page, "record")
     await shot(page, runner.out / "shots", "settle_record")
     return {"record_path": path, "audit_lines": audit, "framing": framing}
 
@@ -664,7 +766,7 @@ async def scene_lines(runner: SceneRunner, page: Page) -> dict:
     await goto(page, runner.base, path)
     await settle(page, 1500)
     framing = await push_in_finder(page, LINE_ITEMS_FINDER)
-    await settle(page, 1800)
+    await drift_hold(page, "lines")
     await shot(page, runner.out / "shots", "lines_table")
     match_cells = await page.evaluate(
         """() => [...document.querySelectorAll('table tbody tr')]
@@ -689,8 +791,8 @@ async def scene_duplicate(runner: SceneRunner, page: Page) -> dict:
     await page.wait_for_load_state("domcontentloaded")
     await settle(page, 2000)
     audit = await read_record_audit(page)
-    framing = await push_in_finder(page, RECORD_LINES_FINDER)
-    await settle(page, 1800)
+    framing = await push_in_finder(page, DUPLICATE_RULE_FINDER)
+    await drift_hold(page, "duplicate")
     await shot(page, runner.out / "shots", "duplicate_record")
     runner.state["last_invoice_path"] = href
     return {"sample": sample.name, "stream_lines": lines, "record_path": href,
@@ -708,7 +810,7 @@ async def scene_hold(runner: SceneRunner, page: Page) -> dict:
     lines = await wait_stream_complete(page)
     await settle(page, 1500)
     framing = await push_in(page)
-    await settle(page, 1600)
+    await drift_hold(page, "hold")
     await shot(page, runner.out / "shots", "hold_stream")
     return {"sample": sample.name, "stream_lines": lines, "framing": framing}
 
@@ -718,7 +820,7 @@ async def scene_held(runner: SceneRunner, page: Page) -> dict:
     await goto(page, runner.base, "/approvals")
     await settle(page, 1200)
     framing = await push_in_finder(page, HELD_CARD_FINDER)
-    await settle(page, 1800)
+    await drift_hold(page, "held")
     await shot(page, runner.out / "shots", "held")
     return {"head": (await page.inner_text("body"))[:500], "framing": framing}
 
@@ -733,7 +835,7 @@ async def scene_evidence(runner: SceneRunner, page: Page) -> dict:
     await settle(page, 1000)
     await shot(page, runner.out / "shots", "evidence_top")
     kpi = await push_in_finder(page, AUDIT_KPI_FINDER)
-    await settle(page, 1600)
+    await drift_hold(page, "evidence")
     await shot(page, runner.out / "shots", "evidence")
     return {"chars": len(await page.inner_text("body")), "framing": kpi}
 
@@ -751,6 +853,8 @@ SCENES = {
 
 
 async def main_async(args: argparse.Namespace) -> int:
+    global NAR_DIR
+    NAR_DIR = args.nar_dir
     out = Path(args.out).resolve()
     if out.exists() and args.clean:
         # only remove previous recordings: cards/ and nar/ are produced by the
@@ -810,6 +914,8 @@ def main() -> int:
     ap.add_argument("--scenario", default="full", help="full or comma-separated scene names")
     ap.add_argument("--headless", action="store_true", default=True)
     ap.add_argument("--headed", dest="headless", action="store_false")
+    ap.add_argument("--nar-dir", default=None,
+                    help="directory of <scene>.mp3 narration, used to size camera holds")
     ap.add_argument("--clean", action="store_true", default=True)
     ap.add_argument("--no-clean", dest="clean", action="store_false")
     return asyncio.run(main_async(ap.parse_args()))

@@ -33,7 +33,7 @@ from dead_air import leading_dead_air  # noqa: E402  (local module, needs the pa
 FPS = 25
 FADE = 0.3
 TAIL_KEEP_SLACK = 2.0  # scenes longer than narration + this get their idle head cut
-TAIL_KEEP_PAD = 1.0    # seconds of picture kept after the narration ends
+TAIL_KEEP_PAD = 0.35    # seconds of picture kept after the narration ends
 BG = "0xf2f2ea"
 
 # The running order of the demo: the argument, then the proof.
@@ -156,11 +156,24 @@ def main() -> int:
             # PTS 1.16s and leave a 1.16s hole in the concat. setpts re-bases it.
             v += (f"trim=start_frame={seg['trim_frames']},"
                   f"setpts=PTS-STARTPTS,")
-        v += (
-            f"scale=1920:1080:force_original_aspect_ratio=decrease,"
-            f"pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color={BG},"
-            f"setsar=1,fps={FPS},format=yuv420p"
-        )
+        if seg["kind"] == "card":
+            # A still card held for ten seconds reads as a hung video. Render it
+            # at 2x and push in slowly: the zoom is computed on 3840x2160 and
+            # emitted at 1920x1080, so the type stays crisp.
+            v += (
+                f"scale=3840:2160:force_original_aspect_ratio=increase,"
+                f"crop=3840:2160,"
+                f"zoompan=z='min(1+0.004*time,1.08)':"
+                f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+                f"d=1:s=1920x1080:fps={FPS},"
+                f"setsar=1,format=yuv420p"
+            )
+        else:
+            v += (
+                f"scale=1920:1080:force_original_aspect_ratio=decrease,"
+                f"pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color={BG},"
+                f"setsar=1,fps={FPS},format=yuv420p"
+            )
         if seg["hold"] > 0:
             v += f",tpad=stop_mode=clone:stop_duration={seg['hold']:.3f}"
         v += (
