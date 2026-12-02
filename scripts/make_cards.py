@@ -56,7 +56,7 @@ body {
   position: relative; height: 100%;
   background: {paper};
   border: 1px solid {rule};
-  padding: 62px 76px 54px;
+  padding: 62px 76px 118px;
   display: flex; flex-direction: column;
   overflow: hidden;
 }
