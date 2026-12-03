@@ -52,6 +52,17 @@ def _ensure_rules(db: Session) -> list[ApprovalRule]:
     return rules
 
 
+def match_rule(db: Session, amount: Decimal) -> ApprovalRule:
+    """Return the first approval rule matching `amount` in priority order."""
+    rules = _ensure_rules(db)
+    for rule in rules:
+        mn = Decimal(str(rule.min_amount))
+        mx = None if rule.max_amount is None else Decimal(str(rule.max_amount))
+        if amount >= mn and (mx is None or amount <= mx):
+            return rule
+    return rules[-1]
+
+
 def run(state: dict, db: Session) -> dict:
     invoice_id = state["invoice_id"]
     invoice = db.get(Invoice, invoice_id)
@@ -97,16 +108,7 @@ def run(state: dict, db: Session) -> dict:
             output_data={"decision": "routed", "approver_role": "manager"},
         )
     else:
-        rules = _ensure_rules(db)
-        matched = None
-        for rule in rules:
-            mn = Decimal(str(rule.min_amount))
-            mx = None if rule.max_amount is None else Decimal(str(rule.max_amount))
-            if amount >= mn and (mx is None or amount <= mx):
-                matched = rule
-                break
-        if matched is None:
-            matched = rules[-1]
+        matched = match_rule(db, amount)
 
         if matched.approver_role == "auto":
             decision = {
