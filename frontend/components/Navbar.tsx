@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Guilloche } from "@/components/Guilloche";
 import { api, type DashboardStats } from "@/lib/api";
 import { logout, useSession } from "@/lib/auth";
@@ -35,6 +35,13 @@ export default function Navbar() {
   const { status, user } = useSession();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  // The dev prerender can hand back a shell for a different route, so the active
+  // marker is applied after mount instead of during hydration.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const isAuthenticated = status === "authenticated";
 
@@ -140,7 +147,7 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  aria-current={active ? "page" : undefined}
+                  aria-current={mounted && active ? "page" : undefined}
                   className={`inline-flex min-h-[32px] items-center px-1 font-ui text-[13.5px] font-medium whitespace-nowrap transition-opacity duration-150 ${
                     active
                       ? "text-structure-ink underline decoration-structure-ink decoration-2 underline-offset-4"

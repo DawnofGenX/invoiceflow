@@ -13,6 +13,12 @@ from app.services.payment import schedule_mock_payment
 router = APIRouter()
 
 
+# Alias without the trailing slash: dev reverse proxies normalise it away.
+@router.get(
+    "",
+    response_model=list[ApprovalRequestOut],
+    dependencies=[Depends(require_level(0))],
+)
 @router.get(
     "/",
     response_model=list[ApprovalRequestOut],

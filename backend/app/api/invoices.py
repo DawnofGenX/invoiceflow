@@ -171,6 +171,12 @@ async def upload_batch(
     )
 
 
+# Alias without the trailing slash: dev reverse proxies normalise it away.
+@router.get(
+    "",
+    response_model=list[InvoiceSummary],
+    dependencies=[Depends(require_level(0))],
+)
 @router.get(
     "/",
     response_model=list[InvoiceSummary],

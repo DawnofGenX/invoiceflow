@@ -96,6 +96,8 @@ def seed_demo_data(db: Session) -> dict:
     return {"seeded": True, "purchase_orders": 3, "prior_invoices": 3}
 
 
+# Alias without the trailing slash: dev reverse proxies normalise it away.
+@router.post("", dependencies=[Depends(require_level(2))])
 @router.post("/", dependencies=[Depends(require_level(2))])
 def seed(db: Session = Depends(get_db)) -> dict:
     return seed_demo_data(db)

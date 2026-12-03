@@ -194,9 +194,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers,
   });
   if (res.status === 401) {
+    const hadToken = Boolean(auth.Authorization);
     clearToken();
     notifyAuthChanged(null);
-    if (typeof window !== "undefined") {
+    if (hadToken && typeof window !== "undefined") {
       const { pathname, search } = window.location;
       if (!pathname.startsWith("/login")) {
         const next = `${pathname}${search}` || "/";

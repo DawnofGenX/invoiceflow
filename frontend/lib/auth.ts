@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 export const TOKEN_STORAGE_KEY = "if_token";
@@ -137,11 +137,17 @@ export async function login(
 
 export async function logout(): Promise<void> {
   try {
-    await fetch(`${API_URL}/api/auth/logout`, {
+    const res = await fetch(`${API_URL}/api/auth/logout`, {
       method: "POST",
       credentials: "include",
       headers: authHeaders(),
+      // The caller navigates to /login straight after this promise settles; keepalive
+      // lets the 204 land even if the document starts tearing down, which otherwise
+      // surfaces as a net::ERR_ABORTED entry on the logout request.
+      keepalive: true,
     });
+    // Drain the (empty) body so the request is fully complete before navigation.
+    await res.arrayBuffer().catch(() => undefined);
   } finally {
     clearToken();
     notifyAuthChanged(null);
@@ -191,6 +197,9 @@ interface InternalSession {
   authority: Authority | null;
 }
 
+/** No-op subscription: token presence is read on render, not pushed. */
+const subscribeToken = () => () => {};
+
 export function useSession(): SessionState {
   const [session, setSession] = useState<InternalSession>({
     status: "loading",
@@ -221,26 +230,34 @@ export function useSession(): SessionState {
   useEffect(() => {
     let live = true;
 
-    me()
-      .then((data) => {
-        if (!live) return;
-        setSession({
-          status: "authenticated",
-          user: data.user,
-          authority: data.authority,
+    // Probe only when this browser holds a bearer token: an anonymous visitor is
+    // redirected to /login by AuthGate, and a probe here would print a guaranteed
+    // 401 into the console on every first load.
+    const onLoginRoute =
+      typeof window !== "undefined" && window.location.pathname.startsWith("/login");
+
+    if (!onLoginRoute && getToken()) {
+      me()
+        .then((data) => {
+          if (!live) return;
+          setSession({
+            status: "authenticated",
+            user: data.user,
+            authority: data.authority,
+          });
+        })
+        .catch((err) => {
+          if (!live) return;
+          if (err instanceof AuthError && err.status === 401) {
+            clearToken();
+          }
+          setSession({
+            status: "anonymous",
+            user: null,
+            authority: null,
+          });
         });
-      })
-      .catch((err) => {
-        if (!live) return;
-        if (err instanceof AuthError && err.status === 401) {
-          clearToken();
-        }
-        setSession({
-          status: "anonymous",
-          user: null,
-          authority: null,
-        });
-      });
+    }
 
     const onAuthEvent = (event: Event) => {
       if (!live) return;
@@ -274,8 +291,28 @@ export function useSession(): SessionState {
     };
   }, [refresh]);
 
+  // Token presence is the client's session marker (localStorage). Reading it as
+  // an external store lets an anonymous visitor resolve to "anonymous" without a
+  // setState inside the effect, which react-hooks/set-state-in-effect forbids.
+  // The if_session cookie exists only for requests that cannot carry an
+  // Authorization header (SSE, exports) and is not visible to JavaScript.
+  const hasToken = useSyncExternalStore(
+    subscribeToken,
+    () => Boolean(getToken()),
+    () => null,
+  );
+
+  const status: SessionStatus =
+    session.status === "authenticated"
+      ? "authenticated"
+      : hasToken === null
+        ? "loading"
+        : hasToken
+          ? session.status
+          : "anonymous";
+
   return {
-    status: session.status,
+    status,
     user: session.user,
     authority: session.authority,
     refresh,

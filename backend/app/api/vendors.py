@@ -15,6 +15,8 @@ from app.models import Invoice, InvoiceStatus
 router = APIRouter()
 
 
+# Alias without the trailing slash: dev reverse proxies normalise it away.
+@router.get("", dependencies=[Depends(require_level(0))])
 @router.get("/", dependencies=[Depends(require_level(0))])
 def list_vendors(db: Session = Depends(get_db)) -> list[dict]:
     rows = db.execute(
