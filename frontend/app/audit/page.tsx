@@ -289,30 +289,53 @@ export default function TransparencyPage() {
           </p>
         </div>
 
-        <div className="no-print flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="min-h-[34px] rounded-[3px] border border-rule bg-paper px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink hover:border-structure"
-          >
-            Print report
-          </button>
-          {selectedInvoiceId && (
-            <>
-              <a
-                href={api.exportUrl(selectedInvoiceId, "json")}
-                className="inline-flex min-h-[34px] items-center rounded-[3px] bg-structure px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-structure-ink hover:opacity-90"
-              >
-                Export JSON
-              </a>
-              <a
-                href={api.exportUrl(selectedInvoiceId, "pdf")}
-                className="inline-flex min-h-[34px] items-center rounded-[3px] bg-structure px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-structure-ink hover:opacity-90"
-              >
-                Export PDF
-              </a>
-            </>
-          )}
+        <div className="no-print flex max-w-full flex-col items-start gap-2 sm:items-end">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="min-h-[34px] rounded-[3px] border border-rule bg-paper px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink hover:border-structure"
+            >
+              Print report
+            </button>
+            {selectedInvoiceId && (
+              <>
+                <a
+                  href={api.exportUrl(selectedInvoiceId, "json")}
+                  className="inline-flex min-h-[34px] items-center rounded-[3px] bg-structure px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-structure-ink hover:opacity-90"
+                >
+                  Export JSON
+                </a>
+                <a
+                  href={api.exportUrl(selectedInvoiceId, "pdf")}
+                  className="inline-flex min-h-[34px] items-center rounded-[3px] bg-structure px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-structure-ink hover:opacity-90"
+                >
+                  Export PDF
+                </a>
+              </>
+            )}
+          </div>
+
+          <div className="flex max-w-full flex-wrap items-center gap-2 rounded-[2px] border border-rule-paper bg-paper px-3 py-2">
+            <div className="mr-1 min-w-0">
+              <p className="micro">Register export</p>
+              <p className="text-[11.5px] text-ink-2">
+                Full portfolio &amp; rules
+              </p>
+            </div>
+            <a
+              href={api.exportRegisterUrl("json")}
+              className="inline-flex min-h-[32px] items-center rounded-[3px] border border-rule bg-ground/60 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink hover:border-structure"
+            >
+              Register JSON
+            </a>
+            <a
+              href={api.exportRegisterUrl("pdf")}
+              className="inline-flex min-h-[32px] items-center rounded-[3px] bg-structure px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-structure-ink hover:opacity-90"
+            >
+              Register PDF
+            </a>
+          </div>
         </div>
       </div>
 

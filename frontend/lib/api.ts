@@ -359,4 +359,17 @@ export const api = {
   streamUrl: (id: string) => `${API_URL}/api/invoices/${id}/stream`,
   exportUrl: (id: string, format: "json" | "pdf") =>
     `${API_URL}/api/invoices/${id}/audit/export?format=${format}`,
+  exportRegisterUrl: (
+    format: "json" | "pdf",
+    params?: { status?: string | null; vendor?: string | null },
+  ) => {
+    const qs = new URLSearchParams({ format });
+    if (params?.status && params.status !== "all") {
+      qs.set("status", params.status);
+    }
+    if (params?.vendor) {
+      qs.set("vendor", params.vendor);
+    }
+    return `${API_URL}/api/exports/register?${qs.toString()}`;
+  },
 };
