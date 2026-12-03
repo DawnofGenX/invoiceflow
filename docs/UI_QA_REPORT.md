@@ -53,3 +53,24 @@ Re-scoring stored corpora with `scripts/accuracy_score.py` (without re-uploading
   4. `docs/qa/round7/screens/approvals-390.jpg` (`Resolved decisions` table): `overflow-x-auto` wrapper clips horizontally at 390px and lacks `role="region"` + `tabindex="0"` for keyboard scrolling.
   5. `docs/qa/round7/screens/audit-390.jpg` (`Vendor baseline` table): horizontal scroll at 390px cuts off `VALUE`, `LAST SEEN`, and `HISTORY` without a scroll cue.
   6. `docs/qa/round7/screens/upload-live-stream-1440.jpg` (`Live pipeline stream`): all 9 stream rows display second-granularity timestamps (`16:52:27`), obscuring sub-second durations until the Confirmation Slip prints.
+
+## 6. Round 7b — the two polish fixes
+
+Re-verified on `qa/verify7b` (HEAD `2d9dc5b`) against a fresh SQLite DB (`qa7b/run.db`, `UPLOAD_DIR=qa7b/uploads`) seeded via `POST /api/seed/` with `sample-high-value.pdf` (`$8,750.00`, `admin`) and `high_value_02.pdf` (`$12,600.00`, `dual`, approved by Daniel O'Keefe + Priya Nair so `Cobalt Logistics` shows `$19,600.00` settled / `$8,750.00` held and `/approvals` holds both 1 pending and 1 resolved row). Production Next.js build (`3071`) + FastAPI (`8071`, real LLM keys, no `LLM_STUB`), signed in as `daniel.okeefe@invoiceflow.demo`.
+
+- **What changed (`2d9dc5b`):**
+  1. `frontend/app/vendors/page.tsx`: wrapped `SETTLED` and `HELD` values in `<span className="num whitespace-nowrap">` with `w: 132` (up from `108`) inside `EncodedLine`.
+  2. `frontend/app/approvals/page.tsx`: added `role="region"`, `aria-label="Resolved decisions, scrolls horizontally"`, and `tabIndex={0}` to the `Resolved decisions` `overflow-x-auto` table wrapper.
+- **Measured numbers (`docs/qa/round7b/metrics.json`):**
+  - **Vendors `EncodedLine` (`/vendors?name=Cobalt%20Logistics` at 390, 834, 1440):**
+    - `SETTLED` (`$19,600.00`): flex-item value `<span>` (`display: block`) `clientHeight = 15` vs `lineHeight = 14.85px`, `scrollWidth = 70 == clientWidth = 70` inside `w: 132px` wrapper (`clientWidth = 132`, `scrollWidth = 132`); inner `whitespace-nowrap` `<span>` `offsetHeight = 14`, `getClientRects().length = 1` at all three widths (390, 834, 1440).
+    - `HELD` (`$8,750.00`): flex-item value `<span>` (`display: block`) `clientHeight = 15` vs `lineHeight = 14.85px`, `scrollWidth = 63 == clientWidth = 63` inside `w: 132px` wrapper (`clientWidth = 132`, `scrollWidth = 132`); inner `whitespace-nowrap` `<span>` `offsetHeight = 14`, `getClientRects().length = 1` at all three widths (390, 834, 1440).
+  - **Approvals resolved table scroll region (`/approvals` at 390, 834, 1440):**
+    - Attributes identical across widths: `role="region"`, `aria-label="Resolved decisions, scrolls horizontally"`, `tabIndex === 0` (`tabindex="0"`), keyboard-focusable (`document.activeElement === wrapper` after `.focus()`).
+    - At `390`: `scrollWidth = 780 > clientWidth = 356` (`overflowX: "auto"`); `ArrowRight` while focused scrolls `scrollLeft` from `0` to `40`.
+    - At `834`: `scrollWidth = 800 == clientWidth = 800`. At `1440`: `scrollWidth = 1278 == clientWidth = 1278`.
+  - **`axe-core` WCAG 2.0/2.1 A/AA (6 route × width pairs):** `0` critical, `0` serious, `0` moderate, `0` minor (`docs/qa/round7b/axe/*.json.gz`).
+  - **Layout & Console (6 pairs):** `0/6` document/body horizontal overflow (`docSW == docCW`, `bodySW == bodyCW`); `0/6` console or page errors.
+  - **Screenshot review (`docs/qa/round7b/screens/*.jpg`):** Round-7 polish item 1 (`$19,600.00` wrapping `.00`) and polish item 4 (`Resolved decisions` accessible scroll region) are visibly and functionally resolved; no new visual regressions observed.
+
+ROUND 7b: PASS
