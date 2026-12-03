@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   api,
+  AUTOMATION_DEFINITION_FALLBACK,
   type AuditEntry,
   type DashboardStats,
   type InvoiceDetail,
@@ -20,13 +21,26 @@ import RegisterTable, {
 } from "@/components/RegisterTable";
 import { pickPrimaryRule } from "@/components/decisionHelpers";
 
-function LedgerStat({ label, value }: { label: string; value: string }) {
+function LedgerStat({
+  label,
+  value,
+  caption,
+}: {
+  label: string;
+  value: string;
+  caption?: string;
+}) {
   return (
     <div className="min-w-0 px-3 py-2">
       <p className="micro">{label}</p>
       <p className="num mt-0.5 truncate text-[13.5px] font-medium text-ink">
         {value}
       </p>
+      {caption && (
+        <p className="mt-0.5 font-mono text-[10.5px] leading-[1.3] text-ink-2 sm:max-w-[130px] xl:max-w-[160px]">
+          {caption}
+        </p>
+      )}
     </div>
   );
 }
@@ -502,6 +516,9 @@ export default function RegisterPage() {
             <LedgerStat
               label="Auto-approved"
               value={stats ? String(stats.auto_approved) : "—"}
+              caption={
+                stats?.automation_definition ?? AUTOMATION_DEFINITION_FALLBACK
+              }
             />
             <LedgerStat
               label="Held / Review"

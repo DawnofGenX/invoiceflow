@@ -4,6 +4,8 @@ These power the Transparency report: they aggregate the audit trail across every
 invoice so a reviewer can see *what the agents decided and why* at a glance, rather
 than one invoice at a time.
 """
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -11,14 +13,15 @@ from sqlalchemy.orm import Session
 from app.auth.deps import require_level
 from app.config import settings
 from app.database import get_db
-from app.models import AuditLog, Invoice, InvoiceStatus
+from app.models import AuditLog, Invoice
+from app.services.metrics import automation_counts
 
 router = APIRouter()
 
 
 @router.get("/summary", dependencies=[Depends(require_level(0))])
 def audit_summary(
-    recent: int = Query(12, ge=1, le=100),
+    recent: Annotated[int, Query(ge=1, le=100)] = 12,
     db: Session = Depends(get_db),
 ) -> dict:
     """Aggregate explainability metrics plus the most recent decisions."""
@@ -58,13 +61,8 @@ def audit_summary(
             select(Invoice.status, func.count()).group_by(Invoice.status)
         ).all()
     }
-    total_invoices = sum(statuses.values())
-    automated = statuses.get(InvoiceStatus.PAYMENT_SCHEDULED.value, 0) + statuses.get(
-        InvoiceStatus.PAID.value, 0
-    )
-    human = statuses.get(InvoiceStatus.AWAITING_APPROVAL.value, 0) + statuses.get(
-        InvoiceStatus.NEEDS_REVIEW.value, 0
-    )
+    counts = automation_counts(db)
+    total_invoices = counts["total_invoices"]
 
     recent_rows = db.execute(
         select(AuditLog, Invoice.invoice_number, Invoice.vendor_name)
@@ -84,9 +82,10 @@ def audit_summary(
         "low_confidence_threshold": settings.low_confidence_threshold,
         "low_confidence_count": int(low_confidence),
         "total_invoices": total_invoices,
-        "automated_invoices": automated,
-        "human_review_invoices": human,
-        "automation_rate": round(automated / total_invoices, 3) if total_invoices else 0.0,
+        "automated_invoices": counts["automated"],
+        "human_review_invoices": counts["held"],
+        "automation_rate": counts["automation_rate"],
+        "automation_definition": counts["definition"],
         "by_status": statuses,
         "recent": [
             {

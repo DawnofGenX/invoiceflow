@@ -12,6 +12,9 @@ import {
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
+export const AUTOMATION_DEFINITION_FALLBACK =
+  "Automated = settled without a human signature.";
+
 export type InvoiceStatus =
   | "pending"
   | "extracting"
@@ -117,6 +120,9 @@ export interface DashboardStats {
   pending_approvals: number;
   needs_review: number;
   auto_approved: number;
+  human_signed?: number;
+  automation_rate?: number;
+  automation_definition?: string;
 }
 
 export interface RecentDecision {
@@ -145,6 +151,7 @@ export interface AuditSummary {
   automated_invoices: number;
   human_review_invoices: number;
   automation_rate: number;
+  automation_definition?: string;
   by_status: Record<string, number>;
   recent: RecentDecision[];
 }
