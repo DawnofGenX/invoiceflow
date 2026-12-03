@@ -17,6 +17,8 @@ header. Comparison is constant-time.
 from __future__ import annotations
 
 import secrets
+import shutil
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -47,8 +49,20 @@ _LEGACY_FIXTURE_NAMES = (
 
 
 def _owned_invoice_ids(db: Session) -> list[str]:
-    clauses = [Invoice.file_path.like(f"{prefix}%") for prefix in _OWNED_PREFIXES]
-    clauses += [Invoice.file_path == name for name in _LEGACY_FIXTURE_NAMES]
+    clauses = [
+        or_(
+            Invoice.file_path.like(f"{prefix}%"),
+            Invoice.file_path.like(f"%/{prefix}%"),
+        )
+        for prefix in _OWNED_PREFIXES
+    ]
+    clauses += [
+        or_(
+            Invoice.file_path == name,
+            Invoice.file_path.like(f"%/{name}"),
+        )
+        for name in _LEGACY_FIXTURE_NAMES
+    ]
     # `or_` is required: `where(*clauses)` would AND them together and match
     # nothing, since a row can never satisfy both a prefix match and an exact
     # name match at the same time.
@@ -102,5 +116,10 @@ def reset_e2e(
         db.execute(delete(Payment).where(Payment.invoice_id.in_(invoice_ids)))
         db.execute(delete(ApprovalRequest).where(ApprovalRequest.invoice_id.in_(invoice_ids)))
         db.execute(delete(Invoice).where(Invoice.id.in_(invoice_ids)))
+        upload_root = Path(settings.upload_dir).resolve()
+        for inv_id in invoice_ids:
+            inv_dir = (upload_root / inv_id).resolve()
+            if inv_dir.is_relative_to(upload_root) and inv_dir != upload_root:
+                shutil.rmtree(inv_dir, ignore_errors=True)
     db.commit()
     return {"reset": True, "removed": removed}

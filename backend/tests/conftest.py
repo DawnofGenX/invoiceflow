@@ -20,6 +20,13 @@ from app.database import Base, engine
 from app.main import app
 
 
+@pytest.fixture(autouse=True)
+def _isolate_upload_dir(tmp_path, monkeypatch):
+    upload_dir = tmp_path / "uploads"
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(settings, "upload_dir", str(upload_dir))
+
+
 @pytest.fixture()
 def anon_client():
     Base.metadata.drop_all(engine)
