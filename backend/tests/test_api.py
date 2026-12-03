@@ -6,23 +6,9 @@ touching the network.
 """
 from pathlib import Path
 
-import pytest
 from fastapi.testclient import TestClient
 
-from app.database import Base, engine
-from app.main import app
-
 SAMPLES = Path(__file__).resolve().parent.parent / "demo-data" / "sample_invoices"
-
-
-@pytest.fixture()
-def client():
-    Base.metadata.drop_all(engine)
-    Base.metadata.create_all(engine)
-    with TestClient(app) as c:
-        c.post("/api/seed/")
-        yield c
-    Base.metadata.drop_all(engine)
 
 
 def _pdf(name: str) -> tuple[str, bytes, str]:

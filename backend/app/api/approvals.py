@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.auth.deps import require_level
 from app.database import get_db, utcnow
 from app.models import ApprovalRequest, ApprovalStatus, Invoice, InvoiceStatus
 from app.schemas import ApprovalDecisionIn, ApprovalRequestOut
@@ -12,14 +13,21 @@ from app.services.payment import schedule_mock_payment
 router = APIRouter()
 
 
-@router.get("/", response_model=list[ApprovalRequestOut])
+@router.get(
+    "/",
+    response_model=list[ApprovalRequestOut],
+    dependencies=[Depends(require_level(0))],
+)
 def list_approvals(db: Session = Depends(get_db)) -> list[ApprovalRequest]:
     return list(
         db.execute(select(ApprovalRequest).order_by(ApprovalRequest.created_at.desc())).scalars()
     )
 
 
-@router.post("/{request_id}/decide")
+@router.post(
+    "/{request_id}/decide",
+    dependencies=[Depends(require_level(1))],
+)
 def decide_approval(
     request_id: str, body: ApprovalDecisionIn, db: Session = Depends(get_db)
 ) -> dict:

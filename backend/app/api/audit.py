@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.auth.deps import require_level
 from app.config import settings
 from app.database import get_db
 from app.models import AuditLog, Invoice, InvoiceStatus
@@ -15,7 +16,7 @@ from app.models import AuditLog, Invoice, InvoiceStatus
 router = APIRouter()
 
 
-@router.get("/summary")
+@router.get("/summary", dependencies=[Depends(require_level(0))])
 def audit_summary(
     recent: int = Query(12, ge=1, le=100),
     db: Session = Depends(get_db),

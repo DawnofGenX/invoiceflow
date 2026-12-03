@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.auth.deps import require_level
 from app.database import get_db
 from app.models import ApprovalRequest, ApprovalStatus, Invoice, InvoiceStatus
 from app.schemas import DashboardStats
@@ -10,7 +11,11 @@ from app.schemas import DashboardStats
 router = APIRouter()
 
 
-@router.get("/", response_model=DashboardStats)
+@router.get(
+    "/",
+    response_model=DashboardStats,
+    dependencies=[Depends(require_level(0))],
+)
 def dashboard(db: Session = Depends(get_db)) -> DashboardStats:
     statuses = list(db.execute(select(Invoice.status)).scalars())
     by_status: dict[str, int] = {}
