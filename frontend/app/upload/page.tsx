@@ -7,6 +7,7 @@ import {
   type BatchUploadResult,
   type InvoiceDetail,
 } from "@/lib/api";
+import { useSession } from "@/lib/auth";
 import AgentStream from "@/components/AgentStream";
 import ConfirmationSlip, { slipReference } from "@/components/ConfirmationSlip";
 import { EncodedLine } from "@/components/EncodedLine";
@@ -63,6 +64,11 @@ export default function IntakePage() {
   const [streamEnded, setStreamEnded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Intake is a manager-and-above action; a viewer gets the reason instead of a form that 403s.
+  const { authority } = useSession();
+  const canIntake = authority ? authority.can_upload : true;
+  const roleName = authority ? authority.role : "";
 
   function addFiles(list: FileList | null) {
     if (!list) return;
@@ -194,6 +200,23 @@ export default function IntakePage() {
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-4">
           {/* Drop zone on --paper with 1px dashed --rule-paper and 220px corner seal */}
+          {!canIntake && (
+            <PaperPanel
+              title="Read-only authority"
+              meta="This role cannot intake documents"
+              seal={
+                <Guilloche rule="authority" confidence={null} seed="intake-readonly" size={40} />
+              }
+            >
+              <p className="text-[13.5px] leading-[1.5] text-ink-2">
+                Signed in as <span className="text-ink">{roleName.toLowerCase()}</span>, which can
+                read the register and the audit trail but cannot put new documents into the
+                pipeline. Ask a manager or an administrator to intake this invoice, or sign in with
+                one of the demo actors on the sign-in sheet.
+              </p>
+            </PaperPanel>
+          )}
+          {canIntake && (
           <PaperPanel padded={false}>
             <div
               role="button"
@@ -260,8 +283,7 @@ export default function IntakePage() {
               />
             </div>
           </PaperPanel>
-
-          {/* Staged file list as encoded rows */}
+          )}
           {files.length > 0 && (
             <PaperPanel
               title="Staged instruments"
