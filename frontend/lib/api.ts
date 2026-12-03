@@ -149,14 +149,60 @@ export interface AuditSummary {
   recent: RecentDecision[];
 }
 
+export interface VendorLastDecision {
+  rule: string | null;
+  decided_at: string | null;
+}
+
 export interface VendorRow {
   vendor_name: string;
   invoice_count: number;
   settled_count: number;
   total_amount: number;
+  settled_amount: number;
+  held_count: number;
+  rejected_count: number;
+  avg_amount: number;
   avg_confidence: number | null;
+  first_seen: string | null;
   last_seen: string | null;
   has_history: boolean;
+  status: "established" | "new" | string;
+  last_decision: VendorLastDecision | null;
+}
+
+export interface VendorInvoiceItem {
+  id: string;
+  invoice_number: string;
+  amount: number;
+  status: InvoiceStatus | string;
+  confidence: number | null;
+  created_at: string | null;
+  primary_rule: string | null;
+}
+
+export interface VendorRuleCount {
+  rule: string;
+  count: number;
+}
+
+export interface VendorVerification {
+  required: boolean;
+  reason: string;
+}
+
+export interface VendorTotals {
+  invoice_count: number;
+  total_amount: number;
+  settled_amount: number;
+  held_amount: number;
+}
+
+export interface VendorDetail extends VendorRow {
+  invoices: VendorInvoiceItem[];
+  rule_counts: VendorRuleCount[];
+  verification: VendorVerification;
+  totals: VendorTotals;
 }
 
 export interface BatchUploadResult {
@@ -257,6 +303,8 @@ export const api = {
   },
   auditSummary: () => request<AuditSummary>("/api/audit/summary"),
   vendors: () => request<VendorRow[]>("/api/vendors/"),
+  getVendor: (name: string) =>
+    request<VendorDetail>(`/api/vendors/${encodeURIComponent(name)}`),
   getInvoice: (id: string) => request<InvoiceDetail>(`/api/invoices/${id}`),
   getAudit: (id: string) => request<AuditEntry[]>(`/api/invoices/${id}/audit`),
   listApprovals: () => request<ApprovalRequest[]>("/api/approvals/"),

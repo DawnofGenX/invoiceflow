@@ -448,7 +448,18 @@ export default function InvoiceDetail({ id }: { id: string }) {
               />
               <Field
                 label="Vendor"
-                value={invoice.vendor_name || "Unread document"}
+                value={
+                  invoice.vendor_name ? (
+                    <Link
+                      href={`/vendors?name=${encodeURIComponent(invoice.vendor_name)}`}
+                      className="font-medium text-structure underline decoration-rule-paper underline-offset-4 hover:decoration-structure"
+                    >
+                      {invoice.vendor_name}
+                    </Link>
+                  ) : (
+                    "Unread document"
+                  )
+                }
               />
               <Field
                 label="Vendor mail"
