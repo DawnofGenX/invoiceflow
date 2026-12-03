@@ -212,3 +212,58 @@ $40. `compare_line_items` now checks `quantity x unit_price == printed total`
 before the PO comparison and names the offending line in the reason. Money is
 printed with cents: the extractor yields floats, so `$190.0` was reaching the one
 line a reviewer actually reads.
+
+## 15. Authentication worked in curl and failed in the browser
+
+Adding auth to a working product is the classic way to break a demo, and it did.
+Every route was gated and every `curl` test passed — then the browser signed in and
+immediately bounced back to the sign-in sheet.
+
+Three separate causes, stacked:
+
+- `frontend/.env.local` still pointed the API base at `http://localhost:8000`, a port
+  nothing listens on. Every browser fetch died with `ERR_CONNECTION_REFUSED`, the
+  sign-in sheet's demo-account list rendered empty, and the failure looked like a
+  backend problem.
+- `localhost:3031` calling `127.0.0.1:8031` is a **cross-site** request. `SameSite=Lax`
+  correctly refuses to send `if_session` on the XHR/SSE/export calls, so the session
+  existed in the cookie jar and never reached the server. Production had always been
+  same-origin behind nginx — the bug existed only because the local setup was not.
+- Next.js's trailing-slash redirect then leaked the cookie a second way: `/api/dashboard/`
+  was 308'd, the rewrite forwarded `/api/dashboard`, FastAPI 307'd to an absolute
+  `http://127.0.0.1:8031/api/dashboard/` built from the forwarded `Host`, and the browser
+  followed it cross-origin.
+
+**Fix (commit `1ccc786`):** a dev reverse proxy inside Next —
+`rewrites() { const target = process.env.API_PROXY_TARGET; if (!target) return []; … }` —
+plus `skipTrailingSlashRedirect: true` and no-redirect route aliases (`@router.get("")`
+stacked above `@router.get("/")`) on the five collection routes. The browser now only ever
+talks to one origin, in dev and in production.
+
+## 16. The session gate hung on "Checking session"
+
+The gate rendered its loading panel forever for a signed-out visitor. The hook probed
+`/api/auth/me` whenever it mounted, so an anonymous load produced a 401, the API client
+cleared the token and redirected to `/login?next=…`, and the sign-in page mounted a fresh
+gate that probed again — a loop that looked like a hang.
+
+The obvious fix (a `useState` + `useEffect` pair) is forbidden here: the project's lint
+config rejects `setState` inside an effect. The session marker now comes from
+`useSyncExternalStore(subscribeToken, () => Boolean(getToken()), () => null)`, and the
+probe runs only when a token actually exists and the route is not `/login`. Recorded
+consequence: the browser's session marker is `localStorage`; the cookie exists alongside it
+for the requests that cannot carry a header (SSE and export downloads).
+
+## 17. Dual approval was a checkbox that paid twice
+
+The first implementation of the >$10k "dual" tier let a single admin settle the payment,
+and because `decide` had no state guard, calling the endpoint a second time minted a second
+`Payment` row. The threshold was correct in the routing agent and meaningless at the API.
+
+**Fix:** the required authority is recomputed at decision time from `approval_rules`
+(never parsed from the stored reason string), a resolved request answers `409`, the same
+signer answers `409`, the first signature leaves the request `pending` at 1 of 2 and the
+invoice `awaiting_approval`, and the signature list is reconstructed from the audit trail
+(`agent_name="human"`, `action="approval_signature"`) rather than stored twice. Every human
+decision is written into the same trail as the agents, with the actor's id, name, role and
+signature index — so the record cannot disagree with the log.
