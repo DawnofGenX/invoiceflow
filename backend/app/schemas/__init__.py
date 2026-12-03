@@ -1,5 +1,12 @@
 """Schema package — re-export public response/request models."""
-from app.schemas.approval import ApprovalDecisionIn, ApprovalRequestOut
+from app.schemas.approval import (
+    ApprovalActorOut,
+    ApprovalDecisionIn,
+    ApprovalDecisionOut,
+    ApprovalInvoiceOut,
+    ApprovalRequestOut,
+    ApprovalSignatureOut,
+)
 from app.schemas.audit import AuditLogOut
 from app.schemas.auth import (
     AuthorityOut,
@@ -20,8 +27,12 @@ from app.schemas.invoice import (
 )
 
 __all__ = [
+    "ApprovalActorOut",
     "ApprovalDecisionIn",
+    "ApprovalDecisionOut",
+    "ApprovalInvoiceOut",
     "ApprovalRequestOut",
+    "ApprovalSignatureOut",
     "AuditLogOut",
     "AuthorityOut",
     "BatchUploadItem",

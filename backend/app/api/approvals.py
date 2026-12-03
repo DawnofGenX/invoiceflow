@@ -1,42 +1,264 @@
-"""Approval endpoints: list requests, approve/reject a routed invoice."""
+"""Approval endpoints: list requests with authority metadata and record signed decisions."""
+from __future__ import annotations
+
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth.deps import require_level
+from app.agents.approval import match_rule
+from app.auth.deps import authority_for, require_level
 from app.database import get_db, utcnow
-from app.models import ApprovalRequest, ApprovalStatus, Invoice, InvoiceStatus
-from app.schemas import ApprovalDecisionIn, ApprovalRequestOut
+from app.models import (
+    ApprovalRequest,
+    ApprovalStatus,
+    AuditLog,
+    Invoice,
+    InvoiceStatus,
+    User,
+)
+from app.schemas import (
+    ApprovalActorOut,
+    ApprovalDecisionIn,
+    ApprovalDecisionOut,
+    ApprovalInvoiceOut,
+    ApprovalRequestOut,
+    ApprovalSignatureOut,
+)
 from app.services.audit import record_audit
 from app.services.payment import schedule_mock_payment
 
 router = APIRouter()
 
+_ROLE_LEVEL: dict[str, int] = {
+    "auto": 1,
+    "manager": 1,
+    "admin": 2,
+    "dual": 2,
+}
 
-# Alias without the trailing slash: dev reverse proxies normalise it away.
-@router.get(
-    "",
-    response_model=list[ApprovalRequestOut],
-    dependencies=[Depends(require_level(0))],
-)
-@router.get(
-    "/",
-    response_model=list[ApprovalRequestOut],
-    dependencies=[Depends(require_level(0))],
-)
-def list_approvals(db: Session = Depends(get_db)) -> list[ApprovalRequest]:
-    return list(
-        db.execute(select(ApprovalRequest).order_by(ApprovalRequest.created_at.desc())).scalars()
+def _insufficient_authority_detail(actor_role: str, required_role: str) -> str:
+    requirement = "dual admin" if required_role == "dual" else required_role
+    return f"A {actor_role} cannot settle a decision that requires {requirement} approval"
+
+
+def _has_new_vendor_rule(db: Session, invoice_id: str) -> bool:
+    return (
+        db.execute(
+            select(AuditLog.id)
+            .where(
+                AuditLog.invoice_id == invoice_id,
+                AuditLog.rule_fired == "new_vendor_verification",
+            )
+            .limit(1)
+        ).first()
+        is not None
     )
 
 
-@router.post(
-    "/{request_id}/decide",
-    dependencies=[Depends(require_level(1))],
-)
+def _required_role_for(
+    db: Session,
+    req: ApprovalRequest,
+    invoice: Invoice | None,
+    *,
+    is_new_vendor: bool,
+) -> str:
+    """Recompute the required role using the approval agent's rules, never `req.reason`."""
+    if is_new_vendor:
+        return "manager"
+    amount = (
+        Decimal(str(invoice.amount))
+        if invoice is not None and invoice.amount is not None
+        else Decimal(str(req.amount_threshold or 0))
+    )
+    return match_rule(db, amount).approver_role
+
+
+def _reconstruct_signatures(
+    entries: list[AuditLog], request_id: str
+) -> list[ApprovalSignatureOut]:
+    """Rebuild ordered signature records for `request_id` from `AuditLog` rows."""
+    matched: list[AuditLog] = []
+    for entry in entries:
+        out_data = entry.output_data or {}
+        in_data = entry.input_data or {}
+        entry_req_id = out_data.get("request_id") or in_data.get("request_id")
+        if entry_req_id == request_id:
+            matched.append(entry)
+
+    matched.sort(
+        key=lambda e: (
+            e.created_at,
+            int((e.output_data or {}).get("signature_index") or 0),
+        )
+    )
+
+    signatures: list[ApprovalSignatureOut] = []
+    for entry in matched:
+        out_data = entry.output_data or {}
+        in_data = entry.input_data or {}
+        signatures.append(
+            ApprovalSignatureOut(
+                user_id=str(out_data.get("actor_id") or ""),
+                name=str(out_data.get("actor_name") or ""),
+                role=str(out_data.get("actor_role") or ""),
+                decision=str(out_data.get("decision") or in_data.get("decision") or ""),
+                comment=in_data.get("comment"),
+                at=entry.created_at,
+            )
+        )
+    return signatures
+
+
+def _decision_eligibility(
+    req: ApprovalRequest,
+    invoice: Invoice | None,
+    user: User,
+    required_role: str,
+    signatures: list[ApprovalSignatureOut],
+) -> tuple[bool, str | None]:
+    if (
+        req.status != ApprovalStatus.PENDING.value
+        or invoice is None
+        or invoice.status != InvoiceStatus.AWAITING_APPROVAL.value
+    ):
+        return False, "This request was already resolved"
+
+    user_level = authority_for(user)["level"]
+    if user_level == 0:
+        return False, "This action requires manager authority or higher"
+
+    needed_level = _ROLE_LEVEL.get(required_role, 1)
+    if user_level < needed_level:
+        return False, _insufficient_authority_detail(user.role, required_role)
+
+    if any(sig.user_id == user.id for sig in signatures):
+        return False, "You already signed this decision"
+
+    return True, None
+
+
+# Alias without the trailing slash: dev reverse proxies normalise it away.
+@router.get("", response_model=list[ApprovalRequestOut])
+@router.get("/", response_model=list[ApprovalRequestOut])
+def list_approvals(
+    user: User = Depends(require_level(0)),
+    db: Session = Depends(get_db),
+) -> list[ApprovalRequestOut]:
+    requests = list(
+        db.execute(
+            select(ApprovalRequest).order_by(ApprovalRequest.created_at.desc())
+        ).scalars()
+    )
+    if not requests:
+        return []
+
+    invoice_ids = list({req.invoice_id for req in requests})
+    approver_ids = list({req.approver_id for req in requests if req.approver_id})
+
+    invoices_by_id = {
+        inv.id: inv
+        for inv in db.execute(select(Invoice).where(Invoice.id.in_(invoice_ids))).scalars()
+    }
+    approvers_by_id = (
+        {
+            u.id: u
+            for u in db.execute(select(User).where(User.id.in_(approver_ids))).scalars()
+        }
+        if approver_ids
+        else {}
+    )
+    new_vendor_invoices = set(
+        db.execute(
+            select(AuditLog.invoice_id)
+            .where(
+                AuditLog.invoice_id.in_(invoice_ids),
+                AuditLog.rule_fired == "new_vendor_verification",
+            )
+            .distinct()
+        ).scalars()
+    )
+
+    sig_logs_by_invoice: dict[str, list[AuditLog]] = {}
+    for entry in db.execute(
+        select(AuditLog)
+        .where(
+            AuditLog.invoice_id.in_(invoice_ids),
+            AuditLog.agent_name == "human",
+            AuditLog.action == "approval_signature",
+        )
+        .order_by(AuditLog.created_at.asc())
+    ).scalars():
+        sig_logs_by_invoice.setdefault(entry.invoice_id, []).append(entry)
+
+    out: list[ApprovalRequestOut] = []
+    for req in requests:
+        invoice = invoices_by_id.get(req.invoice_id)
+        required_role = _required_role_for(
+            db,
+            req,
+            invoice,
+            is_new_vendor=(req.invoice_id in new_vendor_invoices),
+        )
+        required_signatures = 2 if required_role == "dual" else 1
+        signatures = _reconstruct_signatures(
+            sig_logs_by_invoice.get(req.invoice_id, []), req.id
+        )
+        approver_user = (
+            approvers_by_id.get(req.approver_id) if req.approver_id else None
+        )
+        can_decide, blocked_reason = _decision_eligibility(
+            req, invoice, user, required_role, signatures
+        )
+
+        out.append(
+            ApprovalRequestOut(
+                id=req.id,
+                invoice_id=req.invoice_id,
+                approver_id=req.approver_id,
+                status=req.status,
+                amount_threshold=(
+                    float(req.amount_threshold)
+                    if req.amount_threshold is not None
+                    else None
+                ),
+                reason=req.reason,
+                created_at=req.created_at,
+                resolved_at=req.resolved_at,
+                required_role=required_role,
+                required_signatures=required_signatures,
+                signed_count=len(signatures),
+                approver=(
+                    ApprovalActorOut.model_validate(approver_user)
+                    if approver_user is not None
+                    else None
+                ),
+                signatures=signatures,
+                can_current_user_decide=can_decide,
+                blocked_reason=blocked_reason,
+                invoice=(
+                    ApprovalInvoiceOut(
+                        invoice_number=invoice.invoice_number,
+                        vendor_name=invoice.vendor_name,
+                        amount=float(invoice.amount),
+                        status=invoice.status,
+                    )
+                    if invoice is not None
+                    else None
+                ),
+            )
+        )
+    return out
+
+
+@router.post("/{request_id}/decide", response_model=ApprovalDecisionOut)
 def decide_approval(
-    request_id: str, body: ApprovalDecisionIn, db: Session = Depends(get_db)
-) -> dict:
+    request_id: str,
+    body: ApprovalDecisionIn,
+    user: User = Depends(require_level(1)),
+    db: Session = Depends(get_db),
+) -> ApprovalDecisionOut:
     req = db.get(ApprovalRequest, request_id)
     if req is None:
         raise HTTPException(status_code=404, detail="Approval request not found")
@@ -44,35 +266,166 @@ def decide_approval(
     if invoice is None:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
-    comment = f": {body.comment}" if body.comment else ""
-    if body.decision == "approve":
+    required_role = _required_role_for(
+        db,
+        req,
+        invoice,
+        is_new_vendor=_has_new_vendor_rule(db, req.invoice_id),
+    )
+    required_signatures = 2 if required_role == "dual" else 1
+    needed_level = _ROLE_LEVEL.get(required_role, 1)
+    if authority_for(user)["level"] < needed_level:
+        raise HTTPException(
+            status_code=403,
+            detail=_insufficient_authority_detail(user.role, required_role),
+        )
+
+    if (
+        req.status != ApprovalStatus.PENDING.value
+        or invoice.status != InvoiceStatus.AWAITING_APPROVAL.value
+    ):
+        raise HTTPException(
+            status_code=409, detail="This request was already resolved"
+        )
+
+    sig_entries = list(
+        db.execute(
+            select(AuditLog)
+            .where(
+                AuditLog.invoice_id == invoice.id,
+                AuditLog.agent_name == "human",
+                AuditLog.action == "approval_signature",
+            )
+            .order_by(AuditLog.created_at.asc())
+        ).scalars()
+    )
+    existing_sigs = _reconstruct_signatures(sig_entries, req.id)
+    if any(sig.user_id == user.id for sig in existing_sigs):
+        raise HTTPException(
+            status_code=409, detail="You already signed this decision"
+        )
+
+    sig_index = len(existing_sigs) + 1
+    if req.approver_id is None:
+        req.approver_id = user.id
+
+    comment_suffix = f": {body.comment}" if body.comment else ""
+    input_data = {
+        "request_id": req.id,
+        "decision": body.decision,
+        "comment": body.comment,
+    }
+    output_data = {
+        "actor_id": user.id,
+        "actor_name": user.name,
+        "actor_role": user.role,
+        "decision": body.decision,
+        "signature_index": sig_index,
+        "request_id": req.id,
+    }
+
+    if body.decision == "reject":
+        req.status = ApprovalStatus.REJECTED.value
+        req.resolved_at = utcnow()
+        invoice.status = InvoiceStatus.REJECTED.value
+        record_audit(
+            db,
+            invoice_id=invoice.id,
+            agent_name="human",
+            action="approval_signature",
+            reasoning=(
+                f"{user.name} ({user.role}) rejected approval request {req.id} "
+                f"for invoice {invoice.invoice_number}{comment_suffix}"
+            ),
+            rule_fired="human_rejection",
+            confidence=1.0,
+            input_data=input_data,
+            output_data=output_data,
+        )
+        message = f"Rejected by {user.name} ({user.role})."
+    elif required_signatures == 1:
         req.status = ApprovalStatus.APPROVED.value
+        req.resolved_at = utcnow()
         invoice.status = InvoiceStatus.APPROVED.value
         schedule_mock_payment(db, invoice)
         record_audit(
             db,
             invoice_id=invoice.id,
-            agent_name="manager",
-            action="approve",
-            reasoning=f"Human manager approved the invoice{comment}",
+            agent_name="human",
+            action="approval_signature",
+            reasoning=(
+                f"{user.name} ({user.role}) approved approval request {req.id} "
+                f"for invoice {invoice.invoice_number}{comment_suffix}"
+            ),
             rule_fired="human_approval",
             confidence=1.0,
-            output_data={"decision": "approve"},
+            input_data=input_data,
+            output_data=output_data,
         )
+        message = f"Approved by {user.name} ({user.role}); payment scheduled."
     else:
-        req.status = ApprovalStatus.REJECTED.value
-        invoice.status = InvoiceStatus.REJECTED.value
         record_audit(
             db,
             invoice_id=invoice.id,
-            agent_name="manager",
-            action="reject",
-            reasoning=f"Human manager rejected the invoice{comment}",
-            rule_fired="human_rejection",
+            agent_name="human",
+            action="approval_signature",
+            reasoning=(
+                f"{user.name} ({user.role}) signed ({sig_index}/{required_signatures}) "
+                f"approval request {req.id} for invoice {invoice.invoice_number}{comment_suffix}"
+            ),
+            rule_fired="dual_signature_partial",
             confidence=1.0,
-            output_data={"decision": "reject"},
+            input_data=input_data,
+            output_data=output_data,
         )
+        if sig_index < required_signatures:
+            message = (
+                f"First dual-approval signature recorded by {user.name}; "
+                f"awaiting a second admin signature ({sig_index}/{required_signatures})."
+            )
+        else:
+            req.status = ApprovalStatus.APPROVED.value
+            req.resolved_at = utcnow()
+            invoice.status = InvoiceStatus.APPROVED.value
+            schedule_mock_payment(db, invoice)
+            first_signer = existing_sigs[0]
+            record_audit(
+                db,
+                invoice_id=invoice.id,
+                agent_name="human",
+                action="approve",
+                reasoning=(
+                    f"Dual approval completed for request {req.id} on invoice "
+                    f"{invoice.invoice_number} by {first_signer.name} ({first_signer.role}) "
+                    f"and {user.name} ({user.role}){comment_suffix}"
+                ),
+                rule_fired="dual_approval",
+                confidence=1.0,
+                input_data=input_data,
+                output_data={
+                    "request_id": req.id,
+                    "decision": "approve",
+                    "actor_id": user.id,
+                    "actor_name": user.name,
+                    "actor_role": user.role,
+                    "signature_index": sig_index,
+                    "signers": [
+                        {"user_id": s.user_id, "name": s.name, "role": s.role}
+                        for s in existing_sigs
+                    ]
+                    + [{"user_id": user.id, "name": user.name, "role": user.role}],
+                },
+            )
+            message = (
+                f"Dual approval completed by {first_signer.name} and {user.name}; "
+                "payment scheduled."
+            )
 
-    req.resolved_at = utcnow()
     db.commit()
-    return {"approval_status": req.status, "invoice_status": invoice.status}
+    return ApprovalDecisionOut(
+        approval_status=req.status,
+        invoice_status=invoice.status,
+        signed=sig_index,
+        required=required_signatures,
+        message=message,
+    )
