@@ -2,7 +2,9 @@
 
 Runs: **baseline** 2026-12-02 04:31:55Z – 04:39:11Z (10:01:55 – 10:09:11 IST) ·
 **after the fixes in §5** 04:45:14Z – 04:52:28Z (10:15:14 – 10:22:28 IST) ·
-**after the tax-arithmetic fix (§5.4)** 14:20:41Z – 14:27:47Z (19:50:41 – 19:57:47 IST)
+**after the tax-arithmetic fix (§5.4)** 14:20:41Z – 14:27:47Z (19:50:41 – 19:57:47 IST) ·
+**on the production build, auth and document retention enabled** 2026-12-03 16:33:58Z – 16:41:12Z
+(22:03:58 – 22:11:12 IST)
 Corpora: `backend/demo-data/accuracy/` (version 1, 40 documents) · `backend/demo-data/generalization/`
 (20 documents drawn after the fixes, §5.5)
 Engine: InvoiceFlow backend on a fresh SQLite database each run, real LLM provider (opencode-go,
@@ -12,12 +14,15 @@ Subject under test: `intake → extraction → validation → approval → orche
 This report measures one thing: **when a document goes in, does the right decision come out
 for the right recorded reason, with the fields read correctly?** Every number below comes from
 `raw.json` (baseline), `raw_after.json` (after the fixes), `raw_v4.json` (after the
-tax-arithmetic fix, §5.4) and `generalization/raw.json` (§5.5), all written by
-`scripts/accuracy_run.py` during the runs, and reproducible with the commands in §8.
+tax-arithmetic fix, §5.4), `raw_prod.json` (production tree, §5.6) and
+`generalization/raw.json` (§5.5), all written by `scripts/accuracy_run.py` during the runs,
+and reproducible with the commands in §8.
 
 The headline numbers are the **post-fix** run. §5 documents what the baseline found, what was
 changed in the engine, and what was re-measured — including one ground-truth expectation that
-was revised, disclosed in §5.3.
+was revised, disclosed in §5.3. The same corpus was run once more on the merged production build
+(authentication, document retention, vendor profiles, portfolio export) and scored identically —
+40 / 40 and 232 / 240, the same eight field misses — in §5.6.
 
 ---
 
@@ -299,6 +304,26 @@ What this buys and what it does not: the engine generalizes to documents it did 
 with, on the axes this corpus varies (vendor, layout, amount band, defect class, scan vs text). It
 does not prove the 100 % — 20 documents is a small sample, and both corpora come from the same
 generator family (§9).
+
+### 5.6 The number holds on the production build
+
+After the production pass — authentication and role-gated routes, retained source documents
+served from `GET /api/invoices/{id}/document`, derived vendor profiles, the portfolio export and
+the shared automation definition — the 40-document corpus was run again end to end on the merged
+tree (`raw_prod.json`, 2026-12-03 16:33:58Z – 16:41:12Z, fresh database, seeded POs, real LLM,
+uploads now carrying a bearer token because every route is gated):
+
+| Metric | Before the production pass | On the production build |
+|---|---|---|
+| Decisions (status + rule) | 40 / 40 | **40 / 40** |
+| Field exact-match | 232 / 240 | **232 / 240** |
+| Line items | 45 / 45 rows | **45 / 45 rows** |
+| Error statuses | 0 | **0** |
+
+The eight field misses are the same eight, document for document — six of them the silent-due-date
+policy (§4, §7 item 1), one an absent tax read as `0.0`, one a day/month inversion. No decision,
+rule or routing changed, which is the point: the production work was supposed to be additive and
+the measurement says it was.
 
 ## 6. Repeatability and cross-checks
 
