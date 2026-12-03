@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import approvals, audit, auth, dashboard, invoices, maintenance, seed, vendors
+from app.api import approvals, audit, auth, dashboard, exports, invoices, maintenance, seed, vendors
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.services.demo_users import ensure_demo_users
@@ -45,6 +45,7 @@ app.include_router(seed.router, prefix="/api/seed", tags=["seed"])
 app.include_router(audit.router, prefix="/api/audit", tags=["audit"])
 app.include_router(vendors.router, prefix="/api/vendors", tags=["vendors"])
 app.include_router(maintenance.router, prefix="/api/maintenance", tags=["maintenance"])
+app.include_router(exports.router, prefix="/api/exports", tags=["exports"])
 
 
 @app.get("/api/health")
