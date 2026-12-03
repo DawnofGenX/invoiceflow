@@ -8,13 +8,14 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.auth.deps import require_level
 from app.database import get_db
 from app.models import Invoice, InvoiceStatus
 
 router = APIRouter()
 
 
-@router.get("/")
+@router.get("/", dependencies=[Depends(require_level(0))])
 def list_vendors(db: Session = Depends(get_db)) -> list[dict]:
     rows = db.execute(
         select(

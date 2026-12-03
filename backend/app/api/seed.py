@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.auth.deps import require_level
 from app.database import get_db
 from app.models import Invoice, InvoiceStatus, POLineItem, PurchaseOrder
 
@@ -95,6 +96,6 @@ def seed_demo_data(db: Session) -> dict:
     return {"seeded": True, "purchase_orders": 3, "prior_invoices": 3}
 
 
-@router.post("/")
+@router.post("/", dependencies=[Depends(require_level(2))])
 def seed(db: Session = Depends(get_db)) -> dict:
     return seed_demo_data(db)

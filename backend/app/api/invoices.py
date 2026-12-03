@@ -19,6 +19,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from sse_starlette.sse import EventSourceResponse
 
+from app.auth.deps import require_level
 from app.database import SessionLocal, get_db
 from app.models import AuditLog, Invoice, InvoiceStatus
 from app.schemas import (
@@ -119,7 +120,12 @@ async def _ingest(db: Session, file: UploadFile) -> Invoice:
     return invoice
 
 
-@router.post("/upload", response_model=InvoiceUploadResponse, status_code=201)
+@router.post(
+    "/upload",
+    response_model=InvoiceUploadResponse,
+    status_code=201,
+    dependencies=[Depends(require_level(1))],
+)
 async def upload_invoice(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
@@ -130,7 +136,12 @@ async def upload_invoice(
     return InvoiceUploadResponse(invoice_id=invoice.id, status="pending")
 
 
-@router.post("/upload-batch", response_model=BatchUploadResponse, status_code=201)
+@router.post(
+    "/upload-batch",
+    response_model=BatchUploadResponse,
+    status_code=201,
+    dependencies=[Depends(require_level(1))],
+)
 async def upload_batch(
     background_tasks: BackgroundTasks,
     files: list[UploadFile] = File(...),
@@ -160,7 +171,11 @@ async def upload_batch(
     )
 
 
-@router.get("/", response_model=list[InvoiceSummary])
+@router.get(
+    "/",
+    response_model=list[InvoiceSummary],
+    dependencies=[Depends(require_level(0))],
+)
 def list_invoices(
     status: str | None = None,
     q: str | None = None,
@@ -186,7 +201,11 @@ def list_invoices(
     return list(db.execute(stmt).scalars())
 
 
-@router.get("/{invoice_id}", response_model=InvoiceDetail)
+@router.get(
+    "/{invoice_id}",
+    response_model=InvoiceDetail,
+    dependencies=[Depends(require_level(0))],
+)
 def get_invoice(invoice_id: str, db: Session = Depends(get_db)) -> Invoice:
     invoice = db.get(Invoice, invoice_id)
     if invoice is None:
@@ -194,7 +213,11 @@ def get_invoice(invoice_id: str, db: Session = Depends(get_db)) -> Invoice:
     return invoice
 
 
-@router.get("/{invoice_id}/audit", response_model=list[AuditLogOut])
+@router.get(
+    "/{invoice_id}/audit",
+    response_model=list[AuditLogOut],
+    dependencies=[Depends(require_level(0))],
+)
 def get_audit(invoice_id: str, db: Session = Depends(get_db)) -> list[AuditLog]:
     if db.get(Invoice, invoice_id) is None:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -207,7 +230,10 @@ def get_audit(invoice_id: str, db: Session = Depends(get_db)) -> list[AuditLog]:
     )
 
 
-@router.get("/{invoice_id}/audit/export")
+@router.get(
+    "/{invoice_id}/audit/export",
+    dependencies=[Depends(require_level(0))],
+)
 def export_audit(
     invoice_id: str, format: str = "json", db: Session = Depends(get_db)
 ) -> Response:
@@ -236,7 +262,10 @@ def export_audit(
     raise HTTPException(status_code=400, detail="format must be 'json' or 'pdf'")
 
 
-@router.get("/{invoice_id}/stream")
+@router.get(
+    "/{invoice_id}/stream",
+    dependencies=[Depends(require_level(0))],
+)
 async def stream_invoice(invoice_id: str) -> EventSourceResponse:
     async def event_stream():
         q = bus.subscribe(invoice_id)

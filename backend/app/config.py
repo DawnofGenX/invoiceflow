@@ -1,6 +1,7 @@
 """Application settings loaded from environment / .env file."""
 from functools import lru_cache
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -36,6 +37,15 @@ class Settings(BaseSettings):
     # App
     cors_origins: str = "http://localhost:3000"
     secret_key: str = "change-me"
+    production: bool = False
+    cookie_secure: bool = False
+    cookie_samesite: str = "lax"
+    session_hours: int = 12
+    demo_users_enabled: bool = True
+    demo_password: str = Field(
+        default="invoiceflow-demo-2026",
+        validation_alias=AliasChoices("INVOICEFLOW_DEMO_PASSWORD", "demo_password"),
+    )
 
     # Processing thresholds
     low_confidence_threshold: float = 0.7

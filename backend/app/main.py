@@ -4,14 +4,26 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import approvals, audit, dashboard, invoices, maintenance, seed, vendors
+from app.api import approvals, audit, auth, dashboard, invoices, maintenance, seed, vendors
 from app.config import settings
-from app.database import Base, engine
+from app.database import Base, SessionLocal, engine
+from app.services.demo_users import ensure_demo_users
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    if settings.production and (
+        settings.secret_key in {"change-me", ""} or len(settings.secret_key) < 32
+    ):
+        raise RuntimeError(
+            "Refusing to start in production with a default or short SECRET_KEY"
+        )
     Base.metadata.create_all(engine)
+    db = SessionLocal()
+    try:
+        ensure_demo_users(db)
+    finally:
+        db.close()
     yield
 
 
@@ -25,6 +37,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(invoices.router, prefix="/api/invoices", tags=["invoices"])
 app.include_router(approvals.router, prefix="/api/approvals", tags=["approvals"])
 app.include_router(dashboard.router, prefix="/api/dashboard", tags=["dashboard"])

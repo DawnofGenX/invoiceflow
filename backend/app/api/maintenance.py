@@ -23,6 +23,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.auth.deps import require_level
 from app.config import settings
 from app.database import get_db
 from app.models import ApprovalRequest, AuditLog, Invoice, LineItem, Payment
@@ -61,7 +62,7 @@ def _count(db: Session, model: Any, column: Any, ids: list[str]) -> int:
     )
 
 
-@router.post("/reset-e2e")
+@router.post("/reset-e2e", dependencies=[Depends(require_level(2))])
 def reset_e2e(
     db: Session = Depends(get_db),
     x_e2e_token: str = Header(default="", alias="X-E2E-Token"),
