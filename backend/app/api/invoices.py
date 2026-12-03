@@ -1,10 +1,15 @@
-"""Invoice endpoints: upload, list, detail, audit, export, SSE stream."""
+"""Invoice endpoints: upload, list, detail, document, audit, export, SSE stream."""
 import asyncio
 import json
+import logging
+import mimetypes
 import os
 import queue
+import re
+import shutil
 import tempfile
 from decimal import Decimal
+from pathlib import Path
 
 from fastapi import (
     APIRouter,
@@ -12,15 +17,17 @@ from fastapi import (
     Depends,
     File,
     HTTPException,
+    Request,
     UploadFile,
 )
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from sse_starlette.sse import EventSourceResponse
 
 from app.auth.deps import require_level
-from app.database import SessionLocal, get_db
+from app.config import settings
+from app.database import SessionLocal, get_db, new_uuid
 from app.models import AuditLog, Invoice, InvoiceStatus
 from app.schemas import (
     AuditLogOut,
@@ -36,8 +43,91 @@ from app.services.events import bus
 from app.services.ocr import OCRError, extract_document_text
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 _ALLOWED = {".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"}
+_EXT_TO_MIME = {
+    ".pdf": "application/pdf",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".tif": "image/tiff",
+    ".tiff": "image/tiff",
+    ".webp": "image/webp",
+}
+_MAX_BYTES_DETAIL = "File exceeds the 10 MB limit"
+_UNSUPPORTED_MAGIC_DETAIL = (
+    "Unsupported file type: expected PDF, PNG, JPEG, TIFF or WebP"
+)
+_MISSING_DOC_DETAIL = "The source document was not retained for this invoice"
+
+
+def _sniff_media_type(header: bytes) -> str | None:
+    """Identify supported document types from their leading magic bytes."""
+    if header.startswith(b"%PDF"):
+        return "application/pdf"
+    if header.startswith(b"\x89PNG"):
+        return "image/png"
+    if header.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if header.startswith((b"II*\x00", b"MM\x00*")):
+        return "image/tiff"
+    if len(header) >= 12 and header[:4] == b"RIFF" and header[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def _sanitise_filename(raw_name: str | None) -> str:
+    """Keep the basename, replace disallowed characters, and forbid '..'."""
+    base = (raw_name or "").replace("\\", "/").split("/")[-1]
+    cleaned = re.sub(r"[^A-Za-z0-9._-]", "_", base)
+    while ".." in cleaned:
+        cleaned = cleaned.replace("..", ".")
+    if cleaned in {"", "."}:
+        return "upload.pdf"
+    if cleaned.startswith("."):
+        cleaned = f"upload{cleaned}"
+    return cleaned
+
+
+def _check_content_length(request: Request) -> None:
+    """Reject obviously oversized single-file uploads before buffering the body."""
+    raw = request.headers.get("content-length")
+    if raw is None:
+        return
+    try:
+        length = int(raw)
+    except ValueError:
+        return
+    # Allow multipart boundary/header overhead around an exact-limit upload.
+    if length > settings.max_upload_bytes + 64 * 1024:
+        raise HTTPException(status_code=413, detail=_MAX_BYTES_DETAIL)
+
+
+async def _read_upload_bounded(file: UploadFile, max_bytes: int) -> bytes:
+    """Enforce the upload size cap before reading where possible, and while reading."""
+    if file.size is not None and file.size > max_bytes:
+        raise HTTPException(status_code=413, detail=_MAX_BYTES_DETAIL)
+    part_cl = file.headers.get("content-length") if file.headers else None
+    if part_cl is not None:
+        try:
+            if int(part_cl) > max_bytes:
+                raise HTTPException(status_code=413, detail=_MAX_BYTES_DETAIL)
+        except ValueError:
+            pass
+
+    chunks: list[bytes] = []
+    total = 0
+    chunk_size = min(max_bytes + 1, 1024 * 1024)
+    while True:
+        chunk = await file.read(chunk_size)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise HTTPException(status_code=413, detail=_MAX_BYTES_DETAIL)
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 def _run_pipeline(invoice_id: str, file_path: str, raw_text: str) -> None:
@@ -70,22 +160,34 @@ def _run_pipeline(invoice_id: str, file_path: str, raw_text: str) -> None:
 
 
 async def _ingest(db: Session, file: UploadFile) -> Invoice:
-    """Validate, OCR and persist a pending Invoice row for one uploaded file.
+    """Validate, OCR, retain and persist a pending Invoice row for one uploaded file.
 
-    Raises HTTPException(400) for unsupported types and HTTPException(422) when the
-    document has no extractable text. Persistence is committed here so the caller can
-    queue the background pipeline against a real row id.
+    Raises HTTPException(400) for unsupported types, HTTPException(413) when over
+    the upload cap, HTTPException(415) on magic-byte mismatch, and HTTPException(422)
+    when the document is empty or has no extractable text. Persistence is committed
+    here so the caller can queue the background pipeline against a real row id.
     """
     filename = file.filename or "upload.pdf"
-    suffix = os.path.splitext(filename)[1].lower() or ".pdf"
+    raw_base = filename.replace("\\", "/").split("/")[-1]
+    suffix = os.path.splitext(raw_base)[1].lower() or ".pdf"
     if suffix not in _ALLOWED:
         raise HTTPException(
             status_code=400, detail=f"Unsupported file type: {suffix or 'unknown'}"
         )
 
-    content = await file.read()
+    content = await _read_upload_bounded(file, settings.max_upload_bytes)
     if not content:
         raise HTTPException(status_code=422, detail=f"{filename}: uploaded file is empty")
+
+    sniffed = _sniff_media_type(content[:16])
+    expected = _EXT_TO_MIME.get(suffix)
+    if sniffed is None or expected is None or sniffed != expected:
+        raise HTTPException(status_code=415, detail=_UNSUPPORTED_MAGIC_DETAIL)
+
+    safe_name = _sanitise_filename(raw_base)
+    invoice_id = new_uuid()
+    stored_path = safe_name
+    retention_error: OSError | None = None
 
     fd, path = tempfile.mkstemp(suffix=suffix)
     try:
@@ -95,26 +197,60 @@ async def _ingest(db: Session, file: UploadFile) -> Invoice:
             raw_text = extract_document_text(path)
         except OCRError as exc:
             raise HTTPException(status_code=422, detail=f"{filename}: {exc}")
+
+        if not raw_text.strip():
+            raise HTTPException(
+                status_code=422, detail=f"{filename}: no text could be extracted"
+            )
+
+        upload_root = Path(settings.upload_dir).resolve()
+        invoice_dir = (upload_root / invoice_id).resolve()
+        dest_path = (invoice_dir / safe_name).resolve()
+        if not dest_path.is_relative_to(invoice_dir):
+            raise HTTPException(status_code=400, detail="Invalid filename")
+
+        try:
+            invoice_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, dest_path)
+            stored_path = f"{invoice_id}/{safe_name}"
+        except OSError as exc:
+            retention_error = exc
+            logger.warning(
+                "Failed to retain uploaded document %s/%s: %s",
+                invoice_id,
+                safe_name,
+                exc,
+            )
+            try:
+                dest_path.unlink(missing_ok=True)
+            except OSError:
+                pass
     finally:
         try:
             os.unlink(path)
         except OSError:
             pass
 
-    if not raw_text.strip():
-        raise HTTPException(
-            status_code=422, detail=f"{filename}: no text could be extracted"
-        )
-
     invoice = Invoice(
+        id=invoice_id,
         invoice_number="",
         vendor_name="",
         amount=Decimal("0"),
         status=InvoiceStatus.PENDING.value,
         raw_text=raw_text,
-        file_path=filename,
+        file_path=stored_path,
     )
     db.add(invoice)
+    db.flush()
+    if retention_error is not None:
+        record_audit(
+            db,
+            invoice_id=invoice.id,
+            agent_name="orchestrator",
+            action="document_retention_error",
+            reasoning=f"Failed to retain source document: {retention_error}",
+            confidence=0.0,
+        )
     db.commit()
     db.refresh(invoice)
     return invoice
@@ -124,7 +260,7 @@ async def _ingest(db: Session, file: UploadFile) -> Invoice:
     "/upload",
     response_model=InvoiceUploadResponse,
     status_code=201,
-    dependencies=[Depends(require_level(1))],
+    dependencies=[Depends(require_level(1)), Depends(_check_content_length)],
 )
 async def upload_invoice(
     background_tasks: BackgroundTasks,
@@ -217,6 +353,39 @@ def get_invoice(invoice_id: str, db: Session = Depends(get_db)) -> Invoice:
     if invoice is None:
         raise HTTPException(status_code=404, detail="Invoice not found")
     return invoice
+
+
+@router.get(
+    "/{invoice_id}/document",
+    dependencies=[Depends(require_level(0))],
+)
+def get_invoice_document(
+    invoice_id: str, db: Session = Depends(get_db)
+) -> FileResponse:
+    invoice = db.get(Invoice, invoice_id)
+    if invoice is None:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    if not invoice.file_path:
+        raise HTTPException(status_code=404, detail=_MISSING_DOC_DETAIL)
+
+    upload_root = Path(settings.upload_dir).resolve()
+    candidate = (upload_root / invoice.file_path).resolve()
+    if not candidate.is_relative_to(upload_root) or not candidate.is_file():
+        raise HTTPException(status_code=404, detail=_MISSING_DOC_DETAIL)
+
+    with open(candidate, "rb") as fh:
+        header = fh.read(16)
+    media_type = (
+        _sniff_media_type(header)
+        or mimetypes.guess_type(candidate.name)[0]
+        or "application/octet-stream"
+    )
+    return FileResponse(
+        path=candidate,
+        media_type=media_type,
+        filename=candidate.name,
+        content_disposition_type="inline",
+    )
 
 
 @router.get(

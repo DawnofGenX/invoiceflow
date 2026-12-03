@@ -182,7 +182,28 @@ export interface AgentEvent {
   issues?: Array<{ check: string; severity: string; reason: string }>;
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export class ApiError extends Error {
+  status: number;
+  detail: string;
+
+  constructor(status: number, statusText: string, body: string) {
+    let detail = body;
+    try {
+      const parsed = JSON.parse(body) as { detail?: unknown };
+      if (typeof parsed.detail === "string" && parsed.detail.trim()) {
+        detail = parsed.detail;
+      }
+    } catch {
+      // Keep raw response body when not JSON.
+    }
+    super(`API ${status} ${statusText}: ${body}`);
+    this.name = "ApiError";
+    this.status = status;
+    this.detail = detail;
+  }
+}
+
+async function fetchResponse(path: string, init?: RequestInit): Promise<Response> {
   const headers = new Headers(init?.headers);
   const auth = authHeaders();
   if (auth.Authorization && !headers.has("Authorization")) {
@@ -207,12 +228,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       }
     }
     const body = await res.text();
-    throw new Error(`API ${res.status} ${res.statusText}: ${body}`);
+    throw new ApiError(res.status, res.statusText, body);
   }
   if (!res.ok) {
     const body = await res.text();
-    throw new Error(`API ${res.status} ${res.statusText}: ${body}`);
+    throw new ApiError(res.status, res.statusText, body);
   }
+  return res;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetchResponse(path, init);
   return res.json() as Promise<T>;
 }
 
@@ -266,6 +292,15 @@ export const api = {
     );
   },
   seed: () => request<{ seeded: boolean }>("/api/seed/", { method: "POST" }),
+  fetchDocument: async (id: string): Promise<{ url: string; type: string }> => {
+    const res = await fetchResponse(`/api/invoices/${id}/document`);
+    const blob = await res.blob();
+    const type =
+      res.headers.get("Content-Type")?.split(";")[0]?.trim() ||
+      blob.type ||
+      "application/octet-stream";
+    return { url: URL.createObjectURL(blob), type };
+  },
   streamUrl: (id: string) => `${API_URL}/api/invoices/${id}/stream`,
   exportUrl: (id: string, format: "json" | "pdf") =>
     `${API_URL}/api/invoices/${id}/audit/export?format=${format}`,

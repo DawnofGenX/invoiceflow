@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     # OCR
     tesseract_path: str = "/usr/bin/tesseract"
 
+    # Uploads
+    upload_dir: str = "./data/uploads"
+    max_upload_bytes: int = 10 * 1024 * 1024
+
     # App
     cors_origins: str = "http://localhost:3000"
     secret_key: str = "change-me"

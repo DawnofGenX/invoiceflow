@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   api,
+  ApiError,
   type AuditEntry,
   type InvoiceDetail as InvoiceDetailType,
 } from "@/lib/api";
@@ -75,6 +76,119 @@ function classifyValidationEntry(
   if (entry.rule_fired && FAIL_RULES.has(entry.rule_fired)) return "fail";
   if (entry.rule_fired === "new_vendor" || sev === "info") return "caution";
   return "pass";
+}
+
+type DocState =
+  | { status: "loading" }
+  | { status: "ready"; url: string; type: string }
+  | { status: "missing"; message: string }
+  | { status: "error"; message: string };
+
+function SourceDocument({
+  id,
+  filename,
+}: {
+  id: string;
+  filename: string | null;
+}) {
+  const [docState, setDocState] = useState<DocState>({ status: "loading" });
+
+  useEffect(() => {
+    let live = true;
+    let objectUrl: string | null = null;
+
+    api
+      .fetchDocument(id)
+      .then((doc) => {
+        if (!live) {
+          URL.revokeObjectURL(doc.url);
+          return;
+        }
+        objectUrl = doc.url;
+        setDocState({ status: "ready", url: doc.url, type: doc.type });
+      })
+      .catch((err) => {
+        if (!live) return;
+        if (err instanceof ApiError && err.status === 404) {
+          setDocState({ status: "missing", message: err.detail });
+        } else {
+          setDocState({
+            status: "error",
+            message: err instanceof Error ? err.message : String(err),
+          });
+        }
+      });
+
+    return () => {
+      live = false;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [id]);
+
+  return (
+    <div className="border-b border-rule-paper px-4 py-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-2">
+          Source document
+        </span>
+        {docState.status === "ready" && (
+          <a
+            href={docState.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink underline decoration-rule underline-offset-4 hover:border-structure"
+          >
+            Open
+          </a>
+        )}
+      </div>
+
+      {docState.status === "loading" && (
+        <p className="font-mono text-[12px] text-ink-2">
+          Retrieving document…
+        </p>
+      )}
+
+      {docState.status === "missing" && (
+        <p className="text-[13px] text-ink-2">{docState.message}</p>
+      )}
+
+      {docState.status === "error" && (
+        <p className="text-[13px] text-ink-2">{docState.message}</p>
+      )}
+
+      {docState.status === "ready" && docState.type.startsWith("image/") && (
+        <div className="rounded-[2px] border border-rule-paper bg-paper p-2">
+          {/* Blob URLs require authenticated fetch + createObjectURL; next/image cannot proxy blob: URLs. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={docState.url}
+            alt={filename || "Source document"}
+            className="max-h-[420px] w-full bg-paper object-contain"
+          />
+        </div>
+      )}
+
+      {docState.status === "ready" && docState.type === "application/pdf" && (
+        <iframe
+          src={docState.url}
+          title={filename || "Source document"}
+          className="h-[420px] w-full rounded-[2px] border border-rule-paper bg-paper"
+        />
+      )}
+
+      {docState.status === "ready" &&
+        !docState.type.startsWith("image/") &&
+        docState.type !== "application/pdf" && (
+          <p className="text-[13px] text-ink-2">
+            Preview unavailable for {docState.type}. Use Open to view the
+            document.
+          </p>
+        )}
+    </div>
+  );
 }
 
 export default function InvoiceDetail({ id }: { id: string }) {
@@ -399,6 +513,11 @@ export default function InvoiceDetail({ id }: { id: string }) {
             padded={false}
             className="flex min-h-0 flex-1 flex-col"
           >
+            <SourceDocument
+              key={invoice.id}
+              id={invoice.id}
+              filename={invoice.file_path}
+            />
             {invoice.raw_text ? (
               <details open className="group">
                 <summary className="cursor-pointer select-none px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-2 hover:text-ink">
