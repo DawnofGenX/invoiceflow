@@ -1,0 +1,65 @@
+{
+  "uploads": [
+    {
+      "file": "sample-clean.pdf",
+      "invoice_id": "e43b67d1-ffb2-471c-a568-ff50c3e8d410",
+      "status": "payment_scheduled",
+      "vendor_name": "Acme Industrial Supply",
+      "amount": 450.0,
+      "stream_row_count": 9,
+      "stream_unique_count": 9,
+      "stream_rows": [
+        "16:52:17\nINTAKE\nclassify_document \u2014 started",
+        "16:52:17\nINTAKE\nclassify_document\n100.0%\nno_rule\n100.0%\n\nThe document is explicitly titled 'INVOICE' and includes invoice number, invoice date, due date, line items, quantities, unit prices, and total amount.",
+        "16:52:17\nEXTRACTION\nextract_fields \u2014 started",
+        "16:52:17\nEXTRACTION\nextract_fields\n98.0%\nno_rule\n98.0%\n\nExtracted from invoice text; tax not listed, so null.",
+        "16:52:17\nVALIDATION\nvalidate \u2014 started",
+        "16:52:17\nVALIDATION\nvalidate\n\u2014\n\nAll validation checks passed",
+        "16:52:17\nAPPROVAL\nroute_approval \u2014 started",
+        "16:52:17\nAPPROVAL\nroute_approval\n\u2014\n\nAmount $450.00 is within auto-approval threshold 'auto-approve'",
+        "16:52:17\nSYSTEM\nPipeline settled\nSCHEDULED"
+      ]
+    },
+    {
+      "file": "high_value_02.pdf",
+      "invoice_id": "6e68d473-d3de-49cc-a094-4625d2d3ccb7",
+      "status": "awaiting_approval",
+      "vendor_name": "Cobalt Logistics",
+      "amount": 12600.0,
+      "stream_row_count": 9,
+      "stream_unique_count": 9,
+      "stream_rows": [
+        "16:52:27\nINTAKE\nclassify_document \u2014 started",
+        "16:52:27\nINTAKE\nclassify_document\n99.0%\nno_rule\n99.0%\n\nThe document is explicitly labeled as an invoice and includes an invoice number, issue date, due date, itemized charges, and total due.",
+        "16:52:27\nEXTRACTION\nextract_fields \u2014 started",
+        "16:52:27\nEXTRACTION\nextract_fields\n98.0%\nno_rule\n98.0%\n\nExtracted vendor, invoice number, dates, and itemized line from document. No tax, PO, or email present.",
+        "16:52:27\nVALIDATION\nvalidate \u2014 started",
+        "16:52:27\nVALIDATION\nvalidate\n\u2014\n\nAll validation checks passed",
+        "16:52:27\nAPPROVAL\nroute_approval \u2014 started",
+        "16:52:27\nAPPROVAL\nroute_approval\n\u2014\n\nAmount $12600.00 requires 'dual' approval (rule 'dual')",
+        "16:52:27\nSYSTEM\nPipeline settled\nHELD"
+      ]
+    },
+    {
+      "file": "sample-new-vendor.pdf",
+      "invoice_id": "e64e5c19-34ee-4024-84bc-ab6070a2d121",
+      "status": "awaiting_approval",
+      "vendor_name": "Nova Robotics LLC",
+      "amount": 200.0,
+      "stream_row_count": 9,
+      "stream_unique_count": 9,
+      "stream_rows": [
+        "16:52:36\nINTAKE\nclassify_document \u2014 started",
+        "16:52:36\nINTAKE\nclassify_document\n99.0%\nno_rule\n99.0%\n\nDocument is labeled INVOICE and contains invoice number, dates, line items, and total.",
+        "16:52:36\nEXTRACTION\nextract_fields \u2014 started",
+        "16:52:36\nEXTRACTION\nextract_fields\n100.0%\nno_rule\n100.0%\n\nAll relevant fields extracted successfully from invoice text; vendor email and PO number are not present.",
+        "16:52:36\nVALIDATION\nvalidate \u2014 started",
+        "16:52:36\nVALIDATION\nvalidate\n\u2014\n\nAll validation checks passed",
+        "16:52:36\nAPPROVAL\nroute_approval \u2014 started",
+        "16:52:36\nAPPROVAL\nroute_approval\n\u2014\n\nNew vendor 'Nova Robotics LLC' requires manual verification before payment",
+        "16:52:36\nSYSTEM\nPipeline settled\nHELD"
+      ]
+    }
+  ],
+  "console_errors": []
+}

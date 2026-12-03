@@ -1,0 +1,59 @@
+InvoiceFlow
+
+PIPELINE INTAKE @0 - EXTRACT @O - VALIDATE @@ - ROUTE @® - HOLD 00
+CONFIRMATION SLIP
+j. 5 2
+INV-2025-60... Cobalt Logistics $12,600.00 — dual_epproval —— 98.0% [@ SCHEDULED] 2m INV-2025-6012
+(ESCHEDULED) seAL asarKs
+INV-2024-020 Cobalt Logistics $7,000.00 — no_tule - se) 5m
+ISSUED Dec @3 16:52
+INV-2024-010 Baker Manufacturing $980.00 - no_tule - (seme 5m
+VENDOR Cobait Logistics
+INV-2024-900 Acme Industrial Supply $400.00 - no_xule - sae) 5m AMOUNT $12,600.00
+Po -
+
+CONFIDENCE 98.0%
+
+DECIDING RULE
+Guai_epprovel | = 98.0%
+
+Dual-control approval completed by two administrators.
+
+‘Dual approval compieted for request bde45f7c-ccel-4cab-8823-
+
+4819cb1b6906 on invoice INV-2025-6012 by Daniel O'Keefe (admin) and
+Priya Nair (admin): Second admin signature by Priya
+
+DECISION LINES 12 printed
+01 © INTAKE classify_document
+
+29.0% - 1962 ms - 16:52:22
+
+‘The documents explicitly labeled as an invoice and includes an invoice
+number, issue date, due date, itemized charges, and total due.
+
+02 © EXTRACTION extract_fields
+98.0% + 4525 ms - 16:52:27
+
+Extracted vendor, invoice number, dates, and itemized line from
+document. No tax, PO, or email present.
+
+03 © VALIDATION po_match 100.0% - O ms - 16:52:27
+
+No PO number present on the invoice
+
+04 © VALIDATION invoice_identity
+100.0% - 0 ms - 16:52:27
+
+Invoice INV-2025-6012 for $12600.00 carries both an identifier and a
+
+payable total
+@5 © VALIDATION duplicate_check
+
+100.0% - 0 ms - 16:52:27
+No dupicate found
+LINE ITEM OPEN DOSSIER ~
+
+REF GEG8D473 RULE dual_approval
+SEAL BSBFK4
+ONE OR. ox

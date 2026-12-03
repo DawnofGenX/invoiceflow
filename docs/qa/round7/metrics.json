@@ -1,0 +1,812 @@
+{
+  "check4_live_pipeline": {
+    "uploads": [
+      {
+        "file": "sample-clean.pdf",
+        "invoice_id": "e43b67d1-ffb2-471c-a568-ff50c3e8d410",
+        "status": "payment_scheduled",
+        "vendor_name": "Acme Industrial Supply",
+        "amount": 450.0,
+        "stream_row_count": 9,
+        "stream_unique_count": 9,
+        "stream_rows": [
+          "16:52:17\nINTAKE\nclassify_document \u2014 started",
+          "16:52:17\nINTAKE\nclassify_document\n100.0%\nno_rule\n100.0%\n\nThe document is explicitly titled 'INVOICE' and includes invoice number, invoice date, due date, line items, quantities, unit prices, and total amount.",
+          "16:52:17\nEXTRACTION\nextract_fields \u2014 started",
+          "16:52:17\nEXTRACTION\nextract_fields\n98.0%\nno_rule\n98.0%\n\nExtracted from invoice text; tax not listed, so null.",
+          "16:52:17\nVALIDATION\nvalidate \u2014 started",
+          "16:52:17\nVALIDATION\nvalidate\n\u2014\n\nAll validation checks passed",
+          "16:52:17\nAPPROVAL\nroute_approval \u2014 started",
+          "16:52:17\nAPPROVAL\nroute_approval\n\u2014\n\nAmount $450.00 is within auto-approval threshold 'auto-approve'",
+          "16:52:17\nSYSTEM\nPipeline settled\nSCHEDULED"
+        ]
+      },
+      {
+        "file": "high_value_02.pdf",
+        "invoice_id": "6e68d473-d3de-49cc-a094-4625d2d3ccb7",
+        "status": "awaiting_approval",
+        "vendor_name": "Cobalt Logistics",
+        "amount": 12600.0,
+        "stream_row_count": 9,
+        "stream_unique_count": 9,
+        "stream_rows": [
+          "16:52:27\nINTAKE\nclassify_document \u2014 started",
+          "16:52:27\nINTAKE\nclassify_document\n99.0%\nno_rule\n99.0%\n\nThe document is explicitly labeled as an invoice and includes an invoice number, issue date, due date, itemized charges, and total due.",
+          "16:52:27\nEXTRACTION\nextract_fields \u2014 started",
+          "16:52:27\nEXTRACTION\nextract_fields\n98.0%\nno_rule\n98.0%\n\nExtracted vendor, invoice number, dates, and itemized line from document. No tax, PO, or email present.",
+          "16:52:27\nVALIDATION\nvalidate \u2014 started",
+          "16:52:27\nVALIDATION\nvalidate\n\u2014\n\nAll validation checks passed",
+          "16:52:27\nAPPROVAL\nroute_approval \u2014 started",
+          "16:52:27\nAPPROVAL\nroute_approval\n\u2014\n\nAmount $12600.00 requires 'dual' approval (rule 'dual')",
+          "16:52:27\nSYSTEM\nPipeline settled\nHELD"
+        ]
+      },
+      {
+        "file": "sample-new-vendor.pdf",
+        "invoice_id": "e64e5c19-34ee-4024-84bc-ab6070a2d121",
+        "status": "awaiting_approval",
+        "vendor_name": "Nova Robotics LLC",
+        "amount": 200.0,
+        "stream_row_count": 9,
+        "stream_unique_count": 9,
+        "stream_rows": [
+          "16:52:36\nINTAKE\nclassify_document \u2014 started",
+          "16:52:36\nINTAKE\nclassify_document\n99.0%\nno_rule\n99.0%\n\nDocument is labeled INVOICE and contains invoice number, dates, line items, and total.",
+          "16:52:36\nEXTRACTION\nextract_fields \u2014 started",
+          "16:52:36\nEXTRACTION\nextract_fields\n100.0%\nno_rule\n100.0%\n\nAll relevant fields extracted successfully from invoice text; vendor email and PO number are not present.",
+          "16:52:36\nVALIDATION\nvalidate \u2014 started",
+          "16:52:36\nVALIDATION\nvalidate\n\u2014\n\nAll validation checks passed",
+          "16:52:36\nAPPROVAL\nroute_approval \u2014 started",
+          "16:52:36\nAPPROVAL\nroute_approval\n\u2014\n\nNew vendor 'Nova Robotics LLC' requires manual verification before payment",
+          "16:52:36\nSYSTEM\nPipeline settled\nHELD"
+        ]
+      }
+    ],
+    "console_errors": []
+  },
+  "check5_route_gate": {
+    "unauthenticated_redirects": {
+      "/": "http://localhost:3070/login?next=%2F",
+      "/upload": "http://localhost:3070/login?next=%2Fupload",
+      "/approvals": "http://localhost:3070/login?next=%2Fapprovals",
+      "/audit": "http://localhost:3070/login?next=%2Faudit",
+      "/vendors": "http://localhost:3070/login?next=%2Fvendors",
+      "/invoices/6e68d473-d3de-49cc-a094-4625d2d3ccb7": "http://localhost:3070/login?next=%2Finvoices%2F6e68d473-d3de-49cc-a094-4625d2d3ccb7"
+    },
+    "viewer_upload": {
+      "has_readonly_notice": true,
+      "has_dropzone_text": false,
+      "file_input_count": 0,
+      "excerpt": "INTAKE DESK / OCR + PIPELINE\n\nIntake\n\nSend one or more instruments into the pipeline. Each document is classified, extracted, checked against six deterministic controls, and stamped with its engraved seal.\n\nRead-only authority\nThis role cannot intake documents\n\nSigned in as viewer, which can read the register and the audit trail but cannot put new documents into the pipeline. Ask a manager or an a"
+    },
+    "viewer_pages": {
+      "/": {
+        "url": "http://localhost:3070/",
+        "h1": "Decision register"
+      },
+      "/approvals": {
+        "url": "http://localhost:3070/approvals",
+        "h1": "Approval desk"
+      },
+      "/audit": {
+        "url": "http://localhost:3070/audit",
+        "h1": "Transparency report"
+      },
+      "/vendors": {
+        "url": "http://localhost:3070/vendors",
+        "h1": "Supplier register"
+      },
+      "/invoices/6e68d473-d3de-49cc-a094-4625d2d3ccb7": {
+        "url": "http://localhost:3070/invoices/6e68d473-d3de-49cc-a094-4625d2d3ccb7",
+        "h1": "INV-2025-6012"
+      }
+    },
+    "sign_out_url": "http://localhost:3070/login?next=%2Finvoices%2F6e68d473-d3de-49cc-a094-4625d2d3ccb7"
+  },
+  "check6_approval_authority": {
+    "maya_card_text": "Cobalt Logistics\nINV-2025-6012\nRaised Dec 03 16:52\nSEAL NS09V2\nHELD\n\nAMOUNT\n\n$12,600.00\n\nCONFIDENCE\n\n98.0%\n\nREQUIRED AUTHORITY\n\nDUAL\n\nSIGNATURES\n\n0 of 2\n\nROUTING RULE & REASON\n\ndual\n98.0%\n\nAmount is $10,000 or more; routed for dual-control approval.\n\nAmount $12600.00 requires 'dual' approval (rule 'dual')\n\nDUAL SIGNATURES\n0 OF 2\nCLERK DECISION NOTE (OPTIONAL)\nReject / Void\nApprove\n\nA manager cannot settle a decision that requires dual admin approval\n\nINSPECT FULL DOSSIER \u2192\nREF\n6E68D473\nRULE\ndual\nCONF\n98.0%\nSEAL\nNS09V2",
+    "maya_approve_disabled": true,
+    "maya_reject_disabled": true,
+    "approvals_page_filter_controls": [],
+    "daniel_after_1of2_text": "Cobalt Logistics\nINV-2025-6012\nRaised Dec 03 16:52\nSEAL D4JJSW\nHELD\n\nAMOUNT\n\n$12,600.00\n\nCONFIDENCE\n\n98.0%\n\nREQUIRED AUTHORITY\n\nDUAL\n\nSIGNATURES\n\n1 of 2\n\nROUTING RULE & REASON\n\ndual_signature_partial\n98.0%\n\nFirst dual-control signature recorded; awaiting a second administrator.\n\nAmount $12600.00 requires 'dual' approval (rule 'dual')\n\nDUAL SIGNATURES\n1 OF 2\nCLERK DECISION NOTE (OPTIONAL)\nReject / Void\nApprove\n\nYou already signed this decision\n\nRECORDED SIGNATURES\n\nDaniel O'Keefe (ADMIN)\nDec 03 16:53\n\nFirst admin signature by Daniel\n\nINSPECT FULL DOSSIER \u2192\nREF\n6E68D473\nRULE\ndual_signature_partial\nCONF\n98.0%\nSEAL\nD4JJSW",
+    "daniel_after_1of2_approve_disabled": true,
+    "daniel_duplicate_post_response": {
+      "status": 409,
+      "body": "{\"detail\":\"You already signed this decision\"}"
+    },
+    "dual_request_after_1of2": {
+      "id": "bde45f7c-cce1-4cab-88a3-4819cb1b690e",
+      "invoice_id": "6e68d473-d3de-49cc-a094-4625d2d3ccb7",
+      "approver_id": "361d6e18-cdb6-4a20-ab9d-ac92ca916aeb",
+      "status": "pending",
+      "amount_threshold": 12600.0,
+      "reason": "Amount $12600.00 requires 'dual' approval (rule 'dual')",
+      "created_at": "2026-12-03T16:52:27.242047",
+      "resolved_at": null,
+      "required_role": "dual",
+      "required_signatures": 2,
+      "signed_count": 1,
+      "approver": {
+        "id": "361d6e18-cdb6-4a20-ab9d-ac92ca916aeb",
+        "name": "Daniel O'Keefe",
+        "role": "admin"
+      },
+      "signatures": [
+        {
+          "user_id": "361d6e18-cdb6-4a20-ab9d-ac92ca916aeb",
+          "name": "Daniel O'Keefe",
+          "role": "admin",
+          "decision": "approve",
+          "comment": "First admin signature by Daniel",
+          "at": "2026-12-03T16:53:05.680063"
+        }
+      ],
+      "can_current_user_decide": false,
+      "blocked_reason": "You already signed this decision",
+      "invoice": {
+        "invoice_number": "INV-2025-6012",
+        "vendor_name": "Cobalt Logistics",
+        "amount": 12600.0,
+        "status": "awaiting_approval"
+      }
+    },
+    "home_filtered_awaiting_approval_rows": 2,
+    "opened_from_home_href": "/invoices/6e68d473-d3de-49cc-a094-4625d2d3ccb7",
+    "opened_from_approvals_url": "http://localhost:3070/invoices/6e68d473-d3de-49cc-a094-4625d2d3ccb7"
+  },
+  "check7_dual_completion": {
+    "priya_before_text": "Cobalt Logistics\nINV-2025-6012\nRaised Dec 03 16:52\nSEAL D4JJSW\nHELD\n\nAMOUNT\n\n$12,600.00\n\nCONFIDENCE\n\n98.0%\n\nREQUIRED AUTHORITY\n\nDUAL\n\nSIGNATURES\n\n1 of 2\n\nROUTING RULE & REASON\n\ndual_signature_partial\n98.0%\n\nFirst dual-control signature recorded; awaiting a second administrator.\n\nAmount $12600.00 requires 'dual' approval (rule 'dual')\n\nDUAL SIGNATURES\n1 OF 2\nCLERK DECISION NOTE (OPTIONAL)\nReject / Void\nApprove\n\nRECORDED SIGNATURES\n\nDaniel O'Keefe (ADMIN)\nDec 03 16:53\n\nFirst admin signature by Daniel\n\nINSPECT FULL DOSSIER \u2192\nREF\n6E68D473\nRULE\ndual_signature_partial\nCONF\n98.0%\nSEAL\nD4JJSW",
+    "resolved_row_text": "\t6E68D473\tCobalt Logistics\t$12,600.00\t\nSCHEDULED\t\nAPPROVED\n(2 of 2)\nDaniel O'Keefe (ADMIN)Dec 03 16:53\nFirst admin signature by Daniel\nPriya Nair (ADMIN)Dec 03 16:53\nSecond admin signature by Priya\n\tDec 03 16:53",
+    "invoice_status": "payment_scheduled",
+    "human_audit_entries": [
+      {
+        "id": "aa31fc44-c484-4507-9689-b29835975a21",
+        "agent_name": "human",
+        "action": "approval_signature",
+        "reasoning": "Daniel O'Keefe (admin) signed (1/2) approval request bde45f7c-cce1-4cab-88a3-4819cb1b690e for invoice INV-2025-6012: First admin signature by Daniel",
+        "rule_fired": "dual_signature_partial",
+        "confidence": 1.0,
+        "input_data": {
+          "request_id": "bde45f7c-cce1-4cab-88a3-4819cb1b690e",
+          "decision": "approve",
+          "comment": "First admin signature by Daniel"
+        },
+        "output_data": {
+          "actor_id": "361d6e18-cdb6-4a20-ab9d-ac92ca916aeb",
+          "actor_name": "Daniel O'Keefe",
+          "actor_role": "admin",
+          "decision": "approve",
+          "signature_index": 1,
+          "request_id": "bde45f7c-cce1-4cab-88a3-4819cb1b690e"
+        },
+        "duration_ms": 0,
+        "created_at": "2026-12-03T16:53:05.680063"
+      },
+      {
+        "id": "4635cd73-9786-48b6-b0f9-7707d12a9349",
+        "agent_name": "human",
+        "action": "approval_signature",
+        "reasoning": "Priya Nair (admin) signed (2/2) approval request bde45f7c-cce1-4cab-88a3-4819cb1b690e for invoice INV-2025-6012: Second admin signature by Priya",
+        "rule_fired": "dual_signature_partial",
+        "confidence": 1.0,
+        "input_data": {
+          "request_id": "bde45f7c-cce1-4cab-88a3-4819cb1b690e",
+          "decision": "approve",
+          "comment": "Second admin signature by Priya"
+        },
+        "output_data": {
+          "actor_id": "1e145c09-3081-40d6-8f97-7df01f09efa2",
+          "actor_name": "Priya Nair",
+          "actor_role": "admin",
+          "decision": "approve",
+          "signature_index": 2,
+          "request_id": "bde45f7c-cce1-4cab-88a3-4819cb1b690e"
+        },
+        "duration_ms": 0,
+        "created_at": "2026-12-03T16:53:15.012972"
+      },
+      {
+        "id": "504a6ab7-b87f-44bc-ac13-098d5202e444",
+        "agent_name": "human",
+        "action": "approve",
+        "reasoning": "Dual approval completed for request bde45f7c-cce1-4cab-88a3-4819cb1b690e on invoice INV-2025-6012 by Daniel O'Keefe (admin) and Priya Nair (admin): Second admin signature by Priya",
+        "rule_fired": "dual_approval",
+        "confidence": 1.0,
+        "input_data": {
+          "request_id": "bde45f7c-cce1-4cab-88a3-4819cb1b690e",
+          "decision": "approve",
+          "comment": "Second admin signature by Priya"
+        },
+        "output_data": {
+          "request_id": "bde45f7c-cce1-4cab-88a3-4819cb1b690e",
+          "decision": "approve",
+          "actor_id": "1e145c09-3081-40d6-8f97-7df01f09efa2",
+          "actor_name": "Priya Nair",
+          "actor_role": "admin",
+          "signature_index": 2,
+          "signers": [
+            {
+              "user_id": "361d6e18-cdb6-4a20-ab9d-ac92ca916aeb",
+              "name": "Daniel O'Keefe",
+              "role": "admin"
+            },
+            {
+              "user_id": "1e145c09-3081-40d6-8f97-7df01f09efa2",
+              "name": "Priya Nair",
+              "role": "admin"
+            }
+          ]
+        },
+        "duration_ms": 0,
+        "created_at": "2026-12-03T16:53:15.012979"
+      }
+    ],
+    "ui_names_daniel": true,
+    "ui_names_priya": true
+  },
+  "check8_document_preview": {
+    "dom": {
+      "has_iframe": true,
+      "iframe_src": "blob:http://localhost:3070/54089427-6994-4318-96b3-196b8a831289",
+      "has_img": false,
+      "img_src": null,
+      "open_href": "blob:http://localhost:3070/54089427-6994-4318-96b3-196b8a831289"
+    },
+    "console_errors": [],
+    "api_auth_status": 200,
+    "api_auth_content_type": "application/pdf",
+    "api_auth_magic": "%PDF-1.3",
+    "api_unauth_status": 401
+  },
+  "check9_vendors": {
+    "detail_vendor_href": "/vendors?name=Nova%20Robotics%20LLC",
+    "navigated_url": "http://localhost:3070/vendors?name=Nova%20Robotics%20LLC",
+    "has_new_badge": true,
+    "has_verification_notice": true,
+    "vendors_excerpt": "SUPPLIER REGISTER / DERIVED VENDOR PROFILES\n\nSupplier register\n\nEvery vendor profile is derived directly from recorded invoices and audit entries. Suppliers without settled history require manual verification before payment.\n\nVENDORS\n\n4\n\nESTABLISHED\n\n3\n\nNEW\n\n1\n\nSuppliers on the ledger\n4 of 4 suppliers\nSEARCH\nDerived vendor register with status, invoice counts, totals, last seen, and last rule\nVENDOR\tSTATUS\tINVOICES\tTOTAL\tSETTLED\tLAST SEEN\tLAST RULE\nCobalt Logistics\t\nESTABLISHED\t2\t$19,600.00\t2 ($19,600.00)\tDec 03 16:52\tdual_approval\nBaker Manufacturing\t\nESTABLISHED\t1\t$980.00\t1 ($980.00)\tDec 03 16:49\t\u2014\nAcme Industrial Supply\t\nESTABLISHED\t2\t$850.00\t2 ($850.00)\tDec 03 16:52\tauto_approve\nNova Robotics LLC\t\nNEW\t1\t$200.00\t0 ($0.00)\tDec 03 16:52\tnew_vendor_verification\nNova Robotics LLC\nNEW\nFirst seen Dec 3, 2026 \u00b7 Last seen Dec 03 16:52\n\nMANUAL VERIFICATION REQUIRED\n\nNo settled invoices on record for this vendor; manual verification is required before payment.\n\nINVOICES\n\n1\n\n0 void\n\nTOTAL VALUE\n\n$200.00\n\nAvg $200.00\n\nSETTLED\n\n$0.00\n\n0 settled\n\nHELD\n\n$200.00\n\n1 held\n\nAVG CONFIDENCE\n\n99.0%\n\nLAST RULE\n\nnew_vendor_verification\n\nDec 03 16:52\n\nSTATUS\nNEW\nSETTLED\n$0.00\nHELD\n$200.00\nSEAL\n4AKTKX\nRe"
+  },
+  "check10_export": {
+    "json_filename": "invoiceflow-register-20261203.json",
+    "json_invoice_count": 6,
+    "json_keys": [
+      "product",
+      "generated_at",
+      "filters",
+      "totals",
+      "invoices",
+      "rules_fired",
+      "agents"
+    ],
+    "pdf_filename": "invoiceflow-register-20261203.pdf",
+    "pdf_bytes": 8901,
+    "pdf_magic": "%PDF-1.4",
+    "pdfinfo": "Title:           InvoiceFlow \u2014 Portfolio Audit Register\nSubject:         (unspecified)\nKeywords:        \nAuthor:          (anonymous)\nCreator:         (unspecified)\nProducer:        ReportLab PDF Library - (opensource)\nCreationDate:    Thu Dec  3 16:53:28 2026 UTC\nModDate:         Thu Dec  3 16:53:28 2026 UTC\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           3\nEncrypted:       no\nPage size:       612 x 792 pts (letter)\nPage rot:        0\nFile size:       8901 bytes\nOptimized:       no\nPDF version:     1.4\n"
+  },
+  "check11_12_axe_layout_console": {
+    "login-390": {
+      "route": "/login",
+      "width": 390,
+      "height": 844,
+      "final_url": "http://localhost:3070/login",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 390,
+        "docCW": 390,
+        "bodySW": 390,
+        "bodyCW": 390,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/login-390.png",
+      "axe_file": "docs/qa/round7/axe/login-390.json.gz"
+    },
+    "login-834": {
+      "route": "/login",
+      "width": 834,
+      "height": 1080,
+      "final_url": "http://localhost:3070/login",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 834,
+        "docCW": 834,
+        "bodySW": 834,
+        "bodyCW": 834,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/login-834.png",
+      "axe_file": "docs/qa/round7/axe/login-834.json.gz"
+    },
+    "login-1440": {
+      "route": "/login",
+      "width": 1440,
+      "height": 900,
+      "final_url": "http://localhost:3070/login",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 1440,
+        "docCW": 1440,
+        "bodySW": 1440,
+        "bodyCW": 1440,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/login-1440.png",
+      "axe_file": "docs/qa/round7/axe/login-1440.json.gz"
+    },
+    "home-390": {
+      "route": "/",
+      "width": 390,
+      "height": 844,
+      "final_url": "http://localhost:3070/",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 390,
+        "docCW": 390,
+        "bodySW": 390,
+        "bodyCW": 390,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/home-390.png",
+      "axe_file": "docs/qa/round7/axe/home-390.json.gz"
+    },
+    "home-834": {
+      "route": "/",
+      "width": 834,
+      "height": 1080,
+      "final_url": "http://localhost:3070/",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 834,
+        "docCW": 834,
+        "bodySW": 834,
+        "bodyCW": 834,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/home-834.png",
+      "axe_file": "docs/qa/round7/axe/home-834.json.gz"
+    },
+    "home-1440": {
+      "route": "/",
+      "width": 1440,
+      "height": 900,
+      "final_url": "http://localhost:3070/",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 1440,
+        "docCW": 1440,
+        "bodySW": 1440,
+        "bodyCW": 1440,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/home-1440.png",
+      "axe_file": "docs/qa/round7/axe/home-1440.json.gz"
+    },
+    "upload-390": {
+      "route": "/upload",
+      "width": 390,
+      "height": 844,
+      "final_url": "http://localhost:3070/upload",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 390,
+        "docCW": 390,
+        "bodySW": 390,
+        "bodyCW": 390,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/upload-390.png",
+      "axe_file": "docs/qa/round7/axe/upload-390.json.gz"
+    },
+    "upload-834": {
+      "route": "/upload",
+      "width": 834,
+      "height": 1080,
+      "final_url": "http://localhost:3070/upload",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 834,
+        "docCW": 834,
+        "bodySW": 834,
+        "bodyCW": 834,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/upload-834.png",
+      "axe_file": "docs/qa/round7/axe/upload-834.json.gz"
+    },
+    "upload-1440": {
+      "route": "/upload",
+      "width": 1440,
+      "height": 900,
+      "final_url": "http://localhost:3070/upload",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 1440,
+        "docCW": 1440,
+        "bodySW": 1440,
+        "bodyCW": 1440,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/upload-1440.png",
+      "axe_file": "docs/qa/round7/axe/upload-1440.json.gz"
+    },
+    "approvals-390": {
+      "route": "/approvals",
+      "width": 390,
+      "height": 844,
+      "final_url": "http://localhost:3070/approvals",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 390,
+        "docCW": 390,
+        "bodySW": 390,
+        "bodyCW": 390,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/approvals-390.png",
+      "axe_file": "docs/qa/round7/axe/approvals-390.json.gz"
+    },
+    "approvals-834": {
+      "route": "/approvals",
+      "width": 834,
+      "height": 1080,
+      "final_url": "http://localhost:3070/approvals",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 834,
+        "docCW": 834,
+        "bodySW": 834,
+        "bodyCW": 834,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/approvals-834.png",
+      "axe_file": "docs/qa/round7/axe/approvals-834.json.gz"
+    },
+    "approvals-1440": {
+      "route": "/approvals",
+      "width": 1440,
+      "height": 900,
+      "final_url": "http://localhost:3070/approvals",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 1440,
+        "docCW": 1440,
+        "bodySW": 1440,
+        "bodyCW": 1440,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/approvals-1440.png",
+      "axe_file": "docs/qa/round7/axe/approvals-1440.json.gz"
+    },
+    "audit-390": {
+      "route": "/audit",
+      "width": 390,
+      "height": 844,
+      "final_url": "http://localhost:3070/audit",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 390,
+        "docCW": 390,
+        "bodySW": 390,
+        "bodyCW": 390,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/audit-390.png",
+      "axe_file": "docs/qa/round7/axe/audit-390.json.gz"
+    },
+    "audit-834": {
+      "route": "/audit",
+      "width": 834,
+      "height": 1080,
+      "final_url": "http://localhost:3070/audit",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 834,
+        "docCW": 834,
+        "bodySW": 834,
+        "bodyCW": 834,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/audit-834.png",
+      "axe_file": "docs/qa/round7/axe/audit-834.json.gz"
+    },
+    "audit-1440": {
+      "route": "/audit",
+      "width": 1440,
+      "height": 900,
+      "final_url": "http://localhost:3070/audit",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 1440,
+        "docCW": 1440,
+        "bodySW": 1440,
+        "bodyCW": 1440,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/audit-1440.png",
+      "axe_file": "docs/qa/round7/axe/audit-1440.json.gz"
+    },
+    "vendors-390": {
+      "route": "/vendors",
+      "width": 390,
+      "height": 844,
+      "final_url": "http://localhost:3070/vendors",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 390,
+        "docCW": 390,
+        "bodySW": 390,
+        "bodyCW": 390,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/vendors-390.png",
+      "axe_file": "docs/qa/round7/axe/vendors-390.json.gz"
+    },
+    "vendors-834": {
+      "route": "/vendors",
+      "width": 834,
+      "height": 1080,
+      "final_url": "http://localhost:3070/vendors",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 834,
+        "docCW": 834,
+        "bodySW": 834,
+        "bodyCW": 834,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/vendors-834.png",
+      "axe_file": "docs/qa/round7/axe/vendors-834.json.gz"
+    },
+    "vendors-1440": {
+      "route": "/vendors",
+      "width": 1440,
+      "height": 900,
+      "final_url": "http://localhost:3070/vendors",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 1440,
+        "docCW": 1440,
+        "bodySW": 1440,
+        "bodyCW": 1440,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/vendors-1440.png",
+      "axe_file": "docs/qa/round7/axe/vendors-1440.json.gz"
+    },
+    "invoice-detail-390": {
+      "route": "/invoices/6e68d473-d3de-49cc-a094-4625d2d3ccb7",
+      "width": 390,
+      "height": 844,
+      "final_url": "http://localhost:3070/invoices/6e68d473-d3de-49cc-a094-4625d2d3ccb7",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 390,
+        "docCW": 390,
+        "bodySW": 390,
+        "bodyCW": 390,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/invoice-detail-390.png",
+      "axe_file": "docs/qa/round7/axe/invoice-detail-390.json.gz"
+    },
+    "invoice-detail-834": {
+      "route": "/invoices/6e68d473-d3de-49cc-a094-4625d2d3ccb7",
+      "width": 834,
+      "height": 1080,
+      "final_url": "http://localhost:3070/invoices/6e68d473-d3de-49cc-a094-4625d2d3ccb7",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 834,
+        "docCW": 834,
+        "bodySW": 834,
+        "bodyCW": 834,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/invoice-detail-834.png",
+      "axe_file": "docs/qa/round7/axe/invoice-detail-834.json.gz"
+    },
+    "invoice-detail-1440": {
+      "route": "/invoices/6e68d473-d3de-49cc-a094-4625d2d3ccb7",
+      "width": 1440,
+      "height": 900,
+      "final_url": "http://localhost:3070/invoices/6e68d473-d3de-49cc-a094-4625d2d3ccb7",
+      "overflow": false,
+      "overflow_info": {
+        "docSW": 1440,
+        "docCW": 1440,
+        "bodySW": 1440,
+        "bodyCW": 1440,
+        "paperVar": "#fbfbf6"
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "axe_counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "axe_moderate_minor": [],
+      "screenshot": "docs/qa/round7/screens/invoice-detail-1440.png",
+      "axe_file": "docs/qa/round7/axe/invoice-detail-1440.json.gz"
+    }
+  }
+}
