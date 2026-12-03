@@ -106,7 +106,7 @@ alive with `proxy_buffering off` and `proxy_read_timeout 3600s`.
 | `approval_requests` | `ApprovalRequest` · `models/approval.py` | human queue for routed invoices |
 | `approval_rules` | `ApprovalRule` · same file | `name`, min/max amount, `approver_role` |
 | `payments` | `Payment` · `models/payment.py` | mock `payment_scheduled` rows only |
-| `users` | `User` · `models/user.py` | single-workspace demo, no auth flow |
+| `users` | `User` · `models/user.py` | `email`, `name`, `role` (viewer/manager/admin), `password_hash` (PBKDF2-SHA256, 600k) |
 
 Schema is created at app startup (`Base.metadata.create_all`, `main.py` lifespan);
 SQLite file at `database_url` (compose volume `invoiceflow-data` →
@@ -131,9 +131,58 @@ Exactly the routes mounted in `main.py` + the api modules (prefixes from
 | GET | `/api/dashboard/` | totals, by-status counts, pending/needs-review |
 | GET | `/api/audit/summary` | transparency report: decisions, rules fired, automation rate |
 | GET | `/api/vendors/` | vendor aggregation incl. `has_history` |
+| GET | `/api/vendors/{vendor_name}` | one supplier: totals, status mix, verification `{required,reason}` |
+| GET | `/api/invoices/{invoice_id}/document` | retained source file, `inline`; 404 when not retained |
+| GET | `/api/exports/register` | whole register as `?format=json\|pdf`, optional `status`/`vendor` |
+| POST | `/api/auth/login` | `{email,password}` → user, authority, token, `if_session` cookie |
+| POST | `/api/auth/logout` | 204, clears the cookie |
+| GET | `/api/auth/me` | current session's user + authority |
+| GET | `/api/auth/demo-users` | demo accounts; 404 unless `DEMO_USERS_ENABLED` |
 | POST | `/api/seed/` | idempotent demo seed (3 POs + 3 invoices) |
 | POST | `/api/maintenance/reset-e2e` | harness cleanup; 404 unless `E2E_RESET_TOKEN` set, 403 on bad `X-E2E-Token` |
 | GET | `/api/health` | `{"status":"ok","service":"invoiceflow"}` |
+
+## Authentication and authority
+
+Every route on both sides of the API is gated; there is no anonymous read. The
+contract is frozen in `docs/AUTH.md` and implemented in `auth/security.py`,
+`auth/deps.py` and `api/auth.py`.
+
+- Passwords: `pbkdf2_sha256$<iters>$<salt_b64>$<hash_b64>`, 600 000 iterations, compared
+  with `hmac.compare_digest`. Standard library only — no new dependency.
+- Sessions: stateless `v1.<b64url(payload)>.<b64url(hmac_sha256)>` carrying `uid`, `role`,
+  `exp`, `jti`; 12 hours by default. Delivered as the httpOnly `if_session` cookie and
+  accepted as `Authorization: Bearer` for scripts. The role claim is never trusted — the
+  user row is loaded per request, so a demoted user loses authority immediately.
+- Authority ladder (`_AUTHORITY_BY_ROLE`): viewer level 0, manager level 1 (single
+  approvals up to $4,999.99, can intake), admin level 2 (up to $9,999.99, dual signatory,
+  can administer). Routes declare the minimum level: reads 0, upload 1, seed and
+  maintenance 2.
+- Approval authority is recomputed at decision time from `approval_rules` (never read off
+  the stored reason), and a `>$10,000` request needs **two distinct admins**. Each human
+  signature is written to `audit_logs` with `agent_name="human"`,
+  `action="approval_signature"`, and the actor's id, name, role, decision and signature
+  index in `output_data`; the list is reconstructed from that trail, so the record and the
+  log cannot disagree.
+- Production refuses to start with a default or short `SECRET_KEY` (`main.py` lifespan).
+
+## Source documents
+
+Uploads are retained, not consumed: `<UPLOAD_DIR>/<invoice_id>/<name>` (sanitised
+basename, 10 MB cap → 413, magic-byte sniff → 415 for anything that is not PDF, PNG,
+JPEG, TIFF or WebP). `Invoice.file_path` holds the relative path, and
+`GET /api/invoices/{id}/document` serves it inline for the dossier's preview panel.
+Rows uploaded before retention answer 404 "The source document was not retained for this
+invoice" rather than pretending. Under compose `UPLOAD_DIR=/app/data/uploads`, on the same
+volume as the database, so a rebuild cannot orphan a record from its evidence.
+
+## Metrics
+
+One definition, one implementation (`services/metrics.py`):
+`AUTOMATION_DEFINITION = "Automated = settled without a human signature."` Both
+`/api/dashboard/` and `/api/audit/summary` call `automation_counts(db)`, so a
+manager-approved payment is never counted as automation — the earlier dashboard counted it
+and the transparency report did not.
 
 ## LLM routing
 
