@@ -10,7 +10,7 @@ from app.database import Base, new_uuid, utcnow
 
 class UserRole(str, enum.Enum):
     ADMIN = "admin"
-    APPROVER = "approver"
+    MANAGER = "manager"
     VIEWER = "viewer"
 
 

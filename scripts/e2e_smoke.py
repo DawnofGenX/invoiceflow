@@ -82,6 +82,39 @@ def check(name: str, ok: bool, detail: str = "") -> bool:
     return ok
 
 
+AUTH_HEADERS: dict[str, str] = {}
+
+
+def login(base: str, email: str, password: str) -> str | None:
+    """Exchange credentials for a bearer token; every later request carries it."""
+    body = json.dumps({"email": email, "password": password}).encode()
+    status, raw = req(
+        base,
+        "/api/auth/login",
+        method="POST",
+        data=body,
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        payload = json.loads(raw)
+    except Exception:
+        payload = {}
+    token = payload.get("token") if isinstance(payload, dict) else None
+    if status != 200 or not token:
+        print(
+            f"sign-in failed for {email}: HTTP {status} {raw[:200]!r}", file=sys.stderr
+        )
+        return None
+    AUTH_HEADERS["Authorization"] = f"Bearer {token}"
+    user = payload.get("user") or {}
+    authority = payload.get("authority") or {}
+    print(
+        f"  signed in as {user.get('name', email)} "
+        f"({user.get('role', '?')}, level {authority.get('level', '?')})"
+    )
+    return token
+
+
 def req(
     base: str,
     path: str,
@@ -91,7 +124,8 @@ def req(
     timeout: int = 120,
 ) -> tuple[int, bytes]:
     url = base.rstrip("/") + path
-    r = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+    merged = {**AUTH_HEADERS, **(headers or {})}
+    r = urllib.request.Request(url, data=data, method=method, headers=merged)
     try:
         with urllib.request.urlopen(r, timeout=timeout) as resp:
             return resp.status, resp.read()
@@ -504,6 +538,16 @@ def main() -> int:
     p.add_argument("--base-url", default="http://localhost", help="instance root URL")
     p.add_argument("--samples", default=str(DEFAULT_SAMPLES), help="sample invoice directory")
     p.add_argument("--verbose", action="store_true", help="print every check, not just failures")
+    p.add_argument(
+        "--email",
+        default=os.environ.get("INVOICEFLOW_EMAIL", "daniel.okeefe@invoiceflow.demo"),
+        help="account to sign in with (needs admin authority for seed + maintenance)",
+    )
+    p.add_argument(
+        "--password",
+        default=os.environ.get("INVOICEFLOW_DEMO_PASSWORD", "invoiceflow-demo-2026"),
+        help="password for --email (default: the seeded demo password)",
+    )
     args = p.parse_args()
     VERBOSE = args.verbose
     samples = Path(args.samples)
@@ -511,6 +555,8 @@ def main() -> int:
         print(f"sample directory not found: {samples}", file=sys.stderr)
         return 1
     try:
+        if login(args.base_url, args.email, args.password) is None:
+            return 1
         return run(args.base_url, samples)
     except urllib.error.URLError as e:
         print(f"cannot reach {args.base_url}: {e}", file=sys.stderr)

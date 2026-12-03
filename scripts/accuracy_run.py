@@ -143,6 +143,16 @@ def main() -> int:
     ap.add_argument("--timeout", type=float, default=240.0, help="per-invoice seconds")
     ap.add_argument("--resume", action="store_true", help="skip already-recorded entries")
     ap.add_argument("--seed", action="store_true", help="POST /api/seed/ before uploading")
+    ap.add_argument(
+        "--email",
+        default=os.environ.get("INVOICEFLOW_EMAIL", "daniel.okeefe@invoiceflow.demo"),
+        help="account to sign in with (admin: seed + upload authority)",
+    )
+    ap.add_argument(
+        "--password",
+        default=os.environ.get("INVOICEFLOW_DEMO_PASSWORD", "invoiceflow-demo-2026"),
+        help="password for --email (default: the seeded demo password)",
+    )
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args()
 
@@ -158,6 +168,22 @@ def main() -> int:
     if health.status_code != 200:
         log(f"backend not healthy at {base}: {health.status_code} {health.text[:200]}")
         return 2
+
+    # The API is closed now: sign in once and carry the bearer token on every call.
+    sign_in = client.post(
+        f"{base}/api/auth/login",
+        json={"email": args.email, "password": args.password},
+    )
+    if sign_in.status_code != 200 or not sign_in.json().get("token"):
+        log(f"sign-in failed for {args.email}: {sign_in.status_code} {sign_in.text[:200]}")
+        return 2
+    token = sign_in.json()["token"]
+    client.headers.update({"Authorization": f"Bearer {token}"})
+    log(
+        "signed in as "
+        f"{(sign_in.json().get('user') or {}).get('name', args.email)} "
+        f"({(sign_in.json().get('user') or {}).get('role', '?')})"
+    )
 
     existing = {"records": [], "meta": {}}
     if out_path.exists():
