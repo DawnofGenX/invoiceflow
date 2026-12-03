@@ -532,7 +532,12 @@ export default function ApprovalsPage() {
           meta={`${resolved.length} completed authorisation${resolved.length === 1 ? "" : "s"}`}
           padded={false}
         >
-          <div className="w-full overflow-x-auto">
+          <div
+            className="w-full overflow-x-auto"
+            role="region"
+            aria-label="Resolved decisions, scrolls horizontally"
+            tabIndex={0}
+          >
             <table className="w-full min-w-[780px] border-collapse text-left">
               <caption className="sr-only">
                 Previously resolved approval requests

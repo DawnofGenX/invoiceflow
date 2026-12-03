@@ -610,12 +610,21 @@ function VendorsRegisterContent() {
                     },
                     {
                       label: "SETTLED",
-                      value: fmtMoney(detail.totals.settled_amount),
-                      w: 108,
+                      value: (
+                        <span className="num whitespace-nowrap">
+                          {fmtMoney(detail.totals.settled_amount)}
+                        </span>
+                      ),
+                      w: 132,
                     },
                     {
                       label: "HELD",
-                      value: fmtMoney(detail.totals.held_amount),
+                      value: (
+                        <span className="num whitespace-nowrap">
+                          {fmtMoney(detail.totals.held_amount)}
+                        </span>
+                      ),
+                      w: 132,
                     },
                   ]}
                 />
