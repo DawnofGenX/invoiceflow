@@ -666,24 +666,55 @@ async def read_record_audit(page: Page) -> list[str]:
     )
 
 
-async def reset_live_harness_artifacts(base: str) -> dict:
+async def sign_in(base: str, email: str, password: str) -> dict:
+    """Log the recorder in once and hand the session to every scene context.
+
+    Every page is behind the sign-in gate now, so a scene without a session just
+    films the login sheet. The API returns the same opaque token it sets in the
+    httpOnly `if_session` cookie; the browser build keeps its own copy in
+    localStorage (`if_token`), so a scene needs both: the cookie for SSE and
+    export downloads that cannot carry an Authorization header, and the storage
+    entry so the session gate does not bounce the page to /login.
+    """
+    import httpx
+
+    url = f"{base.rstrip('/')}/api/auth/login"
+    try:
+        with httpx.Client(timeout=30.0, follow_redirects=True) as client:
+            resp = client.post(url, json={"email": email, "password": password})
+            resp.raise_for_status()
+            body = resp.json()
+    except Exception as exc:  # noqa: BLE001
+        log(f"sign-in FAILED for {email}: {exc!r}")
+        return {"token": None, "email": email, "error": repr(exc)}
+    token = body.get("token")
+    user = body.get("user") or {}
+    log(f"sign-in ok: {user.get('name')} ({user.get('role')})")
+    return {"token": token, "email": email, "role": user.get("role"), "name": user.get("name")}
+
+
+async def reset_live_harness_artifacts(base: str, token: str | None = None) -> dict:
     """Clear the demo's own harness rows before a take.
 
     The duplicate detector is content-based: if a previous take left the same
     fixture in the DB, the next upload of that fixture is (correctly) flagged as
     a duplicate and the "settle" scene would show REVIEW instead of SETTLED.
-    The reset endpoint is disabled unless E2E_RESET_TOKEN is set, in which case
-    this is a no-op and the take must be run against a clean database.
+    The reset endpoint needs an admin session plus the E2E token, and is
+    disabled unless E2E_RESET_TOKEN is set on the backend, in which case this is
+    a no-op and the take must be run against a clean database.
     """
-    token = os.environ.get("INVOICEFLOW_E2E_RESET_TOKEN", "").strip()
-    if not token:
+    token_e2e = os.environ.get("INVOICEFLOW_E2E_RESET_TOKEN", "").strip()
+    if not token_e2e:
         return {"reset": False, "reason": "no INVOICEFLOW_E2E_RESET_TOKEN set"}
     import urllib.error
     import urllib.request
 
+    headers = {"X-E2E-Token": token_e2e}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(
         f"{base.rstrip('/')}/api/maintenance/reset-e2e",
-        headers={"X-E2E-Token": token},
+        headers=headers,
         method="POST",
     )
     try:
@@ -696,7 +727,8 @@ async def reset_live_harness_artifacts(base: str) -> dict:
 
 
 class SceneRunner:
-    def __init__(self, browser, out: Path, base: str, samples: Path, headless: bool):
+    def __init__(self, browser, out: Path, base: str, samples: Path, headless: bool,
+                 session: dict | None = None):
         self.browser = browser
         self.out = out
         self.base = base
@@ -704,6 +736,30 @@ class SceneRunner:
         self.headless = headless
         self.manifest: list[dict] = []
         self.state: dict = {}
+        self.session = session or {}
+
+    async def _apply_session(self, ctx) -> None:
+        """Give every scene context the same signed-in session."""
+        token = (self.session or {}).get("token")
+        if not token:
+            return
+        await ctx.add_init_script(
+            "try { localStorage.setItem('if_token', "
+            + json.dumps(token)
+            + "); } catch (e) {}"
+        )
+        cookies = [{
+            "name": "if_session",
+            "value": token,
+            "url": self.base,
+            "httpOnly": True,
+            "sameSite": "Lax",
+            "secure": self.base.startswith("https://"),
+        }]
+        try:
+            await ctx.add_cookies(cookies)
+        except Exception as exc:  # noqa: BLE001
+            log(f"cookie inject failed ({exc!r}); storage entry only")
 
     async def run(self, name: str, fn, keep_video: bool = True) -> dict:
         log(f"scene {name}: start")
@@ -715,6 +771,7 @@ class SceneRunner:
             device_scale_factor=1,
             locale="en-US",
         )
+        await self._apply_session(ctx)
         page = await ctx.new_page()
         await inject_cursor(page)
         notes: dict = {}
@@ -921,7 +978,16 @@ async def main_async(args: argparse.Namespace) -> int:
         print(f"no known scenes selected (known: {', '.join(SCENES)})", file=sys.stderr)
         return 2
 
-    reset = await reset_live_harness_artifacts(args.base_url)
+    session = await sign_in(
+        args.base_url,
+        args.email or os.environ.get("INVOICEFLOW_EMAIL", "daniel.okeefe@invoiceflow.demo"),
+        args.password or os.environ.get("INVOICEFLOW_DEMO_PASSWORD", "invoiceflow-demo-2026"),
+    )
+    if not session.get("token"):
+        print("could not sign in; every scene would film the login sheet", file=sys.stderr)
+        return 3
+
+    reset = await reset_live_harness_artifacts(args.base_url, session["token"])
     log(f"harness reset before take: {reset}")
 
     async with async_playwright() as p:
@@ -929,7 +995,8 @@ async def main_async(args: argparse.Namespace) -> int:
             headless=args.headless,
             args=["--no-sandbox", "--disable-dev-shm-usage", "--force-color-profile=srgb", "--font-render-hinting=none"],
         )
-        runner = SceneRunner(browser, out, args.base_url.rstrip("/"), samples, args.headless)
+        runner = SceneRunner(browser, out, args.base_url.rstrip("/"), samples, args.headless,
+                             session=session)
         for name in wanted:
             try:
                 await runner.run(name, SCENES[name])
@@ -957,6 +1024,10 @@ def main() -> int:
     ap.add_argument("--headed", dest="headless", action="store_false")
     ap.add_argument("--nar-dir", default=None,
                     help="directory of <scene>.mp3 narration, used to size camera holds")
+    ap.add_argument("--email", default=None,
+                    help="demo account to record as (default daniel.okeefe@invoiceflow.demo)")
+    ap.add_argument("--password", default=None,
+                    help="password for that account (default INVOICEFLOW_DEMO_PASSWORD)")
     ap.add_argument("--clean", action="store_true", default=True)
     ap.add_argument("--no-clean", dest="clean", action="store_false")
     return asyncio.run(main_async(ap.parse_args()))
