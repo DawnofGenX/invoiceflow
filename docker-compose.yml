@@ -13,6 +13,15 @@ services:
       TESSERACT_PATH: /usr/bin/tesseract
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
       SECRET_KEY: ${SECRET_KEY:-change-me}
+      PRODUCTION: ${PRODUCTION:-false}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+      SESSION_HOURS: ${SESSION_HOURS:-12}
+      DEMO_USERS_ENABLED: ${DEMO_USERS_ENABLED:-true}
+      INVOICEFLOW_DEMO_PASSWORD: ${INVOICEFLOW_DEMO_PASSWORD:-invoiceflow-demo-2026}
+      # Retained source documents live on the same volume as the database, so a
+      # rebuild cannot orphan a record from its evidence.
+      UPLOAD_DIR: /app/data/uploads
       # Enables POST /api/maintenance/reset-e2e, which the smoke test uses to
       # delete its own leftover rows. Empty (the default) leaves the endpoint
       # disabled entirely (404) — set a value to turn it on.
