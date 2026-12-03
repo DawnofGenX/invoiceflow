@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DM_Mono, Inter_Tight, Libre_Caslon_Display } from "next/font/google";
+import AuthGate from "@/components/AuthGate";
 import Navbar from "@/components/Navbar";
 import "./globals.css";
 
@@ -56,7 +57,17 @@ export default function RootLayout({
           <Navbar />
         </Suspense>
         <main id="main-content" className="shell flex-1">
-          {children}
+          <Suspense
+            fallback={
+              <div className="mx-auto max-w-[520px] py-6">
+                <div className="rounded-[2px] border border-rule-paper bg-paper p-4 text-[13.5px] text-ink-2">
+                  Checking session…
+                </div>
+              </div>
+            }
+          >
+            <AuthGate>{children}</AuthGate>
+          </Suspense>
         </main>
         <footer className="border-t border-rule px-4 py-3 text-[12px] text-ink-2 lg:px-6 print:hidden">
           <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-2">

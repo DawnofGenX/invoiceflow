@@ -99,6 +99,7 @@ export function agentLabel(name: string): string {
     approval: "Approval",
     orchestrator: "Orchestrator",
     manager: "Human",
+    human: "Human",
   };
   return labels[name] ?? name;
 }

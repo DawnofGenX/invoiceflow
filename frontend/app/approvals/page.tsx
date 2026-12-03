@@ -222,15 +222,21 @@ export default function ApprovalsPage() {
             {/* Plotted pending amounts */}
             {pending.map((a) => {
               const inv = invoices[a.invoice_id];
-              if (!inv) return null;
-              const pct = amountLadderPercent(inv.amount);
+              const amount = inv?.amount ?? a.invoice?.amount;
+              if (amount == null) return null;
+              const vendor =
+                inv?.vendor_name ||
+                a.invoice?.vendor_name ||
+                shortRef(a.invoice_id);
+              const currency = inv?.currency ?? "USD";
+              const pct = amountLadderPercent(amount);
               return (
                 <a
                   key={a.id}
                   href={`#approval-${a.id}`}
                   style={{ left: `${pct}%` }}
-                  title={`${inv.vendor_name || shortRef(a.invoice_id)}: ${fmtMoney(inv.amount, inv.currency)}`}
-                  aria-label={`Jump to ${inv.vendor_name || shortRef(a.invoice_id)}, ${fmtMoney(inv.amount, inv.currency)}`}
+                  title={`${vendor}: ${fmtMoney(amount, currency)}`}
+                  aria-label={`Jump to ${vendor}, ${fmtMoney(amount, currency)}`}
                   className="absolute top-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[999px] border border-hold bg-hold-wash font-mono text-[10px] font-medium text-hold hover:bg-hold hover:text-structure-ink"
                 >
                   $
@@ -286,15 +292,35 @@ export default function ApprovalsPage() {
             const reasonText =
               a.reason || primary?.reasoning || "Routed for human review.";
             const ruleTrace = resolveRuleTraceDisplay(routedRule, reasonText);
-            const amountDisplay = inv
-              ? fmtMoney(inv.amount, inv.currency)
-              : a.amount_threshold != null
-                ? fmtMoney(a.amount_threshold, "USD")
-                : "—";
+            const vendorName =
+              inv?.vendor_name || a.invoice?.vendor_name || "Unread document";
+            const invoiceNumber =
+              inv?.invoice_number ||
+              a.invoice?.invoice_number ||
+              shortRef(a.invoice_id);
+            const invoiceAmount = inv?.amount ?? a.invoice?.amount ?? null;
+            const invoiceCurrency = inv?.currency ?? "USD";
+            const invoiceStatus =
+              inv?.status ?? a.invoice?.status ?? "awaiting_approval";
+            const amountDisplay =
+              invoiceAmount != null
+                ? fmtMoney(invoiceAmount, invoiceCurrency)
+                : a.amount_threshold != null
+                  ? fmtMoney(a.amount_threshold, "USD")
+                  : "—";
             const showThresholdFigure =
               a.amount_threshold != null &&
-              inv != null &&
-              Math.abs(a.amount_threshold - inv.amount) > 0.005;
+              invoiceAmount != null &&
+              Math.abs(a.amount_threshold - invoiceAmount) > 0.005;
+            const isDualTier =
+              a.required_role === "dual" ||
+              (a.required_signatures != null && a.required_signatures > 1);
+            const hasDualCounts =
+              isDualTier &&
+              a.signed_count != null &&
+              a.required_signatures != null;
+            const signatures = Array.isArray(a.signatures) ? a.signatures : [];
+            const canDecide = a.can_current_user_decide !== false;
 
             return (
               <li key={a.id} id={`approval-${a.id}`}>
@@ -316,10 +342,10 @@ export default function ApprovalsPage() {
                         href={`/invoices/${a.invoice_id}`}
                         className="text-[16px] font-semibold text-ink underline decoration-rule-paper underline-offset-4 hover:decoration-structure"
                       >
-                        {inv?.vendor_name || "Unread document"}
+                        {vendorName}
                       </Link>
                       <span className="num text-[12px] font-normal text-ink-2">
-                        {inv?.invoice_number || shortRef(a.invoice_id)}
+                        {invoiceNumber}
                       </span>
                     </div>
                   }
@@ -334,9 +360,7 @@ export default function ApprovalsPage() {
                       <span className="num">SEAL {code}</span>
                     </div>
                   }
-                  actions={
-                    <StatusToken status={inv?.status ?? "awaiting_approval"} />
-                  }
+                  actions={<StatusToken status={invoiceStatus} />}
                 >
                   <div className="grid grid-cols-1 gap-5 p-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
                     <div className="min-w-0 space-y-3">
@@ -353,14 +377,27 @@ export default function ApprovalsPage() {
                             {formatConfidenceOrVoid(conf)}
                           </p>
                         </div>
+                        {a.required_role && (
+                          <div>
+                            <p className="micro">Required authority</p>
+                            <p className="num mt-1 text-[15px] font-medium uppercase text-ink">
+                              {a.required_role}
+                            </p>
+                          </div>
+                        )}
+                        {hasDualCounts && (
+                          <div>
+                            <p className="micro">Signatures</p>
+                            <p className="num mt-1 text-[15px] font-medium text-ink">
+                              {a.signed_count} of {a.required_signatures}
+                            </p>
+                          </div>
+                        )}
                         {showThresholdFigure && a.amount_threshold != null && (
                           <div>
                             <p className="micro">Threshold figure</p>
                             <p className="num mt-1 text-[15px] text-ink-2">
-                              {fmtMoney(
-                                a.amount_threshold,
-                                inv?.currency ?? "USD",
-                              )}
+                              {fmtMoney(a.amount_threshold, invoiceCurrency)}
                             </p>
                           </div>
                         )}
@@ -378,6 +415,14 @@ export default function ApprovalsPage() {
                     </div>
 
                     <div className="flex flex-col gap-2.5 rounded-[2px] border border-rule-paper bg-ground/35 p-3">
+                      {hasDualCounts && (
+                        <div className="flex items-center justify-between border-b border-rule-paper pb-2 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-2">
+                          <span>Dual signatures</span>
+                          <span className="num font-medium text-ink">
+                            {a.signed_count} of {a.required_signatures}
+                          </span>
+                        </div>
+                      )}
                       <label
                         htmlFor={`note-${a.id}`}
                         className="micro"
@@ -395,14 +440,14 @@ export default function ApprovalsPage() {
                           }))
                         }
                         placeholder="Add audit note…"
-                        disabled={busy}
-                        className="min-h-[34px] rounded-[2px] border border-rule bg-paper px-2.5 py-1.5 text-[13px] text-ink placeholder:text-ink-2"
+                        disabled={busy || !canDecide}
+                        className="min-h-[34px] rounded-[2px] border border-rule bg-paper px-2.5 py-1.5 text-[13px] text-ink placeholder:text-ink-2 disabled:cursor-not-allowed disabled:opacity-60"
                       />
                       <div className="grid grid-cols-2 gap-2 pt-1">
                         <button
                           type="button"
                           onClick={() => decide(a.id, "reject")}
-                          disabled={busy}
+                          disabled={busy || !canDecide}
                           className="min-h-[38px] rounded-[3px] border border-hold bg-paper px-3 py-2 font-ui text-[12px] font-medium text-hold transition-colors duration-150 hover:bg-hold-wash disabled:cursor-not-allowed disabled:opacity-45"
                         >
                           {busy ? "Working…" : "Reject / Void"}
@@ -410,12 +455,47 @@ export default function ApprovalsPage() {
                         <button
                           type="button"
                           onClick={() => decide(a.id, "approve")}
-                          disabled={busy}
+                          disabled={busy || !canDecide}
                           className="min-h-[38px] rounded-[3px] bg-structure px-3 py-2 font-ui text-[12px] font-medium text-structure-ink transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
                         >
                           {busy ? "Stamping…" : "Approve"}
                         </button>
                       </div>
+                      {!canDecide && a.blocked_reason && (
+                        <p className="text-[12px] leading-[1.35] text-hold">
+                          {a.blocked_reason}
+                        </p>
+                      )}
+                      {signatures.length > 0 && (
+                        <div className="border-t border-rule-paper pt-2">
+                          <p className="micro mb-1.5">Recorded signatures</p>
+                          <ul className="space-y-1.5">
+                            {signatures.map((sig, idx) => (
+                              <li
+                                key={`${sig.user_id}-${sig.at}-${idx}`}
+                                className="rounded-[2px] border border-rule-paper bg-paper px-2.5 py-1.5 text-[12px]"
+                              >
+                                <div className="flex flex-wrap items-baseline justify-between gap-1">
+                                  <span className="font-medium text-ink">
+                                    {sig.name}{" "}
+                                    <span className="font-mono text-[10.5px] uppercase text-ink-2">
+                                      ({sig.role})
+                                    </span>
+                                  </span>
+                                  <span className="num text-[11px] text-ink-2">
+                                    {fmtStamp(sig.at)}
+                                  </span>
+                                </div>
+                                {sig.comment && (
+                                  <p className="mt-0.5 text-[12px] text-ink-2">
+                                    {sig.comment}
+                                  </p>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                       <Link
                         href={`/invoices/${a.invoice_id}`}
                         className="text-center font-mono text-[11px] uppercase tracking-[0.08em] text-structure underline underline-offset-4"
@@ -453,7 +533,7 @@ export default function ApprovalsPage() {
           padded={false}
         >
           <div className="w-full overflow-x-auto">
-            <table className="w-full min-w-[680px] border-collapse text-left">
+            <table className="w-full min-w-[780px] border-collapse text-left">
               <caption className="sr-only">
                 Previously resolved approval requests
               </caption>
@@ -474,7 +554,7 @@ export default function ApprovalsPage() {
                   <th scope="col" className="micro w-[120px] px-3 py-2">
                     Disposition
                   </th>
-                  <th scope="col" className="micro w-[104px] px-3 py-2">
+                  <th scope="col" className="micro min-w-[220px] px-3 py-2">
                     Decision
                   </th>
                   <th scope="col" className="micro w-[132px] px-3 py-2 text-right">
@@ -487,7 +567,24 @@ export default function ApprovalsPage() {
                   const inv = invoices[a.invoice_id];
                   const entries = auditByInvoice[a.invoice_id] ?? [];
                   const primary = pickPrimaryEntry(entries);
-                  const status = inv?.status ?? a.status;
+                  const status = inv?.status ?? a.invoice?.status ?? a.status;
+                  const vendorName =
+                    inv?.vendor_name ||
+                    a.invoice?.vendor_name ||
+                    "Unread document";
+                  const resolvedAmount = inv?.amount ?? a.invoice?.amount ?? null;
+                  const resolvedCurrency = inv?.currency ?? "USD";
+                  const isDualTier =
+                    a.required_role === "dual" ||
+                    (a.required_signatures != null && a.required_signatures > 1);
+                  const hasDualCounts =
+                    isDualTier &&
+                    a.signed_count != null &&
+                    a.required_signatures != null;
+                  const signatures = Array.isArray(a.signatures)
+                    ? a.signatures
+                    : [];
+
                   return (
                     <tr
                       key={a.id}
@@ -512,17 +609,62 @@ export default function ApprovalsPage() {
                           href={`/invoices/${a.invoice_id}`}
                           className="font-medium text-ink underline decoration-rule-paper underline-offset-4 hover:decoration-structure"
                         >
-                          {inv?.vendor_name || "Unread document"}
+                          {vendorName}
                         </Link>
                       </td>
                       <td className="num px-3 py-2 text-right text-[12.5px] font-medium text-ink">
-                        {inv ? fmtMoney(inv.amount, inv.currency) : "—"}
+                        {resolvedAmount != null
+                          ? fmtMoney(resolvedAmount, resolvedCurrency)
+                          : "—"}
                       </td>
                       <td className="px-3 py-2">
                         <StatusToken status={status} />
                       </td>
-                      <td className="num px-3 py-2 text-[12px] uppercase text-ink-2">
-                        {a.status}
+                      <td className="px-3 py-2 align-top">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="num text-[12px] uppercase text-ink-2">
+                            {a.status}
+                          </span>
+                          {hasDualCounts && (
+                            <span className="num text-[11px] text-ink-2">
+                              ({a.signed_count} of {a.required_signatures})
+                            </span>
+                          )}
+                        </div>
+                        {signatures.length > 0 ? (
+                          <ul className="mt-1 space-y-1">
+                            {signatures.map((sig, idx) => (
+                              <li
+                                key={`${sig.user_id}-${sig.at}-${idx}`}
+                                className="text-[12px] leading-[1.3] text-ink-2"
+                              >
+                                <span className="font-medium text-ink">
+                                  {sig.name}
+                                </span>{" "}
+                                <span className="font-mono text-[10.5px] uppercase">
+                                  ({sig.role})
+                                </span>
+                                <span className="num ml-1.5 text-[11px]">
+                                  {fmtStamp(sig.at)}
+                                </span>
+                                {sig.comment && (
+                                  <span className="block text-[11.5px] text-ink-2">
+                                    {sig.comment}
+                                  </span>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : a.approver ? (
+                          <p className="mt-1 text-[12px] text-ink-2">
+                            <span className="font-medium text-ink">
+                              {a.approver.name}
+                            </span>{" "}
+                            <span className="font-mono text-[10.5px] uppercase">
+                              ({a.approver.role})
+                            </span>
+                          </p>
+                        ) : null}
                       </td>
                       <td className="num px-3 py-2 text-right text-[12px] text-ink-2">
                         {fmtStamp(a.resolved_at ?? a.created_at)}

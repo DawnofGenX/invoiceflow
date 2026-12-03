@@ -30,8 +30,11 @@ export function pickPrimaryEntry(entries: AuditEntry[]): AuditEntry | null {
     const e = entries[i];
     if (
       e.agent_name === "manager" ||
+      e.agent_name === "human" ||
       e.rule_fired === "human_approval" ||
-      e.rule_fired === "human_rejection"
+      e.rule_fired === "human_rejection" ||
+      e.rule_fired === "dual_approval" ||
+      e.rule_fired === "dual_signature_partial"
     ) {
       return e;
     }

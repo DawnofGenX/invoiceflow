@@ -46,6 +46,9 @@ export const RULE_DECODE: Record<string, string> = {
     "No invoice number or payable total could be extracted from the document.",
   human_approval: "Approved by a human reviewer on the approval desk.",
   human_rejection: "Rejected and voided by a human reviewer.",
+  dual_signature_partial:
+    "First dual-control signature recorded; awaiting a second administrator.",
+  dual_approval: "Dual-control approval completed by two administrators.",
 };
 
 const HOLD_RULES = new Set([
@@ -67,6 +70,7 @@ const CAUTION_RULES = new Set([
   "new_vendor",
   "new_vendor_verification",
   "llm_unavailable",
+  "dual_signature_partial",
 ]);
 
 const SETTLED_RULES = new Set([
@@ -75,6 +79,7 @@ const SETTLED_RULES = new Set([
   "po_match",
   "line_items_match",
   "human_approval",
+  "dual_approval",
 ]);
 
 export function classifyRuleTone(
