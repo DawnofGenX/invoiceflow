@@ -199,7 +199,7 @@ export default function TransparencyPage() {
   }, [summary, agentFilter, ruleFilter]);
 
   const availableAgents = useMemo(() => {
-    const seen = new Set<string>(Object.keys(summary?.by_agent ?? {}));
+    const seen = new Set<string>(["human", ...Object.keys(summary?.by_agent ?? {})]);
     invoiceAudit.forEach((e) => seen.add(e.agent_name));
     return ["all", ...Array.from(seen).sort()];
   }, [summary, invoiceAudit]);

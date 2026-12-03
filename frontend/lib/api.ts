@@ -1,5 +1,15 @@
 // API client + types for the InvoiceFlow backend.
 
+import {
+  authHeaders,
+  clearToken,
+  demoUsers,
+  login,
+  logout,
+  me,
+  notifyAuthChanged,
+} from "@/lib/auth";
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export type InvoiceStatus =
@@ -59,6 +69,28 @@ export interface InvoiceDetail extends InvoiceSummary {
   audit_entries: AuditEntry[];
 }
 
+export interface ApprovalApprover {
+  id: string;
+  name: string;
+  role: string;
+}
+
+export interface ApprovalSignature {
+  user_id: string;
+  name: string;
+  role: string;
+  decision: "approve" | "reject" | string;
+  comment: string | null;
+  at: string;
+}
+
+export interface ApprovalInvoiceSummary {
+  invoice_number: string;
+  vendor_name: string;
+  amount: number;
+  status: InvoiceStatus | string;
+}
+
 export interface ApprovalRequest {
   id: string;
   invoice_id: string;
@@ -68,6 +100,14 @@ export interface ApprovalRequest {
   reason: string | null;
   created_at: string;
   resolved_at: string | null;
+  required_role?: "manager" | "admin" | "dual" | string | null;
+  required_signatures?: number | null;
+  signed_count?: number | null;
+  approver?: ApprovalApprover | null;
+  signatures?: ApprovalSignature[] | null;
+  can_current_user_decide?: boolean | null;
+  blocked_reason?: string | null;
+  invoice?: ApprovalInvoiceSummary | null;
 }
 
 export interface DashboardStats {
@@ -143,7 +183,31 @@ export interface AgentEvent {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, init);
+  const headers = new Headers(init?.headers);
+  const auth = authHeaders();
+  if (auth.Authorization && !headers.has("Authorization")) {
+    headers.set("Authorization", auth.Authorization);
+  }
+  const res = await fetch(`${API_URL}${path}`, {
+    ...init,
+    credentials: "include",
+    headers,
+  });
+  if (res.status === 401) {
+    clearToken();
+    notifyAuthChanged(null);
+    if (typeof window !== "undefined") {
+      const { pathname, search } = window.location;
+      if (!pathname.startsWith("/login")) {
+        const next = `${pathname}${search}` || "/";
+        // Plain fetch utility outside React cannot call useRouter().
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign(`/login?next=${encodeURIComponent(next)}`);
+      }
+    }
+    const body = await res.text();
+    throw new Error(`API ${res.status} ${res.statusText}: ${body}`);
+  }
   if (!res.ok) {
     const body = await res.text();
     throw new Error(`API ${res.status} ${res.statusText}: ${body}`);
@@ -152,6 +216,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  me,
+  login,
+  logout,
+  demoUsers,
   dashboard: () => request<DashboardStats>("/api/dashboard/"),
   listInvoices: (params?: { status?: string; q?: string }) => {
     const qs = new URLSearchParams();
@@ -166,7 +234,13 @@ export const api = {
   getAudit: (id: string) => request<AuditEntry[]>(`/api/invoices/${id}/audit`),
   listApprovals: () => request<ApprovalRequest[]>("/api/approvals/"),
   decide: (id: string, decision: "approve" | "reject", comment?: string) =>
-    request<{ approval_status: string; invoice_status: string }>(
+    request<{
+      approval_status: string;
+      invoice_status: string;
+      signed?: number;
+      required?: number;
+      message?: string;
+    }>(
       `/api/approvals/${id}/decide`,
       {
         method: "POST",
