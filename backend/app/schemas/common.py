@@ -9,3 +9,6 @@ class DashboardStats(BaseModel):
     pending_approvals: int
     needs_review: int
     auto_approved: int
+    human_signed: int
+    automation_rate: float
+    automation_definition: str

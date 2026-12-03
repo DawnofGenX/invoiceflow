@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   api,
+  AUTOMATION_DEFINITION_FALLBACK,
   type AuditEntry,
   type AuditSummary,
   type InvoiceSummary,
@@ -40,10 +41,12 @@ function BillboardCell({
   label,
   value,
   sub,
+  caption,
 }: {
   label: string;
   value: string;
   sub?: string;
+  caption?: string;
 }) {
   return (
     <div className="min-w-0 px-4 py-4">
@@ -52,6 +55,11 @@ function BillboardCell({
         {value}
       </p>
       {sub && <p className="num mt-1.5 text-[12px] text-ink-2">{sub}</p>}
+      {caption && (
+        <p className="mt-1 font-mono text-[11px] leading-[1.3] text-ink-2">
+          {caption}
+        </p>
+      )}
     </div>
   );
 }
@@ -329,6 +337,9 @@ export default function TransparencyPage() {
               summary
                 ? `${summary.automated_invoices} of ${summary.total_invoices} settled automatically`
                 : undefined
+            }
+            caption={
+              summary?.automation_definition ?? AUTOMATION_DEFINITION_FALLBACK
             }
           />
           <BillboardCell

@@ -7,6 +7,7 @@ from app.auth.deps import require_level
 from app.database import get_db
 from app.models import ApprovalRequest, ApprovalStatus, Invoice, InvoiceStatus
 from app.schemas import DashboardStats
+from app.services.metrics import automation_counts
 
 router = APIRouter()
 
@@ -36,13 +37,16 @@ def dashboard(db: Session = Depends(get_db)) -> DashboardStats:
         .select_from(ApprovalRequest)
         .where(ApprovalRequest.status == ApprovalStatus.PENDING.value)
     ).scalar_one()
+    counts = automation_counts(db)
 
     return DashboardStats(
-        total_invoices=len(statuses),
+        total_invoices=counts["total_invoices"],
         by_status=by_status,
         total_amount=float(total_amount or 0),
         pending_approvals=int(pending),
         needs_review=by_status.get(InvoiceStatus.NEEDS_REVIEW.value, 0),
-        auto_approved=by_status.get(InvoiceStatus.PAYMENT_SCHEDULED.value, 0)
-        + by_status.get(InvoiceStatus.APPROVED.value, 0),
+        auto_approved=counts["automated"],
+        human_signed=counts["human_signed"],
+        automation_rate=counts["automation_rate"],
+        automation_definition=counts["definition"],
     )
