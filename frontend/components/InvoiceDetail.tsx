@@ -6,6 +6,7 @@ import {
   api,
   ApiError,
   type AuditEntry,
+  type ExceptionItem,
   type InvoiceDetail as InvoiceDetailType,
 } from "@/lib/api";
 import {
@@ -80,7 +81,7 @@ function classifyValidationEntry(
 
 type DocState =
   | { status: "loading" }
-  | { status: "ready"; url: string; type: string }
+  | { status: "ready"; url: string; totalPages: number }
   | { status: "missing"; message: string }
   | { status: "error"; message: string };
 
@@ -91,21 +92,27 @@ function SourceDocument({
   id: string;
   filename: string | null;
 }) {
+  const [page, setPage] = useState(0);
   const [docState, setDocState] = useState<DocState>({ status: "loading" });
+  const [opening, setOpening] = useState(false);
 
   useEffect(() => {
     let live = true;
     let objectUrl: string | null = null;
 
     api
-      .fetchDocument(id)
+      .fetchDocumentPreview(id, page)
       .then((doc) => {
         if (!live) {
           URL.revokeObjectURL(doc.url);
           return;
         }
         objectUrl = doc.url;
-        setDocState({ status: "ready", url: doc.url, type: doc.type });
+        setDocState({
+          status: "ready",
+          url: doc.url,
+          totalPages: doc.totalPages,
+        });
       })
       .catch((err) => {
         if (!live) return;
@@ -125,29 +132,73 @@ function SourceDocument({
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [id]);
+  }, [id, page]);
+
+  async function handleOpenOriginal() {
+    setOpening(true);
+    try {
+      const orig = await api.fetchDocument(id);
+      window.open(orig.url, "_blank", "noopener,noreferrer");
+      window.setTimeout(() => URL.revokeObjectURL(orig.url), 60000);
+    } catch {
+      // Missing original is already reflected by preview status.
+    } finally {
+      setOpening(false);
+    }
+  }
 
   return (
     <div className="border-b border-rule-paper px-4 py-3">
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-2">
           Source document
         </span>
-        {docState.status === "ready" && (
-          <a
-            href={docState.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink underline decoration-rule underline-offset-4 hover:border-structure"
-          >
-            Open
-          </a>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {docState.status === "ready" && docState.totalPages > 1 && (
+            <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-2">
+              <button
+                type="button"
+                disabled={page <= 0}
+                onClick={() => {
+                  setDocState({ status: "loading" });
+                  setPage((p) => Math.max(0, p - 1));
+                }}
+                className="min-h-[28px] rounded-[2px] border border-rule px-2 py-0.5 text-ink hover:border-structure disabled:opacity-40"
+              >
+                Prev
+              </button>
+              <span className="num">
+                Page {page + 1} / {docState.totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page + 1 >= docState.totalPages}
+                onClick={() => {
+                  setDocState({ status: "loading" });
+                  setPage((p) => Math.min(docState.totalPages - 1, p + 1));
+                }}
+                className="min-h-[28px] rounded-[2px] border border-rule px-2 py-0.5 text-ink hover:border-structure disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          )}
+          {docState.status === "ready" && (
+            <button
+              type="button"
+              disabled={opening}
+              onClick={() => void handleOpenOriginal()}
+              className="min-h-[28px] font-mono text-[11px] uppercase tracking-[0.08em] text-ink underline decoration-rule underline-offset-4 hover:decoration-structure disabled:opacity-50"
+            >
+              {opening ? "Opening…" : "Open original"}
+            </button>
+          )}
+        </div>
       </div>
 
       {docState.status === "loading" && (
         <p className="font-mono text-[12px] text-ink-2">
-          Retrieving document…
+          Rendering document page…
         </p>
       )}
 
@@ -159,40 +210,31 @@ function SourceDocument({
         <p className="text-[13px] text-ink-2">{docState.message}</p>
       )}
 
-      {docState.status === "ready" && docState.type.startsWith("image/") && (
+      {docState.status === "ready" && (
         <div className="rounded-[2px] border border-rule-paper bg-paper p-2">
           {/* Blob URLs require authenticated fetch + createObjectURL; next/image cannot proxy blob: URLs. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={docState.url}
-            alt={filename || "Source document"}
-            className="max-h-[420px] w-full bg-paper object-contain"
+            alt={
+              filename
+                ? `${filename} (page ${page + 1})`
+                : `Source document page ${page + 1}`
+            }
+            className="max-h-[440px] w-full bg-paper object-contain"
           />
         </div>
       )}
-
-      {docState.status === "ready" && docState.type === "application/pdf" && (
-        <iframe
-          src={docState.url}
-          title={filename || "Source document"}
-          className="h-[420px] w-full rounded-[2px] border border-rule-paper bg-paper"
-        />
-      )}
-
-      {docState.status === "ready" &&
-        !docState.type.startsWith("image/") &&
-        docState.type !== "application/pdf" && (
-          <p className="text-[13px] text-ink-2">
-            Preview unavailable for {docState.type}. Use Open to view the
-            document.
-          </p>
-        )}
     </div>
   );
 }
 
 export default function InvoiceDetail({ id }: { id: string }) {
   const [invoice, setInvoice] = useState<InvoiceDetailType | null>(null);
+  const [exceptionInfo, setExceptionInfo] = useState<ExceptionItem | null>(null);
+  const [exReason, setExReason] = useState("");
+  const [exActing, setExActing] = useState<"waive" | "reject" | null>(null);
+  const [exError, setExError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -200,6 +242,16 @@ export default function InvoiceDetail({ id }: { id: string }) {
       const data = await api.getInvoice(id);
       setInvoice(data);
       setError(null);
+      if (data.status === "needs_review") {
+        try {
+          const list = await api.listExceptions();
+          setExceptionInfo(list.find((x) => x.invoice_id === id) ?? null);
+        } catch {
+          setExceptionInfo(null);
+        }
+      } else {
+        setExceptionInfo(null);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -209,10 +261,22 @@ export default function InvoiceDetail({ id }: { id: string }) {
     let live = true;
     api
       .getInvoice(id)
-      .then((data) => {
+      .then(async (data) => {
         if (!live) return;
         setInvoice(data);
         setError(null);
+        if (data.status === "needs_review") {
+          try {
+            const list = await api.listExceptions();
+            if (live) {
+              setExceptionInfo(list.find((x) => x.invoice_id === id) ?? null);
+            }
+          } catch {
+            if (live) setExceptionInfo(null);
+          }
+        } else {
+          setExceptionInfo(null);
+        }
       })
       .catch((e) => {
         if (!live) return;
@@ -222,6 +286,27 @@ export default function InvoiceDetail({ id }: { id: string }) {
       live = false;
     };
   }, [id]);
+
+  async function handleExceptionDecision(decision: "waive" | "reject") {
+    setExActing(decision);
+    setExError(null);
+    try {
+      await api.resolveException(id, decision, exReason.trim() || undefined);
+      setExReason("");
+      await load();
+      window.dispatchEvent(new Event("invoiceflow:changed"));
+    } catch (e) {
+      setExError(
+        e instanceof ApiError
+          ? e.detail
+          : e instanceof Error
+            ? e.message
+            : String(e),
+      );
+    } finally {
+      setExActing(null);
+    }
+  }
 
   if (error) {
     return (
@@ -430,6 +515,111 @@ export default function InvoiceDetail({ id }: { id: string }) {
         />
       </PaperPanel>
 
+      {/* Exception triage & disposition panel when held in needs_review */}
+      {invoice.status === "needs_review" && (
+        <PaperPanel
+          tone="hold"
+          title="Exception review & disposition"
+          meta={
+            exceptionInfo
+              ? `Requires ${exceptionInfo.requires_admin_to_waive ? "admin" : "manager+"} authority to waive · post-waive tier: ${exceptionInfo.spend_role_after_waive}`
+              : "Validation hold — review failed controls before waiving or voiding"
+          }
+        >
+          <div className="space-y-3">
+            {exceptionInfo?.triage_summary && (
+              <div className="rounded-[2px] border border-caution/40 bg-caution-wash px-3 py-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-caution">
+                    AI triage brief
+                  </span>
+                  {exceptionInfo.triage_recommended_action && (
+                    <span className="num rounded-[2px] border border-caution/40 bg-paper px-1.5 py-[1px] text-[10.5px] uppercase text-ink">
+                      {exceptionInfo.triage_recommended_action.replace(/_/g, " ")}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-[13px] leading-[1.45] text-ink">
+                  {exceptionInfo.triage_summary}
+                </p>
+              </div>
+            )}
+
+            {exceptionInfo && exceptionInfo.failed_rules.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="micro">Failed controls</span>
+                {exceptionInfo.failed_rules.map((r) => (
+                  <span
+                    key={r}
+                    className="num rounded-[2px] border border-hold/40 bg-hold-wash px-1.5 py-[1px] text-[11px] text-hold"
+                  >
+                    {r}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {exError && (
+              <p className="num text-[12px] text-hold">{exError}</p>
+            )}
+
+            {exceptionInfo?.blocked_reason && (
+              <p className="font-mono text-[11.5px] text-ink-2">
+                {exceptionInfo.blocked_reason}
+              </p>
+            )}
+
+            <div className="no-print space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor={`ex-reason-${invoice.id}`}
+                  className="micro"
+                >
+                  Audit justification (min 10 chars to waive)
+                </label>
+                <span className="num text-[11px] text-ink-2">
+                  {exReason.trim().length} / 10+ chars
+                </span>
+              </div>
+              <textarea
+                id={`ex-reason-${invoice.id}`}
+                rows={2}
+                value={exReason}
+                onChange={(e) => setExReason(e.target.value)}
+                disabled={exActing !== null || (exceptionInfo != null && !exceptionInfo.can_current_user_reject)}
+                placeholder="Document why this control exception is being waived or rejected…"
+                className="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-[13px] text-ink placeholder:text-ink-2 disabled:opacity-50"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={
+                    exActing !== null ||
+                    exReason.trim().length < 10 ||
+                    (exceptionInfo != null && !exceptionInfo.can_current_user_waive)
+                  }
+                  onClick={() => void handleExceptionDecision("waive")}
+                  className="min-h-[34px] rounded-[3px] bg-structure px-3.5 py-1.5 font-ui text-[12.5px] font-medium text-structure-ink hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  {exActing === "waive" ? "Waiving…" : "Waive exception"}
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    exActing !== null ||
+                    (exceptionInfo != null && !exceptionInfo.can_current_user_reject)
+                  }
+                  onClick={() => void handleExceptionDecision("reject")}
+                  className="min-h-[34px] rounded-[3px] border border-hold bg-paper px-3.5 py-1.5 font-ui text-[12.5px] font-medium text-hold hover:bg-hold-wash disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  {exActing === "reject" ? "Rejecting…" : "Reject / Void"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </PaperPanel>
+      )}
+
       {/* Extracted fields against source + Confirmation slip */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="flex flex-col gap-5 lg:col-span-7">
@@ -491,7 +681,18 @@ export default function InvoiceDetail({ id }: { id: string }) {
               />
               <Field
                 label="PO number"
-                value={<span className="num">{invoice.po_number || "—"}</span>}
+                value={
+                  invoice.po_number ? (
+                    <Link
+                      href={`/vendors?tab=pos&po=${encodeURIComponent(invoice.po_number)}`}
+                      className="num font-medium text-structure underline decoration-rule-paper underline-offset-4 hover:decoration-structure"
+                    >
+                      {invoice.po_number}
+                    </Link>
+                  ) : (
+                    <span className="num">—</span>
+                  )
+                }
               />
               <Field
                 label="Invoice date"

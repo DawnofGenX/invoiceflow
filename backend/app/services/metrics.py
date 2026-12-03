@@ -23,7 +23,7 @@ def automation_counts(db: Session) -> dict:
         select(AuditLog.id).where(
             AuditLog.invoice_id == Invoice.id,
             AuditLog.agent_name == "human",
-            AuditLog.action == "approval_signature",
+            AuditLog.action.in_(("approval_signature", "exception_override")),
         )
     )
     is_settled = Invoice.status.in_(_SETTLED_STATUSES)

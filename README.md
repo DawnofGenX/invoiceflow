@@ -21,14 +21,7 @@ Running right now on a small VM, deployed from this repo with `docker compose up
   Funnel (the VM's Azure NSG only exposes SSH, and the tenant blocks device-code auth, so the
   Funnel is the production ingress; it survives reconnects and reboots).
 
-Verified end to end against that public URL: `python3 scripts/e2e_smoke.py --base-url
-https://hermes-vm.tailfd1655.ts.net` → **64/64 checks passed** with the harness reset enabled
-(`E2E_RESET_TOKEN` set) — 63 product checks plus the reset check itself; **63/63** on an instance
-where the reset endpoint is disabled. All requests routed through the public Funnel ingress
-(103.84.155.153), not the tailnet.
-
-Start at **Transparency**, upload any file from `backend/demo-data/sample_invoices/`, and watch the
-agents stream their decisions live. No signup, no seeding required — the DB ships with demo history.
+Verified end to end: `python3 scripts/e2e_smoke.py --base-url <url> --verbose` → **68/68 checks passed** with the harness reset enabled (`E2E_RESET_TOKEN` set; **67/67** without reset). Demo sign-in accounts are listed on the `/login` sheet (`daniel.okeefe@invoiceflow.demo` / `priya.nair@invoiceflow.demo` admins, `maya.raman@invoiceflow.demo` manager, `auditor@invoiceflow.demo` viewer; password `invoiceflow-demo-2026`).
 
 ---
 
@@ -80,9 +73,10 @@ agents stream their decisions live. No signup, no seeding required — the DB sh
 | Agent | File | What it decides | Explainability artifact |
 |---|---|---|---|
 | Intake | `backend/app/agents/intake.py` | Is this even an invoice? | `classify_document` + confidence |
-| Extraction | `backend/app/agents/extraction.py` | Vendor, number, amount, dates, PO, line items | `extract_fields` + per-field confidence |
-| Validation | `backend/app/agents/validation.py` | PO match, line-item match, duplicate, amount math, anomalies | 5 separate audit entries, each with `rule_fired` |
-| Approval | `backend/app/agents/approval.py` | Auto-approve / route by amount / force review for new vendors | `route_approval` + threshold rule name |
+| Extraction | `backend/app/agents/extraction.py` | Vendor, invoice number, amount, currency, dates, PO, line items + conditional multimodal `vision_verify` (`deepseek-v4.1-flash`) on scanned PDFs / low confidence / missing fields | `extract_fields`, `vision_verify` |
+| Validation | `backend/app/agents/validation.py` | PO match, line-item match, document identity, duplicate, amount/tax math, anomalies | 6 separate audit entries, each with `rule_fired` |
+| Approval | `backend/app/agents/approval.py` | Auto-approve / route by amount / enforce `max(manager, amount_tier)` for new vendors | `route_approval` + threshold rule name |
+| Triage | `backend/app/agents/triage.py` | Cited operator remediation brief when validation fails (`needs_review`) | `exception_triage` (`triage_brief`) |
 | Orchestrator | `backend/app/agents/orchestrator.py` | Graph control flow + final status | `finalize` |
 
 Validation rules, in order: `po_match` → `line_item_compare` → `duplicate_check` →
@@ -131,20 +125,9 @@ npm run dev                   # http://localhost:3000
 cd backend && .venv/bin/python -m pytest tests/ -q
 ```
 
-31 tests, all offline (OCR is real; the LLM is a deterministic stub via `LLM_STUB=1`, which
-`tests/conftest.py` sets automatically):
+104 tests, all offline (OCR is real; the LLM is a deterministic stub via `LLM_STUB=1`, which `tests/conftest.py` sets automatically). Includes pipeline, API, auth/RBAC, approval authority & dual-approval, document retention & PNG preview, PyMuPDF scanned-PDF + `vision_verify`, exception triage & waiver ladder, controls/PO ledger, metrics consistency, vendor aggregation, LLM resilience, tax reconciliation, due-date resolution, and line-item matching.
 
-- 4 pipeline tests — happy path auto-approve, new-vendor escalation, duplicate → review, non-invoice → rejected
-- 10 API tests — health, upload validation (bad type, empty file), batch partial success,
-  list filters, audit-summary explainability assertions, vendor aggregation,
-  JSON/PDF audit export, approval decision round-trip
-- 5 maintenance tests — reset endpoint gating (disabled → 404, wrong token → 403), harness-only
-  deletion, second-run idempotency, genuine duplicates still flagged after a reset
-- 6 LLM-resilience tests — bounded retry on 429/5xx/timeouts, permanent 4xx never retried,
-  `Retry-After` honoured, deterministic fallback with `rule_fired = llm_unavailable`
-- 6 line-item tests — a PO match survives onto the record's MATCH column, a mismatched line
-  stays unmatched, a line whose quantity × unit price contradicts its own printed total is
-  rejected and named, one canonical rule token, money printed with cents
+Measured accuracy on the real LLM (`opencode-go`, no stub): **40/40 (100%)** decisions and **232/240 (96.7%)** fields on the 40-document corpus, plus **20/20 (100%)** decisions and **108/111 (97.3%)** fields on the independent generalization set (`docs/ACCURACY_REPORT.md`).
 
 `scripts/e2e_smoke.py` is the end-to-end proof against a *running* instance. It checks the
 explainability contract, not just status codes — every audit entry must carry non-empty
@@ -224,13 +207,7 @@ decisions per agent, the newest decisions verbatim, and every vendor stamped
 
 ## Design
 
-The interface is built as a confirmation register rather than a KPI dashboard: a pale
-print ground under an ink-green rail, 1px rules instead of cards, and disposition shown
-as a stamped token (SETTLED / HELD / VOID) instead of a coloured pill. Archivo sets
-labels and prose; Sometype Mono sets every reference, amount, timestamp and confidence.
-`DESIGN.md` records the tokens and rules (with `.impeccable/design.json` as the
-machine-readable sidecar); read it before adding a screen so new surfaces stay in the
-same world.
+The interface follows **Security-Print Document Control** (`docs/DIRECTION.md` and `docs/DESIGN-SYSTEM.md`): paper `#FBFBF6` ground under a structural-green rail `#1D4D43`, 1px rules instead of drop-shadowed cards, disposition stamped tokens (`SETTLED` / `SCHEDULED` / `HELD` / `REVIEW` / `VOID`), and deterministic `Guilloche` seals derived from `(rule, confidence, seed)`. `Libre Caslon Display` sets headings, `Inter Tight` sets prose, and `DM Mono` sets every reference, amount, timestamp, and confidence.
 
 ---
 
@@ -244,11 +221,19 @@ same world.
 | GET | `/api/audit/summary` | Transparency report: decisions, rules fired, automation rate, recent decisions |
 | GET | `/api/vendors/` | Vendor aggregation incl. `has_history` (why new vendors get reviewed) |
 | GET | `/api/invoices/{id}` | Invoice + line items + audit entries |
+| GET | `/api/invoices/{id}/document` | Retained source file (`inline`); 404 when not retained |
+| GET | `/api/invoices/{id}/document/preview` | Server-rendered PNG page preview (`?page=0`, `X-Page-Count`) |
+| POST | `/api/invoices/{id}/resolve-exception` | `{"decision":"waive"\|"reject","reason":"..."}` — mandatory-reason waiver or void |
 | GET | `/api/invoices/{id}/audit` | Audit trail only |
 | GET | `/api/invoices/{id}/audit/export?format=json\|pdf` | Audit-ready export |
 | GET | `/api/invoices/{id}/stream` | SSE live agent events |
-| GET | `/api/approvals/` | Pending approval queue |
+| GET | `/api/approvals/` | Pending & resolved approval queue |
+| GET | `/api/approvals/exceptions` | Open `needs_review` exceptions with AI triage brief |
 | POST | `/api/approvals/{id}/decide` | `{"decision":"approve"\|"reject","comment":"..."}` |
+| GET | `/api/purchase-orders/` | Open POs with line items & linked invoice totals |
+| GET | `/api/controls/rules` | Active `ApprovalRule` bands + 6 validation controls & tolerances |
+| GET | `/api/exports/register?format=json\|pdf` | Whole register export (optional `status`/`vendor`) |
+| POST | `/api/auth/login` | `{email, password}` → token + `if_session` cookie |
 | GET | `/api/dashboard/` | Totals, by-status counts, pending/needs-review |
 | POST | `/api/seed/` | Idempotent demo seed |
 | GET | `/api/health` | Health probe |

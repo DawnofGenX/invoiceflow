@@ -164,6 +164,13 @@ function AgentStreamInner({
                           {ev.action}
                         </span>
                         <span className="num ml-auto text-[12px] text-ink-2">
+                          {ev.duration_ms != null
+                            ? `${
+                                ev.duration_ms < 1000
+                                  ? `${ev.duration_ms}ms`
+                                  : `${(ev.duration_ms / 1000).toFixed(2)}s`
+                              } · `
+                            : ""}
                           {formatConfidenceOrVoid(conf)}
                         </span>
                       </div>

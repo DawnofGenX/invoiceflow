@@ -6,6 +6,9 @@ from app.schemas.approval import (
     ApprovalInvoiceOut,
     ApprovalRequestOut,
     ApprovalSignatureOut,
+    ExceptionItemOut,
+    ExceptionResolveIn,
+    ExceptionResolveOut,
 )
 from app.schemas.audit import AuditLogOut
 from app.schemas.auth import (
@@ -39,6 +42,9 @@ __all__ = [
     "BatchUploadResponse",
     "DashboardStats",
     "DemoUserOut",
+    "ExceptionItemOut",
+    "ExceptionResolveIn",
+    "ExceptionResolveOut",
     "InvoiceDetail",
     "InvoiceSummary",
     "InvoiceUploadResponse",

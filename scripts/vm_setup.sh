@@ -134,9 +134,19 @@ done
 
 # ------------------------------------------------------------------ 6. seed
 say "6/6 Demo data"
-SEEDED=$(curl -fsS -m 10 -X POST "http://127.0.0.1:$PORT/api/seed/" || echo '{}')
-echo "    $SEEDED"
-curl -fsS -m 10 "http://127.0.0.1:$PORT/api/dashboard/" | sed 's/^/    /'
+DEMO_PASS=$(grep -E '^INVOICEFLOW_DEMO_PASSWORD=' "$REPO/.env" | head -n1 | cut -d= -f2- || true)
+[ -n "$DEMO_PASS" ] || DEMO_PASS="invoiceflow-demo-2026"
+TOKEN=$(curl -fsS -m 10 -X POST "http://127.0.0.1:$PORT/api/auth/login" \
+  -H "Content-Type: application/json" \
+  -d "{\"email\":\"daniel.okeefe@invoiceflow.demo\",\"password\":\"$DEMO_PASS\"}" \
+  | python3 -c "import json,sys; print(json.load(sys.stdin).get('token',''))" 2>/dev/null || true)
+if [ -n "$TOKEN" ]; then
+  SEEDED=$(curl -fsS -m 10 -X POST -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:$PORT/api/seed/")
+  echo "    $SEEDED"
+  curl -fsS -m 10 -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:$PORT/api/dashboard/" | sed 's/^/    /'
+else
+  warn "demo login unavailable (DEMO_USERS_ENABLED=false or wrong password); skipping auto-seed"
+fi
 echo
 BASE="http://127.0.0.1"; [ "$PORT" = "80" ] || BASE="http://127.0.0.1:$PORT"
 printf '\033[1mDone.\033[0m The stack is running behind nginx on port %s.\n' "$PORT"

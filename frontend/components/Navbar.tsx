@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { href: "/upload", label: "Upload" },
   { href: "/approvals", label: "Approvals" },
   { href: "/audit", label: "Transparency" },
+  { href: "/vendors", label: "Vendors" },
 ] as const;
 
 function pad2(n: number | null): string {
@@ -116,7 +117,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 print:hidden">
       {/* 56px structural-green shell rail */}
       <div className="shell-rail bg-structure text-structure-ink shadow-[0_1px_0_rgba(20,17,15,0.06)]">
-        <div className="mx-auto flex h-[56px] max-w-[1680px] items-center gap-3 px-4 sm:gap-5 lg:px-6">
+        <div className="mx-auto flex h-[56px] max-w-[1680px] items-center gap-2 px-3 sm:gap-5 sm:px-4 lg:px-6">
           <Link
             href="/"
             className="flex min-h-[32px] shrink-0 items-center gap-2 text-structure-ink"
@@ -135,7 +136,7 @@ export default function Navbar() {
           </Link>
 
           <nav
-            className="flex min-w-0 items-center gap-2 sm:gap-4 lg:gap-5"
+            className="flex min-w-0 items-center gap-1.5 sm:gap-4 lg:gap-5"
             aria-label="Primary navigation"
           >
             {NAV_LINKS.map((link) => {
@@ -148,7 +149,7 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   aria-current={mounted && active ? "page" : undefined}
-                  className={`inline-flex min-h-[32px] items-center px-1 font-ui text-[13.5px] font-medium whitespace-nowrap transition-opacity duration-150 ${
+                  className={`inline-flex min-h-[32px] items-center px-0.5 font-ui text-[12px] font-medium whitespace-nowrap transition-opacity duration-150 sm:px-1 sm:text-[13.5px] ${
                     active
                       ? "text-structure-ink underline decoration-structure-ink decoration-2 underline-offset-4"
                       : "text-structure-ink opacity-70 hover:opacity-100"

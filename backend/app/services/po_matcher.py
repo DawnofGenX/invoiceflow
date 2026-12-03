@@ -48,10 +48,13 @@ def match_po_number(invoice_po: str | None, po_numbers: list[str]) -> dict[str, 
     }
 
 
+PO_PRICE_TOLERANCE = Decimal("0.05")
+
+
 def compare_line_items(
     invoice_items: list[dict[str, Any]],
     po_items: list[dict[str, Any]],
-    tolerance: Decimal = Decimal("0.05"),
+    tolerance: Decimal = PO_PRICE_TOLERANCE,
 ) -> dict[str, Any]:
     """Compare invoice line items to PO line items within a price tolerance.
 

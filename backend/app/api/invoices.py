@@ -28,11 +28,13 @@ from sse_starlette.sse import EventSourceResponse
 from app.auth.deps import require_level
 from app.config import settings
 from app.database import SessionLocal, get_db, new_uuid
-from app.models import AuditLog, Invoice, InvoiceStatus
+from app.models import AuditLog, Invoice, InvoiceStatus, User
 from app.schemas import (
     AuditLogOut,
     BatchUploadItem,
     BatchUploadResponse,
+    ExceptionResolveIn,
+    ExceptionResolveOut,
     InvoiceDetail,
     InvoiceSummary,
     InvoiceUploadResponse,
@@ -40,7 +42,7 @@ from app.schemas import (
 from app.services.audit import record_audit
 from app.services.audit_export import export_json, export_pdf
 from app.services.events import bus
-from app.services.ocr import OCRError, extract_document_text
+from app.services.ocr import OCRError, extract_document, render_document_page_png
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -130,12 +132,14 @@ async def _read_upload_bounded(file: UploadFile, max_bytes: int) -> bytes:
     return b"".join(chunks)
 
 
-def _run_pipeline(invoice_id: str, file_path: str, raw_text: str) -> None:
+def _run_pipeline(
+    invoice_id: str, file_path: str, raw_text: str, *, is_scanned_pdf: bool = False
+) -> None:
     from app.agents.orchestrator import process_invoice
 
     db = SessionLocal()
     try:
-        process_invoice(db, invoice_id, file_path, raw_text)
+        process_invoice(db, invoice_id, file_path, raw_text, is_scanned_pdf=is_scanned_pdf)
     except Exception as exc:  # noqa: BLE001
         try:
             invoice = db.get(Invoice, invoice_id)
@@ -159,7 +163,7 @@ def _run_pipeline(invoice_id: str, file_path: str, raw_text: str) -> None:
         db.close()
 
 
-async def _ingest(db: Session, file: UploadFile) -> Invoice:
+async def _ingest(db: Session, file: UploadFile) -> tuple[Invoice, bool]:
     """Validate, OCR, retain and persist a pending Invoice row for one uploaded file.
 
     Raises HTTPException(400) for unsupported types, HTTPException(413) when over
@@ -194,7 +198,7 @@ async def _ingest(db: Session, file: UploadFile) -> Invoice:
         with os.fdopen(fd, "wb") as fh:
             fh.write(content)
         try:
-            raw_text = extract_document_text(path)
+            raw_text, is_scanned_pdf = extract_document(path)
         except OCRError as exc:
             raise HTTPException(status_code=422, detail=f"{filename}: {exc}")
 
@@ -253,7 +257,7 @@ async def _ingest(db: Session, file: UploadFile) -> Invoice:
         )
     db.commit()
     db.refresh(invoice)
-    return invoice
+    return invoice, is_scanned_pdf
 
 
 @router.post(
@@ -267,8 +271,14 @@ async def upload_invoice(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ) -> InvoiceUploadResponse:
-    invoice = await _ingest(db, file)
-    background_tasks.add_task(_run_pipeline, invoice.id, invoice.file_path or "", invoice.raw_text or "")
+    invoice, is_scanned_pdf = await _ingest(db, file)
+    background_tasks.add_task(
+        _run_pipeline,
+        invoice.id,
+        invoice.file_path or "",
+        invoice.raw_text or "",
+        is_scanned_pdf=is_scanned_pdf,
+    )
     return InvoiceUploadResponse(invoice_id=invoice.id, status="pending")
 
 
@@ -289,14 +299,18 @@ async def upload_batch(
     for file in files:
         name = file.filename or "upload.pdf"
         try:
-            invoice = await _ingest(db, file)
+            invoice, is_scanned_pdf = await _ingest(db, file)
         except HTTPException as exc:
             items.append(
                 BatchUploadItem(filename=name, status="failed", error=str(exc.detail))
             )
             continue
         background_tasks.add_task(
-            _run_pipeline, invoice.id, invoice.file_path or "", invoice.raw_text or ""
+            _run_pipeline,
+            invoice.id,
+            invoice.file_path or "",
+            invoice.raw_text or "",
+            is_scanned_pdf=is_scanned_pdf,
         )
         items.append(
             BatchUploadItem(filename=name, invoice_id=invoice.id, status="pending")
@@ -355,13 +369,7 @@ def get_invoice(invoice_id: str, db: Session = Depends(get_db)) -> Invoice:
     return invoice
 
 
-@router.get(
-    "/{invoice_id}/document",
-    dependencies=[Depends(require_level(0))],
-)
-def get_invoice_document(
-    invoice_id: str, db: Session = Depends(get_db)
-) -> FileResponse:
+def _resolve_retained_document(invoice_id: str, db: Session) -> Path:
     invoice = db.get(Invoice, invoice_id)
     if invoice is None:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -372,6 +380,17 @@ def get_invoice_document(
     candidate = (upload_root / invoice.file_path).resolve()
     if not candidate.is_relative_to(upload_root) or not candidate.is_file():
         raise HTTPException(status_code=404, detail=_MISSING_DOC_DETAIL)
+    return candidate
+
+
+@router.get(
+    "/{invoice_id}/document",
+    dependencies=[Depends(require_level(0))],
+)
+def get_invoice_document(
+    invoice_id: str, db: Session = Depends(get_db)
+) -> FileResponse:
+    candidate = _resolve_retained_document(invoice_id, db)
 
     with open(candidate, "rb") as fh:
         header = fh.read(16)
@@ -385,6 +404,31 @@ def get_invoice_document(
         media_type=media_type,
         filename=candidate.name,
         content_disposition_type="inline",
+    )
+
+
+@router.get(
+    "/{invoice_id}/document/preview",
+    dependencies=[Depends(require_level(0))],
+)
+def get_invoice_document_preview(
+    invoice_id: str, page: int = 0, db: Session = Depends(get_db)
+) -> Response:
+    candidate = _resolve_retained_document(invoice_id, db)
+    try:
+        png_bytes, total_pages = render_document_page_png(str(candidate), page_index=page, dpi=160)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except OCRError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return Response(
+        content=png_bytes,
+        media_type="image/png",
+        headers={
+            "X-Page-Count": str(total_pages),
+            "Access-Control-Expose-Headers": "X-Page-Count",
+            "Cache-Control": "private, max-age=300",
+        },
     )
 
 
@@ -458,3 +502,18 @@ async def stream_invoice(invoice_id: str) -> EventSourceResponse:
             bus.unsubscribe(invoice_id, q)
 
     return EventSourceResponse(event_stream())
+
+
+@router.post(
+    "/{invoice_id}/resolve-exception",
+    response_model=ExceptionResolveOut,
+)
+def resolve_exception_endpoint(
+    invoice_id: str,
+    body: ExceptionResolveIn,
+    user: User = Depends(require_level(1)),
+    db: Session = Depends(get_db),
+) -> ExceptionResolveOut:
+    from app.api.approvals import resolve_invoice_exception
+
+    return resolve_invoice_exception(invoice_id, body, user, db)

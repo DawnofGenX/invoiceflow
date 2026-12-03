@@ -7,7 +7,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.agents.approval import match_rule
+from app.agents.approval import ROLE_RANK, match_rule
+from app.agents.validation import _vendor_history
 from app.auth.deps import authority_for, require_level
 from app.database import get_db, utcnow
 from app.models import (
@@ -25,6 +26,9 @@ from app.schemas import (
     ApprovalInvoiceOut,
     ApprovalRequestOut,
     ApprovalSignatureOut,
+    ExceptionItemOut,
+    ExceptionResolveIn,
+    ExceptionResolveOut,
 )
 from app.services.audit import record_audit
 from app.services.payment import schedule_mock_payment
@@ -65,14 +69,15 @@ def _required_role_for(
     is_new_vendor: bool,
 ) -> str:
     """Recompute the required role using the approval agent's rules, never `req.reason`."""
-    if is_new_vendor:
-        return "manager"
     amount = (
         Decimal(str(invoice.amount))
         if invoice is not None and invoice.amount is not None
         else Decimal(str(req.amount_threshold or 0))
     )
-    return match_rule(db, amount).approver_role
+    base_role = match_rule(db, amount).approver_role
+    if is_new_vendor and ROLE_RANK.get(base_role, 0) < ROLE_RANK["manager"]:
+        return "manager"
+    return base_role
 
 
 def _reconstruct_signatures(
@@ -428,4 +433,276 @@ def decide_approval(
         signed=sig_index,
         required=required_signatures,
         message=message,
+    )
+
+
+_BLOCK_CONTROL_RULES = frozenset({"duplicate_detected", "invoice_identity_missing"})
+_PASS_VALIDATION_RULES = frozenset({"po_match", "line_items_match", "new_vendor"})
+
+
+def _exception_context(
+    db: Session, invoice: Invoice, user: User
+) -> dict:
+    """Compute failed rules, triage brief, required waiver authority, and post-waive spend role."""
+    entries = list(
+        db.execute(
+            select(AuditLog)
+            .where(AuditLog.invoice_id == invoice.id)
+            .order_by(AuditLog.created_at.asc())
+        ).scalars()
+    )
+    failed_rules: list[str] = []
+    seen_rules: set[str] = set()
+    triage_summary: str | None = None
+    triage_action: str | None = None
+    for entry in entries:
+        if entry.agent_name == "validation" and entry.rule_fired:
+            if entry.rule_fired not in _PASS_VALIDATION_RULES and entry.rule_fired not in seen_rules:
+                seen_rules.add(entry.rule_fired)
+                failed_rules.append(entry.rule_fired)
+        if entry.agent_name == "triage" and entry.action == "exception_triage":
+            triage_summary = entry.reasoning
+            out_data = entry.output_data or {}
+            if isinstance(out_data.get("recommended_action"), str):
+                triage_action = out_data["recommended_action"]
+
+    requires_admin = bool(_BLOCK_CONTROL_RULES & set(failed_rules))
+    is_new_vendor, _ = _vendor_history(db, invoice.vendor_name or "", invoice.id)
+    amount = Decimal(str(invoice.amount or 0))
+    matched = match_rule(db, amount)
+    spend_role = (
+        "manager"
+        if is_new_vendor and ROLE_RANK.get(matched.approver_role, 0) < ROLE_RANK["manager"]
+        else matched.approver_role
+    )
+
+    user_level = authority_for(user)["level"]
+    can_reject = user_level >= 1
+    if user_level == 0:
+        can_waive = False
+        blocked_reason = "This action requires manager authority or higher"
+    elif requires_admin and user_level < 2:
+        can_waive = False
+        blocked_reason = "Waiving a duplicate or missing-identity control requires admin authority"
+    else:
+        can_waive = True
+        blocked_reason = None
+
+    return {
+        "failed_rules": failed_rules,
+        "requires_admin": requires_admin,
+        "spend_role": spend_role,
+        "matched_rule": matched,
+        "triage_summary": triage_summary,
+        "triage_action": triage_action,
+        "can_waive": can_waive,
+        "can_reject": can_reject,
+        "blocked_reason": blocked_reason,
+    }
+
+
+@router.get("/exceptions", response_model=list[ExceptionItemOut])
+@router.get("/exceptions/", response_model=list[ExceptionItemOut])
+def list_exceptions(
+    user: User = Depends(require_level(0)),
+    db: Session = Depends(get_db),
+) -> list[ExceptionItemOut]:
+    invoices = list(
+        db.execute(
+            select(Invoice)
+            .where(Invoice.status == InvoiceStatus.NEEDS_REVIEW.value)
+            .order_by(Invoice.created_at.desc())
+        ).scalars()
+    )
+    out: list[ExceptionItemOut] = []
+    for inv in invoices:
+        ctx = _exception_context(db, inv, user)
+        out.append(
+            ExceptionItemOut(
+                invoice_id=inv.id,
+                invoice_number=inv.invoice_number,
+                vendor_name=inv.vendor_name,
+                amount=float(inv.amount or 0),
+                currency=inv.currency or "USD",
+                po_number=inv.po_number,
+                created_at=inv.created_at,
+                failed_rules=ctx["failed_rules"],
+                requires_admin_to_waive=ctx["requires_admin"],
+                spend_role_after_waive=ctx["spend_role"],
+                triage_summary=ctx["triage_summary"],
+                triage_recommended_action=ctx["triage_action"],
+                can_current_user_waive=ctx["can_waive"],
+                can_current_user_reject=ctx["can_reject"],
+                blocked_reason=ctx["blocked_reason"],
+            )
+        )
+    return out
+
+
+def resolve_invoice_exception(
+    invoice_id: str,
+    body: ExceptionResolveIn,
+    user: User,
+    db: Session,
+) -> ExceptionResolveOut:
+    """Resolve a `needs_review` invoice via reject/void or mandatory-reason waiver."""
+    invoice = db.get(Invoice, invoice_id)
+    if invoice is None:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    if invoice.status != InvoiceStatus.NEEDS_REVIEW.value:
+        raise HTTPException(
+            status_code=409, detail="This invoice is not awaiting exception review"
+        )
+
+    ctx = _exception_context(db, invoice, user)
+    reason_text = (body.reason or "").strip()
+
+    if body.decision == "reject":
+        final_reason = reason_text or "Rejected and voided during exception review"
+        invoice.status = InvoiceStatus.REJECTED.value
+        record_audit(
+            db,
+            invoice_id=invoice.id,
+            agent_name="human",
+            action="exception_rejection",
+            reasoning=f"Rejected by {user.name} ({user.role}): {final_reason}",
+            rule_fired="human_rejection",
+            confidence=1.0,
+            input_data={"decision": "reject", "reason": final_reason},
+            output_data={
+                "actor_id": user.id,
+                "actor_name": user.name,
+                "actor_role": user.role,
+                "decision": "reject",
+            },
+        )
+        db.commit()
+        return ExceptionResolveOut(
+            invoice_id=invoice.id,
+            decision="reject",
+            invoice_status=invoice.status,
+            message=f"Rejected by {user.name}.",
+        )
+
+    # Waive branch: mandatory >= 10 char justification + authority check + spend ladder.
+    if len(reason_text) < 10:
+        raise HTTPException(
+            status_code=422,
+            detail="Exception waiver requires a written justification of at least 10 characters",
+        )
+    if ctx["requires_admin"] and authority_for(user)["level"] < 2:
+        raise HTTPException(
+            status_code=403,
+            detail="Waiving a duplicate or missing-identity control requires admin authority",
+        )
+
+    record_audit(
+        db,
+        invoice_id=invoice.id,
+        agent_name="human",
+        action="exception_override",
+        reasoning=f"Exception waived by {user.name} ({user.role}): {reason_text}",
+        rule_fired="human_override",
+        confidence=1.0,
+        input_data={"decision": "waive", "reason": reason_text},
+        output_data={
+            "actor_id": user.id,
+            "actor_name": user.name,
+            "actor_role": user.role,
+            "decision": "waive",
+            "waived_rules": ctx["failed_rules"],
+        },
+    )
+
+    spend_role = ctx["spend_role"]
+    matched = ctx["matched_rule"]
+    user_level = authority_for(user)["level"]
+
+    if spend_role in ("auto", "manager") or (spend_role == "admin" and user_level >= 2):
+        invoice.status = InvoiceStatus.APPROVED.value
+        schedule_mock_payment(db, invoice)
+        db.commit()
+        return ExceptionResolveOut(
+            invoice_id=invoice.id,
+            decision="waive",
+            invoice_status=invoice.status,
+            required_role=spend_role,
+            signed_count=1,
+            required_signatures=1,
+            message=f"Exception waived by {user.name}; payment scheduled.",
+        )
+
+    if spend_role == "admin":
+        req = ApprovalRequest(
+            invoice_id=invoice.id,
+            status=ApprovalStatus.PENDING.value,
+            amount_threshold=matched.min_amount,
+            reason=f"Exception waived by {user.name}; awaiting admin spend approval",
+        )
+        db.add(req)
+        db.flush()
+        invoice.status = InvoiceStatus.AWAITING_APPROVAL.value
+        db.commit()
+        return ExceptionResolveOut(
+            invoice_id=invoice.id,
+            decision="waive",
+            invoice_status=invoice.status,
+            approval_request_id=req.id,
+            required_role="admin",
+            signed_count=0,
+            required_signatures=1,
+            message=f"Exception waived by {user.name}; routed to admin for spend approval.",
+        )
+
+    # Dual control (>= $10,000): never bypasses two-distinct-admin approval.
+    req = ApprovalRequest(
+        invoice_id=invoice.id,
+        approver_id=(user.id if user_level >= 2 else None),
+        status=ApprovalStatus.PENDING.value,
+        amount_threshold=matched.min_amount,
+        reason=f"Exception waived by {user.name}; routed for dual-admin approval",
+    )
+    db.add(req)
+    db.flush()
+    signed_count = 0
+    if user_level >= 2:
+        signed_count = 1
+        record_audit(
+            db,
+            invoice_id=invoice.id,
+            agent_name="human",
+            action="approval_signature",
+            reasoning=f"Dual-control signature 1 of 2 recorded by {user.name}: {reason_text}",
+            rule_fired="dual_signature_partial",
+            confidence=1.0,
+            input_data={
+                "request_id": req.id,
+                "decision": "approve",
+                "comment": reason_text,
+            },
+            output_data={
+                "request_id": req.id,
+                "actor_id": user.id,
+                "actor_name": user.name,
+                "actor_role": user.role,
+                "decision": "approve",
+                "signature_index": 1,
+                "required_signatures": 2,
+            },
+        )
+    invoice.status = InvoiceStatus.AWAITING_APPROVAL.value
+    db.commit()
+    return ExceptionResolveOut(
+        invoice_id=invoice.id,
+        decision="waive",
+        invoice_status=invoice.status,
+        approval_request_id=req.id,
+        required_role="dual",
+        signed_count=signed_count,
+        required_signatures=2,
+        message=(
+            f"Exception waived and signature 1/2 recorded by {user.name}; awaiting second admin."
+            if signed_count == 1
+            else f"Exception waived by {user.name}; routed for two-admin dual approval."
+        ),
     )

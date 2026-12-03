@@ -100,20 +100,26 @@ curl -s http://<vm-public-ip>/api/health      # {"status":"ok","service":"invoic
 
 ### 5. Seed and verify
 
+All API routes are authenticated (`docs/AUTH.md`). Sign in as an admin to seed and inspect the dashboard, or run `scripts/vm_setup.sh` which handles this automatically:
+
 ```bash
-curl -s -X POST http://<vm-public-ip>/api/seed/
-curl -s http://<vm-public-ip>/api/dashboard/
+TOKEN=$(curl -s -X POST http://<host>/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"daniel.okeefe@invoiceflow.demo","password":"invoiceflow-demo-2026"}' \
+  | python3 -c "import json,sys; print(json.load(sys.stdin)['token'])")
+curl -s -X POST -H "Authorization: Bearer $TOKEN" http://<host>/api/seed/
+curl -s -H "Authorization: Bearer $TOKEN" http://<host>/api/dashboard/
 
 # from your laptop, with the repo checked out
-python3 scripts/e2e_smoke.py --base-url http://<vm-public-ip> --verbose
+python3 scripts/e2e_smoke.py --base-url http://<host> --verbose
 ```
 
-`e2e_smoke.py` is the acceptance test, not a smoke test: it asserts the explainability
-contract (every audit entry has non-empty reasoning, a confidence in [0,1] and a
-`rule_fired` where a rule decided) across all five sample documents, plus batch upload,
-the transparency summary, vendor history, list filters and the approval round-trip.
-Expect `63/63 checks passed` — `64/64` once the reset endpoint is enabled (the extra
-check is the reset itself).
+`e2e_smoke.py` is the acceptance test, not a smoke test: it signs in, asserts the
+explainability contract (every audit entry has non-empty reasoning, a confidence in `[0,1]`
+and a `rule_fired` where a rule decided) across all five sample documents, plus batch
+upload, PNG document preview, exception triage, PO/controls endpoints, transparency summary,
+vendor history, list filters, and the approval round-trip. Expect `68/68 checks passed` with
+`E2E_RESET_TOKEN` set (`67/67` without reset).
 
 #### Repeated runs need `E2E_RESET_TOKEN`
 

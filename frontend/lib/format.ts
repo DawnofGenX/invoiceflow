@@ -97,6 +97,7 @@ export function agentLabel(name: string): string {
     extraction: "Extraction",
     validation: "Validation",
     approval: "Approval",
+    triage: "Triage",
     orchestrator: "Orchestrator",
     manager: "Human",
     human: "Human",

@@ -39,13 +39,15 @@ exported (JSON + PDF audit export). Demo mode is a clean seeded database with sa
 
 ## Capabilities and Constraints
 
-Shipped: single + batch upload (PDF/image, Tesseract OCR), 5-stage agent pipeline with SSE live
-streaming of each agent's reasoning, validation rules in fixed order (po_match → line_item_compare →
-duplicate_check → amount_verification → anomaly_check), approval thresholds (<$500 auto, $500–5,000
-manager, $5,000–10,000 admin, >$10,000 dual, new vendor always human), approvals queue, transparency
-report (rules fired, decisions per agent, confidence), invoice list with search + status filter,
-JSON/PDF audit export. Deliberate non-goals: no payment execution (mock status only), no email
-forwarding, no multi-tenant auth. Stack: Next.js 16 App Router + Tailwind 4 + FastAPI/SQLite.
+Shipped: single + batch upload (PDF/image, Tesseract + PyMuPDF scanned-PDF rasterization),
+6-stage agent pipeline (intake, extraction + conditional multimodal vision_verify, 6-check
+validation, approval, exception_triage, orchestrator) with SSE live streaming of each
+agent's reasoning, approval thresholds (<$500 auto, $500–5,000 manager, $5,000–10,000
+admin, >=$10,000 dual, new vendor always >= manager), PBKDF2-SHA256 auth + RBAC, approvals &
+exception-waiver desk, transparency report, suppliers/POs/control-rules reference ledger,
+retained source PNG page preview, and JSON/PDF audit & register export. Deliberate non-goals:
+no payment execution (mock status only), no email forwarding, no self-serve signup.
+Stack: Next.js 16 App Router + Tailwind 4 + FastAPI/SQLite.
 
 ## Brand Commitments
 

@@ -320,6 +320,20 @@ def run(base: str, samples: Path) -> int:
                 f"rules={rules}",
             )
 
+        if fname == "sample-clean.pdf":
+            st_p, png_bytes = req(base, f"/api/invoices/{invoice_id}/document/preview?page=0", timeout=60)
+            check(
+                f"{fname}: PNG document preview",
+                st_p == 200 and png_bytes[:8] == b"\x89PNG\r\n\x1a\n",
+                f"HTTP {st_p}, {len(png_bytes)} bytes",
+            )
+        if fname == "sample-duplicate.pdf":
+            has_triage = any(
+                e.get("agent_name") == "triage" and e.get("rule_fired") == "triage_brief"
+                for e in entries
+            )
+            check(f"{fname}: triage_brief emitted", has_triage, str([e.get("action") for e in entries]))
+
         print("\n[5] audit export")
         status, raw = req(base, f"/api/invoices/{invoice_id}/audit/export?format=json", timeout=60)
         exported: object = None
@@ -518,6 +532,29 @@ def run(base: str, samples: Path) -> int:
             st == 200 and isinstance(filtered, list) and len(filtered) == 0,  # type: ignore[arg-type]
             f"HTTP {st} n={len(filtered) if isinstance(filtered, list) else None}",
         )
+
+    print("\n[11] controls, purchase orders & exceptions ledger")
+    st_po, pos = get_json(base, "/api/purchase-orders/", timeout=60)
+    check(
+        "GET /api/purchase-orders/",
+        st_po == 200 and isinstance(pos, list) and len(pos) >= 3,
+        f"HTTP {st_po} n={len(pos) if isinstance(pos, list) else None}",
+    )
+    st_rules, rules_obj = get_json(base, "/api/controls/rules", timeout=60)
+    check(
+        "GET /api/controls/rules",
+        st_rules == 200
+        and isinstance(rules_obj, dict)
+        and len(rules_obj.get("approval_rules", [])) == 4
+        and len(rules_obj.get("validation_controls", [])) == 6,
+        f"HTTP {st_rules}",
+    )
+    st_exc, exc_rows = get_json(base, "/api/approvals/exceptions", timeout=60)
+    check(
+        "GET /api/approvals/exceptions",
+        st_exc == 200 and isinstance(exc_rows, list) and len(exc_rows) >= 1,
+        f"HTTP {st_exc} n={len(exc_rows) if isinstance(exc_rows, list) else None}",
+    )
 
     total = len(RESULTS)
     passed = sum(1 for _, ok, _ in RESULTS if ok)

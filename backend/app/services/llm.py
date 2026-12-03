@@ -3,6 +3,7 @@
 CRITICAL: opencode-go requires an `x-opencode-session` header (any non-empty
 string). Without it every request returns HTTP 400 "MissingSessionID".
 """
+import base64
 import json
 import random
 import re
@@ -52,6 +53,19 @@ def fallback_classify(text: str) -> dict[str, Any]:
     """
     result = _stub_classify(text)
     return {**result, "confidence": 0.2, "rule_fired": "llm_unavailable"}
+
+
+def fallback_triage(issues: list[dict[str, Any]]) -> dict[str, Any]:
+    """Deterministic exception triage brief used when the LLM is unavailable."""
+    base = _stub_triage(issues)
+    return {
+        **base,
+        "confidence": 0.35,
+        "rule_fired": "llm_unavailable",
+        "summary": (
+            f"{base['summary']} (LLM upstream unavailable; deterministic triage applied.)"
+        ),
+    }
 
 
 def fallback_extract(text: str) -> dict[str, Any]:
@@ -248,8 +262,58 @@ def _stub_extract(text: str) -> dict[str, Any]:
     }
 
 
-def _stub_json(messages: list[dict[str, str]]) -> dict[str, Any]:
+def _stub_triage(issues: list[dict[str, Any]]) -> dict[str, Any]:
+    checks = {str(i.get("check", "")).lower() for i in issues}
+    reasons = "; ".join(str(i.get("reason", "")).strip() for i in issues if i.get("reason"))
+    if "duplicate" in checks:
+        return {
+            "recommended_action": "reject",
+            "summary": (
+                f"Duplicate control fired ({reasons or 'matching invoice signature'}). "
+                "Reject as duplicate unless the prior invoice was voided; admin waiver is required to override."
+            ),
+            "confidence": 0.94,
+        }
+    if "invoice_identity" in checks:
+        return {
+            "recommended_action": "request_revised_invoice",
+            "summary": (
+                "Document lacks an invoice number or positive payable total. "
+                "Request a complete invoice from the supplier or reject; admin authority is required to waive."
+            ),
+            "confidence": 0.92,
+        }
+    if "po_match" in checks or "line_item_compare" in checks:
+        return {
+            "recommended_action": "verify_po",
+            "summary": (
+                f"PO or line-item discrepancy detected ({reasons or 'variance against PO'}). "
+                "Confirm the variance against the purchase order or waive with a written manager justification."
+            ),
+            "confidence": 0.91,
+        }
+    return {
+        "recommended_action": "waive_with_justification",
+        "summary": (
+            f"Validation flagged {len(issues) or 1} issue(s): {reasons or 'review required'}. "
+            "Review supporting document and either reject or waive with a written audit reason."
+        ),
+        "confidence": 0.89,
+    }
+
+
+def _stub_json(messages: list[dict[str, Any]]) -> dict[str, Any]:
     blob = "\n".join(str(m.get("content", "")) for m in messages)
+    if '"recommended_action"' in blob:
+        # Extract any JSON issues list if embedded, else synthesize generic triage.
+        m = re.search(r"ISSUES_JSON:\s*(\[.*?\])\s*$", blob, re.S)
+        issues: list[dict[str, Any]] = []
+        if m:
+            try:
+                issues = json.loads(m.group(1))
+            except json.JSONDecodeError:
+                issues = []
+        return _stub_triage(issues)
     if '"document_type"' in blob:
         return _stub_classify(blob)
     return _stub_extract(blob)
@@ -308,3 +372,62 @@ def complete_json(
             except json.JSONDecodeError as e:
                 raise LLMError(f"LLM returned invalid JSON: {text[:500]}") from e
         raise LLMError(f"LLM returned no JSON object: {text[:500]}")
+
+
+def complete_vision_json(
+    model: str,
+    system: str,
+    user_prompt: str,
+    image_png: bytes,
+    *,
+    temperature: float = 0.0,
+    max_tokens: int = 2048,
+    timeout: float | None = None,
+) -> tuple[dict, int]:
+    """Multimodal JSON completion over a PNG page image. Returns (parsed_dict, duration_ms)."""
+    if settings.llm_stub:
+        return (
+            {
+                "vendor_name": None,
+                "invoice_number": None,
+                "amount": None,
+                "invoice_date": None,
+                "due_date": None,
+                "po_number": None,
+                "tax_amount": None,
+                "confidence": 0.91,
+                "reasoning": "Offline stub: visual layout verified against OCR extraction.",
+            },
+            3,
+        )
+
+    b64 = base64.b64encode(image_png).decode("ascii")
+    payload: dict[str, Any] = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system},
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": user_prompt},
+                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}},
+                ],
+            },
+        ],
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+        "response_format": {"type": "json_object"},
+    }
+    data, elapsed_ms = _post(payload, settings.llm_timeout_seconds if timeout is None else timeout)
+    text = _extract_content(data)
+
+    try:
+        return json.loads(text), elapsed_ms
+    except json.JSONDecodeError:
+        start, end = text.find("{"), text.rfind("}")
+        if start != -1 and end > start:
+            try:
+                return json.loads(text[start : end + 1]), elapsed_ms
+            except json.JSONDecodeError as e:
+                raise LLMError(f"Vision LLM returned invalid JSON: {text[:500]}") from e
+        raise LLMError(f"Vision LLM returned no JSON object: {text[:500]}")

@@ -169,7 +169,12 @@ export default function RegisterTable({
       </div>
 
       {/* Tablet & Desktop (>=768px): bounded horizontal scroll inside container */}
-      <div className="hidden w-full overflow-x-auto md:block">
+      <div
+        className="hidden w-full overflow-x-auto md:block"
+        tabIndex={0}
+        role="region"
+        aria-label="Invoice register, scrolls horizontally"
+      >
         <table className="w-full min-w-[920px] table-fixed border-collapse text-left">
           <caption className="sr-only">
             Invoice register — one row per invoice, showing decision seal,

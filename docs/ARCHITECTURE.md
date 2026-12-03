@@ -16,9 +16,10 @@ disagree, the code is right; fix this page.
 | Agent | Source | Decision | Audit `action` |
 |---|---|---|---|
 | intake | `agents/intake.py` | Is the uploaded document an invoice? LLM classification over OCR text. | `classify_document` + confidence |
-| extraction | `agents/extraction.py` | Vendor, invoice number, amount, currency, dates, PO number, line items — from the first 6000 chars of OCR text via LLM JSON mode. | `extract_fields` + confidence |
-| validation | `agents/validation.py` | Five sequential checks (below); collects `issues` with `severity` (`info`/`high`/`block`). | one entry per check |
-| approval | `agents/approval.py` | Auto-approve / route to a role / force review for a new vendor, from `ApprovalRule` rows. | `route_approval` + `rule_fired = matched.name` |
+| extraction | `agents/extraction.py` | Vendor, invoice number, amount, currency, dates, PO number, line items (6000-char LLM JSON mode) + conditional `vision_verify` (`deepseek-v4.1-flash` over rendered PNG on scanned PDFs, low confidence `< 0.85`, missing core fields, or ambiguous scan dates). | `extract_fields`, `vision_verify` |
+| validation | `agents/validation.py` | Six sequential deterministic checks; collects `issues` with `severity` (`info`/`high`/`block`). | one entry per check |
+| approval | `agents/approval.py` | Auto-approve / route by tier / enforce `max(manager, amount_tier)` for new vendors, from `ApprovalRule` rows. | `route_approval` + `rule_fired` |
+| triage | `agents/triage.py` | Synthesizes a cited operator remediation brief when validation fails (`needs_review`). | `exception_triage` (`triage_brief`) |
 | orchestrator | `agents/orchestrator.py` | Graph control flow + final `Invoice.status`. | `finalize` |
 
 Validation checks, in execution order, with the `rule_fired` values actually emitted
@@ -49,8 +50,9 @@ Approval thresholds live in `ApprovalRule` rows (seeded on first run in
 entry: intake
 intake      → (conditional) document_type == "invoice" ? extraction : END
 extraction  → validation
-validation  → (conditional) validation_result.valid ? approval : END
+validation  → (conditional) validation_result.valid ? approval : triage
 approval    → END
+triage      → END
 ```
 
 `process_invoice()` streams `values` mode and calls `db.commit()` after every node, so
@@ -133,6 +135,13 @@ Exactly the routes mounted in `main.py` + the api modules (prefixes from
 | GET | `/api/vendors/` | vendor aggregation incl. `has_history` |
 | GET | `/api/vendors/{vendor_name}` | one supplier: totals, status mix, verification `{required,reason}` |
 | GET | `/api/invoices/{invoice_id}/document` | retained source file, `inline`; 404 when not retained |
+| GET | `/api/invoices/{invoice_id}/document/preview` | server-rendered PNG page preview (`?page=0`, `X-Page-Count` header) |
+| POST | `/api/invoices/{invoice_id}/resolve-exception` | `{"decision":"waive"\|"reject","reason":…}` — mandatory-reason waiver or void |
+| GET | `/api/approvals/` | pending & resolved approval requests |
+| GET | `/api/approvals/exceptions` | open `needs_review` exceptions with AI triage brief & authority metadata |
+| GET | `/api/purchase-orders/` | open POs with line items & linked invoice totals |
+| GET | `/api/purchase-orders/{po_number}` | PO detail, line items, and linked invoices |
+| GET | `/api/controls/rules` | active `ApprovalRule` ladder + 6 validation controls & tolerances |
 | GET | `/api/exports/register` | whole register as `?format=json\|pdf`, optional `status`/`vendor` |
 | POST | `/api/auth/login` | `{email,password}` → user, authority, token, `if_session` cookie |
 | POST | `/api/auth/logout` | 204, clears the cookie |

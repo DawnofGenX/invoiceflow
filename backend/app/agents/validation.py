@@ -5,26 +5,36 @@ the core of the explainability wedge. Each check writes its own audit entry so
 the audit-trail UI shows precisely which rule fired and why.
 """
 import re
+import time
 from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Invoice, PurchaseOrder
+from app.models import Invoice, InvoiceStatus, PurchaseOrder
 from app.services import duplicate_detector, fraud_detector, po_matcher
 from app.services.audit import record_audit
 from app.services.events import bus
 
+_SETTLED_VENDOR_STATUSES = (
+    InvoiceStatus.APPROVED.value,
+    InvoiceStatus.PAYMENT_SCHEDULED.value,
+    InvoiceStatus.PAID.value,
+)
+
 
 def _vendor_history(db: Session, vendor_name: str, invoice_id: str) -> tuple[bool, Decimal | None]:
-    """Return (is_new_vendor, avg_amount) from previously stored invoices.
+    """Return (is_new_vendor, avg_amount) from previously settled invoices.
 
-    Excludes the current invoice (its vendor_name is already persisted by the
-    extraction agent) so a first-time vendor is correctly seen as new.
+    Excludes the current invoice and any rejected, error, or held invoices so
+    unsettled or fraudulent documents never establish vendor history or skew the
+    3x vendor average.
     """
     rows = db.execute(
         select(Invoice.amount).where(
-            Invoice.vendor_name == vendor_name, Invoice.id != invoice_id
+            Invoice.vendor_name == vendor_name,
+            Invoice.id != invoice_id,
+            Invoice.status.in_(_SETTLED_VENDOR_STATUSES),
         )
     ).scalars().all()
     if not rows:
@@ -192,6 +202,7 @@ def _apply_po_line_matches(invoice: Invoice, li_compare: dict) -> None:
 
 
 def run(state: dict, db: Session) -> dict:
+    t0 = time.monotonic()
     invoice_id = state["invoice_id"]
     invoice = db.get(Invoice, invoice_id)
     invoice.status = "validating"
@@ -455,6 +466,7 @@ def run(state: dict, db: Session) -> dict:
                 else "All validation checks passed"
             ),
             "issues": issues,
+            "duration_ms": int((time.monotonic() - t0) * 1000),
         },
     )
 

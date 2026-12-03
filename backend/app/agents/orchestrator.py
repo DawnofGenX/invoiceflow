@@ -10,7 +10,7 @@ from typing import Any
 from langgraph.graph import END, StateGraph
 from langchain_core.runnables import RunnableConfig
 
-from app.agents import approval, extraction, intake, validation
+from app.agents import approval, extraction, intake, triage, validation
 from app.agents.state import InvoiceState
 from app.models import Invoice, InvoiceStatus
 from app.services.audit import record_audit
@@ -38,13 +38,17 @@ def _approval_node(state: InvoiceState, config: RunnableConfig) -> dict:
     return approval.run(state, _db(config))
 
 
+def _triage_node(state: InvoiceState, config: RunnableConfig) -> dict:
+    return triage.run(state, _db(config))
+
+
 def _route_after_intake(state: InvoiceState) -> str:
     return "extraction" if state.get("document_type") == "invoice" else "end"
 
 
 def _route_after_validation(state: InvoiceState) -> str:
     vr = state.get("validation_result") or {}
-    return "approval" if vr.get("valid") else "end"
+    return "approval" if vr.get("valid") else "triage"
 
 
 def build_graph():
@@ -53,23 +57,28 @@ def build_graph():
     g.add_node("extraction", _extraction_node)
     g.add_node("validation", _validation_node)
     g.add_node("approval", _approval_node)
+    g.add_node("triage", _triage_node)
     g.set_entry_point("intake")
     g.add_conditional_edges("intake", _route_after_intake, {"extraction": "extraction", "end": END})
     g.add_edge("extraction", "validation")
-    g.add_conditional_edges("validation", _route_after_validation, {"approval": "approval", "end": END})
+    g.add_conditional_edges("validation", _route_after_validation, {"approval": "approval", "triage": "triage"})
     g.add_edge("approval", END)
+    g.add_edge("triage", END)
     return g.compile()
 
 
 _graph = build_graph()
 
 
-def process_invoice(db: Any, invoice_id: str, file_path: str, raw_text: str) -> dict:
+def process_invoice(
+    db: Any, invoice_id: str, file_path: str, raw_text: str, *, is_scanned_pdf: bool = False
+) -> dict:
     """Run the full pipeline synchronously. Returns the final InvoiceState."""
     initial: InvoiceState = {
         "invoice_id": invoice_id,
         "file_path": file_path,
         "raw_text": raw_text,
+        "is_scanned_pdf": is_scanned_pdf,
         "errors": [],
         "confidence_scores": {},
     }

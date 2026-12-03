@@ -5,6 +5,7 @@ admin; >$10,000 dual. Rules live in the ApprovalRule table (seeded on first run)
 so they're configurable rather than hard-coded. New vendors force a manager
 review regardless of amount.
 """
+import time
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -20,6 +21,8 @@ _DEFAULT_RULES = [
     ("admin", "5000", "9999.99", "admin", 2),
     ("dual", "10000", None, "dual", 3),
 ]
+
+ROLE_RANK = {"auto": 0, "manager": 1, "admin": 2, "dual": 3}
 
 
 def _rule_token(name: str) -> str:
@@ -64,6 +67,7 @@ def match_rule(db: Session, amount: Decimal) -> ApprovalRule:
 
 
 def run(state: dict, db: Session) -> dict:
+    t0 = time.monotonic()
     invoice_id = state["invoice_id"]
     invoice = db.get(Invoice, invoice_id)
     amount = invoice.amount or Decimal("0")
@@ -82,11 +86,26 @@ def run(state: dict, db: Session) -> dict:
     )
 
     if is_new_vendor:
+        matched = match_rule(db, amount)
+        if ROLE_RANK.get(matched.approver_role, 1) > ROLE_RANK["manager"]:
+            target_role = matched.approver_role
+            rule_name = _rule_token(matched.name)
+            reason = (
+                f"New vendor '{invoice.vendor_name}' at ${amount:.2f} requires "
+                f"{target_role} approval and vendor verification"
+            )
+        else:
+            target_role = "manager"
+            rule_name = "new_vendor_verification"
+            reason = (
+                f"New vendor '{invoice.vendor_name}' requires manual verification before payment"
+            )
+
         decision = {
             "decision": "routed",
-            "approver_role": "manager",
-            "rule": "new_vendor_verification",
-            "reason": f"New vendor '{invoice.vendor_name}' requires manual verification before payment",
+            "approver_role": target_role,
+            "rule": rule_name,
+            "reason": reason,
         }
         db.add(
             ApprovalRequest(
@@ -102,10 +121,14 @@ def run(state: dict, db: Session) -> dict:
             agent_name="approval",
             action="route_approval",
             reasoning=decision["reason"],
-            rule_fired="new_vendor_verification",
+            rule_fired=rule_name,
             confidence=1.0,
-            input_data={"vendor_name": invoice.vendor_name, "amount": str(amount)},
-            output_data={"decision": "routed", "approver_role": "manager"},
+            input_data={
+                "vendor_name": invoice.vendor_name,
+                "amount": str(amount),
+                "is_new_vendor": True,
+            },
+            output_data={"decision": "routed", "approver_role": target_role},
         )
     else:
         matched = match_rule(db, amount)
@@ -165,6 +188,8 @@ def run(state: dict, db: Session) -> dict:
             "decision": decision["decision"],
             "reasoning": decision["reason"],
             "approver_role": decision["approver_role"],
+            "rule_fired": decision.get("rule"),
+            "duration_ms": int((time.monotonic() - t0) * 1000),
         },
     )
 

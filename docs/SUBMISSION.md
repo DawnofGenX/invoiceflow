@@ -74,9 +74,9 @@ public ingress through a Tailscale Funnel because the Azure NSG exposes only SSH
    rule the approval agent uses to force manual verification.
 
 Prove it yourself instead: `docker compose up -d --build`, then
-`python3 scripts/e2e_smoke.py --base-url <url> --verbose` → 63 checks asserting the
+`python3 scripts/e2e_smoke.py --base-url <url> --verbose` → 68 checks asserting the
 explainability contract end to end (it signs in first; pass `--email/--password` for another
-account). Backend suite: 99 tests, offline, `99 passed`.
+account). Backend suite: 104 tests, offline, `104 passed`.
 
 ## Measured accuracy, not claimed accuracy
 
@@ -103,15 +103,18 @@ revised after the fact are in **`docs/ACCURACY_REPORT.md`** (also as a PDF under
 
 ## Built during the sprint
 
-Repo history runs from 2026-11-24 (skeleton) through the submission commit: the pipeline
-first, then the security-print redesign, the accessibility gate fixes, the accuracy fixes
-(self-consistency, duplicate identity, tax reconciliation, due-date resolution), and then the
-production pass — authentication with a role ladder and dual approval, retained source
-documents served to the record, derived vendor profiles, a portfolio export, and one shared
-definition of automated settlement. All of it is in the public history. The full
-obstacle log — what broke in production and how each fix was proven — is
-`docs/FRICTION_LOG.md`. The full architecture reference is `docs/ARCHITECTURE.md`, and the
-independent UI verification (axe, overflow, console, visual) is `docs/UI_QA_REPORT.md`.
+Initial prototype scaffolding began Nov 24–28, followed by the Dec 1–7 engineering sprint
+that built the core product: the Security-Print UI redesign (`docs/DIRECTION.md`),
+accessibility gate fixes, accuracy fixes (self-consistency, duplicate identity, tax
+reconciliation, due-date resolution), and the production pass — PBKDF2-SHA256 auth +
+four-role RBAC + two-admin dual approval, `PyMuPDF` scanned-PDF rasterization +
+conditional multimodal `vision_verify` (`deepseek-v4.1-flash`), AI `exception_triage` +
+mandatory-justification exception waivers, retained source document PNG previews, derived
+supplier/PO/controls reference ledger, portfolio register export, and one shared definition
+of automated settlement. All of it is in the public history. The full obstacle log — what
+broke in production and how each fix was proven — is `docs/FRICTION_LOG.md`. The full
+architecture reference is `docs/ARCHITECTURE.md`, and the independent UI verification (axe,
+overflow, console, visual) is `docs/UI_QA_REPORT.md`.
 
 ## Authority, not just automation
 

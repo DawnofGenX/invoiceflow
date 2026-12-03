@@ -78,6 +78,7 @@ def run(state: dict, db: Session) -> dict:
             "reasoning": reasoning,
             "confidence": confidence,
             "document_type": doc_type,
+            "duration_ms": duration_ms,
         },
     )
 

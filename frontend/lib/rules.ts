@@ -49,6 +49,18 @@ export const RULE_DECODE: Record<string, string> = {
   dual_signature_partial:
     "First dual-control signature recorded; awaiting a second administrator.",
   dual_approval: "Dual-control approval completed by two administrators.",
+  vision_verified:
+    "Multimodal vision check confirmed extracted fields against the rendered document image.",
+  vision_field_recovered:
+    "Multimodal vision recovered fields that were missing or ambiguous in OCR text.",
+  vision_unavailable:
+    "Multimodal vision check could not run; OCR extraction was retained.",
+  triage_brief:
+    "Exception triage synthesized an operator remediation brief from failed controls.",
+  human_override:
+    "Validation exception waived by an authorized reviewer with written justification.",
+  tax_not_applied_to_total:
+    "Document states a tax amount that is not reconciled in the invoice total.",
 };
 
 const HOLD_RULES = new Set([
@@ -61,6 +73,7 @@ const HOLD_RULES = new Set([
   "validation_failed",
   "invoice_identity_missing",
   "human_rejection",
+  "tax_not_applied_to_total",
 ]);
 
 const CAUTION_RULES = new Set([
@@ -71,6 +84,10 @@ const CAUTION_RULES = new Set([
   "new_vendor_verification",
   "llm_unavailable",
   "dual_signature_partial",
+  "vision_field_recovered",
+  "vision_unavailable",
+  "triage_brief",
+  "human_override",
 ]);
 
 const SETTLED_RULES = new Set([
@@ -80,6 +97,7 @@ const SETTLED_RULES = new Set([
   "line_items_match",
   "human_approval",
   "dual_approval",
+  "vision_verified",
 ]);
 
 export function classifyRuleTone(

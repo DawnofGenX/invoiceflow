@@ -60,3 +60,37 @@ class ApprovalDecisionOut(BaseModel):
     signed: int
     required: int
     message: str
+
+
+class ExceptionResolveIn(BaseModel):
+    decision: str = Field(..., pattern="^(waive|reject)$")
+    reason: str | None = None
+
+
+class ExceptionResolveOut(BaseModel):
+    invoice_id: str
+    decision: str
+    invoice_status: str
+    approval_request_id: str | None = None
+    required_role: str | None = None
+    signed_count: int | None = None
+    required_signatures: int | None = None
+    message: str
+
+
+class ExceptionItemOut(BaseModel):
+    invoice_id: str
+    invoice_number: str
+    vendor_name: str
+    amount: float
+    currency: str
+    po_number: str | None = None
+    created_at: datetime
+    failed_rules: list[str] = []
+    requires_admin_to_waive: bool
+    spend_role_after_waive: str
+    triage_summary: str | None = None
+    triage_recommended_action: str | None = None
+    can_current_user_waive: bool
+    can_current_user_reject: bool
+    blocked_reason: str | None = None

@@ -4,6 +4,7 @@ persists them to the Invoice row so validation/approval read consistent state.
 import re
 from datetime import date, timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from sqlalchemy.orm import Session
 
@@ -12,6 +13,7 @@ from app.models import Invoice, LineItem
 from app.services import llm
 from app.services.audit import record_audit
 from app.services.events import bus
+from app.services.ocr import OCRError, render_document_page_png
 
 _SYSTEM = (
     "You are the Extraction Agent of an accounts-payable system. "
@@ -141,6 +143,216 @@ def _resolve_due_date(result: dict, raw_text: str) -> tuple[date | None, str | N
     return None, None
 
 
+_VISION_SYSTEM = (
+    "You are the Vision Verification Agent of an accounts-payable system. "
+    "Read the rendered invoice page image directly and return JSON only. "
+    "Use null for any field not clearly visible on the page."
+)
+
+_VISION_PROMPT = """Return a JSON object with these keys:
+{
+  "vendor_name": string or null,
+  "invoice_number": string or null,
+  "amount": number or null,
+  "tax_amount": number or null,
+  "invoice_date": "YYYY-MM-DD" or null,
+  "due_date": "YYYY-MM-DD" or null,
+  "po_number": string or null,
+  "confidence": 0.0-1.0,
+  "reasoning": string
+}"""
+
+_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"}
+
+
+def _resolve_document_path(state: dict, invoice: Invoice) -> Path | None:
+    if invoice.file_path:
+        upload_root = Path(settings.upload_dir).resolve()
+        candidate = (upload_root / invoice.file_path).resolve()
+        if candidate.is_relative_to(upload_root) and candidate.is_file():
+            return candidate
+    raw_fp = state.get("file_path")
+    if raw_fp:
+        p = Path(str(raw_fp))
+        if p.is_file():
+            return p
+    return None
+
+
+def _has_ambiguous_slash_date(raw_text: str) -> bool:
+    for m in re.finditer(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b", raw_text or ""):
+        a, b = int(m.group(1)), int(m.group(2))
+        if 1 <= a <= 12 and 1 <= b <= 12 and a != b:
+            return True
+    return False
+
+
+def _vision_trigger_reason(
+    state: dict, raw_text: str, result: dict, doc_path: Path | None
+) -> str | None:
+    if state.get("document_type", "invoice") != "invoice" or doc_path is None:
+        return None
+    if state.get("is_scanned_pdf"):
+        return "scanned_pdf"
+    conf = float(result.get("confidence") or 0.0)
+    if conf < 0.85 or result.get("rule_fired") == "llm_unavailable":
+        return "low_ocr_confidence"
+    vendor = str(result.get("vendor_name") or "").strip()
+    inv_num = str(result.get("invoice_number") or "").strip()
+    amt = _dec(result.get("amount")) or Decimal("0")
+    if not vendor or not inv_num or amt <= 0:
+        return "missing_core_fields"
+    if doc_path.suffix.lower() in _IMAGE_SUFFIXES and _has_ambiguous_slash_date(raw_text):
+        return "ambiguous_scan_date"
+    return None
+
+
+def _maybe_run_vision_verify(
+    state: dict,
+    db: Session,
+    invoice: Invoice,
+    raw_text: str,
+    result: dict,
+) -> dict:
+    doc_path = _resolve_document_path(state, invoice)
+    trigger = _vision_trigger_reason(state, raw_text, result, doc_path)
+    if trigger is None or doc_path is None:
+        return result
+
+    invoice_id = invoice.id
+    bus.publish(
+        invoice_id,
+        {
+            "type": "agent_started",
+            "agent": "extraction",
+            "action": "vision_verify",
+            "status": "running",
+            "invoice_status": "extracting",
+        },
+    )
+
+    try:
+        png_bytes, _ = render_document_page_png(str(doc_path), page_index=0, dpi=180)
+        vres, v_ms = llm.complete_vision_json(
+            settings.llm_vision_model,
+            _VISION_SYSTEM,
+            f"Escalation trigger: {trigger}.\n{_VISION_PROMPT}",
+            png_bytes,
+        )
+    except (OCRError, ValueError, llm.LLMError) as exc:
+        reason = f"Vision escalation ({trigger}) unavailable: {exc}"
+        record_audit(
+            db,
+            invoice_id=invoice_id,
+            agent_name="extraction",
+            action="vision_verify",
+            reasoning=reason,
+            rule_fired="vision_unavailable",
+            confidence=0.3,
+            input_data={"trigger": trigger, "model": settings.llm_vision_model},
+            output_data={"recovered_fields": []},
+            duration_ms=0,
+        )
+        bus.publish(
+            invoice_id,
+            {
+                "type": "agent_done",
+                "agent": "extraction",
+                "action": "vision_verify",
+                "status": "done",
+                "rule_fired": "vision_unavailable",
+                "reasoning": reason,
+                "confidence": 0.3,
+                "duration_ms": 0,
+            },
+        )
+        return result
+
+    v_conf = max(0.0, min(1.0, float(vres.get("confidence") or 0.0)))
+    recovered: list[str] = []
+
+    if not invoice.vendor_name and str(vres.get("vendor_name") or "").strip():
+        invoice.vendor_name = str(vres["vendor_name"]).strip()[:255]
+        result["vendor_name"] = invoice.vendor_name
+        recovered.append("vendor_name")
+
+    if not invoice.invoice_number and str(vres.get("invoice_number") or "").strip():
+        invoice.invoice_number = str(vres["invoice_number"]).strip()[:64]
+        result["invoice_number"] = invoice.invoice_number
+        recovered.append("invoice_number")
+
+    if not invoice.po_number and str(vres.get("po_number") or "").strip():
+        invoice.po_number = str(vres["po_number"]).strip()
+        result["po_number"] = invoice.po_number
+        recovered.append("po_number")
+
+    if invoice.tax_amount is None:
+        v_tax = _dec(vres.get("tax_amount"))
+        if v_tax is not None:
+            invoice.tax_amount = v_tax
+            result["tax_amount"] = float(v_tax)
+            recovered.append("tax_amount")
+
+    v_amt = _dec(vres.get("amount"))
+    if (invoice.amount is None or invoice.amount <= 0) and v_amt is not None and v_amt > 0:
+        invoice.amount = v_amt
+        result["amount"] = float(v_amt)
+        recovered.append("amount")
+
+    v_inv_date = _date(vres.get("invoice_date"))
+    if v_inv_date is not None and (
+        invoice.invoice_date is None
+        or (trigger == "ambiguous_scan_date" and v_conf >= 0.85 and v_inv_date != invoice.invoice_date)
+    ):
+        invoice.invoice_date = v_inv_date
+        result["invoice_date"] = v_inv_date.isoformat()
+        recovered.append("invoice_date")
+
+    v_due_date = _date(vres.get("due_date"))
+    if invoice.due_date is None and v_due_date is not None:
+        invoice.due_date = v_due_date
+        result["due_date"] = v_due_date.isoformat()
+        result["due_date_source"] = "vision"
+        recovered.append("due_date")
+
+    if recovered:
+        invoice.extracted_data = result
+        invoice.confidence_score = max(float(invoice.confidence_score or 0.0), v_conf)
+
+    rule_fired = "vision_field_recovered" if recovered else "vision_verified"
+    v_reasoning = str(vres.get("reasoning") or "").strip() or (
+        f"Vision model ({settings.llm_vision_model}) inspected page image ({trigger}); "
+        + (f"recovered {', '.join(recovered)}." if recovered else "confirmed OCR extraction.")
+    )
+
+    record_audit(
+        db,
+        invoice_id=invoice_id,
+        agent_name="extraction",
+        action="vision_verify",
+        reasoning=v_reasoning,
+        rule_fired=rule_fired,
+        confidence=v_conf,
+        input_data={"trigger": trigger, "model": settings.llm_vision_model},
+        output_data={"recovered_fields": recovered},
+        duration_ms=v_ms,
+    )
+    bus.publish(
+        invoice_id,
+        {
+            "type": "agent_done",
+            "agent": "extraction",
+            "action": "vision_verify",
+            "status": "done",
+            "rule_fired": rule_fired,
+            "reasoning": v_reasoning,
+            "confidence": v_conf,
+            "duration_ms": v_ms,
+        },
+    )
+    return result
+
+
 def run(state: dict, db: Session) -> dict:
     invoice_id = state["invoice_id"]
     raw_text = state.get("raw_text", "")
@@ -233,13 +445,16 @@ def run(state: dict, db: Session) -> dict:
             "status": "done",
             "reasoning": reasoning,
             "confidence": confidence,
-            "vendor_name": result.get("vendor_name"),
-            "amount": result.get("amount"),
+            "vendor_name": invoice.vendor_name,
+            "amount": float(invoice.amount),
+            "duration_ms": duration_ms,
         },
     )
+
+    result = _maybe_run_vision_verify(state, db, invoice, raw_text, result)
 
     return {
         "extracted_data": result,
         "current_step": "extraction",
-        "confidence_scores": {**state.get("confidence_scores", {}), "extraction": confidence},
+        "confidence_scores": {**state.get("confidence_scores", {}), "extraction": float(invoice.confidence_score or confidence)},
     }

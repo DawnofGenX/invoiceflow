@@ -4,8 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   api,
+  ApiError,
   type ApprovalRequest,
   type AuditEntry,
+  type ExceptionItem,
   type InvoiceSummary,
 } from "@/lib/api";
 import {
@@ -43,22 +45,26 @@ const LADDER_BANDS = [
 
 export default function ApprovalsPage() {
   const [approvals, setApprovals] = useState<ApprovalRequest[]>([]);
+  const [exceptions, setExceptions] = useState<ExceptionItem[]>([]);
   const [invoices, setInvoices] = useState<Record<string, InvoiceSummary>>({});
   const [auditByInvoice, setAuditByInvoice] = useState<
     Record<string, AuditEntry[]>
   >({});
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [exNotes, setExNotes] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [acting, setActing] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const [apprs, invs] = await Promise.all([
+      const [apprs, excs, invs] = await Promise.all([
         api.listApprovals(),
+        api.listExceptions(),
         api.listInvoices(),
       ]);
       setApprovals(apprs);
+      setExceptions(excs);
       setInvoices(Object.fromEntries(invs.map((i) => [i.id, i])));
       setError(null);
       setLoaded(true);
@@ -83,10 +89,11 @@ export default function ApprovalsPage() {
 
   useEffect(() => {
     let live = true;
-    Promise.all([api.listApprovals(), api.listInvoices()])
-      .then(async ([apprs, invs]) => {
+    Promise.all([api.listApprovals(), api.listExceptions(), api.listInvoices()])
+      .then(async ([apprs, excs, invs]) => {
         if (!live) return;
         setApprovals(apprs);
+        setExceptions(excs);
         setInvoices(Object.fromEntries(invs.map((i) => [i.id, i])));
         setError(null);
         setLoaded(true);
@@ -128,7 +135,42 @@ export default function ApprovalsPage() {
       await load();
       window.dispatchEvent(new Event("invoiceflow:changed"));
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(
+        e instanceof ApiError
+          ? e.detail
+          : e instanceof Error
+            ? e.message
+            : String(e),
+      );
+    } finally {
+      setActing(null);
+    }
+  }
+
+  async function resolveException(
+    invoiceId: string,
+    decision: "waive" | "reject",
+  ) {
+    setActing(invoiceId);
+    setError(null);
+    try {
+      const reason = exNotes[invoiceId]?.trim() || undefined;
+      await api.resolveException(invoiceId, decision, reason);
+      setExNotes((prev) => {
+        const next = { ...prev };
+        delete next[invoiceId];
+        return next;
+      });
+      await load();
+      window.dispatchEvent(new Event("invoiceflow:changed"));
+    } catch (e) {
+      setError(
+        e instanceof ApiError
+          ? e.detail
+          : e instanceof Error
+            ? e.message
+            : String(e),
+      );
     } finally {
       setActing(null);
     }
@@ -136,6 +178,7 @@ export default function ApprovalsPage() {
 
   const pending = approvals.filter((a) => a.status === "pending");
   const resolved = approvals.filter((a) => a.status !== "pending");
+  const totalHeld = pending.length + exceptions.length;
 
   return (
     <div className="mx-auto max-w-[1280px] space-y-5">
@@ -143,7 +186,7 @@ export default function ApprovalsPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">
-            AUTHORISATION QUEUE / {pending.length} PENDING
+            AUTHORISATION QUEUE / {pending.length} APPROVAL · {exceptions.length} EXCEPTION
           </p>
           <h1 className="mt-1 font-display text-[26px] font-normal leading-[1.15] text-ink">
             Approval desk
@@ -156,9 +199,9 @@ export default function ApprovalsPage() {
         </div>
 
         <div className="inline-flex min-h-[34px] items-center gap-2 rounded-[2px] border border-rule bg-paper px-3 py-1.5">
-          <Lamp live={pending.length > 0} />
+          <Lamp live={totalHeld > 0} />
           <span className="micro !text-ink">
-            <span className="num">{pending.length}</span> awaiting decision
+            <span className="num">{totalHeld}</span> awaiting decision
           </span>
         </div>
       </div>
@@ -523,6 +566,133 @@ export default function ApprovalsPage() {
             );
           })}
         </ul>
+      )}
+
+      {/* Exception review queue (needs_review validation holds) */}
+      {exceptions.length > 0 && (
+        <PaperPanel
+          tone="hold"
+          title="Exception review queue"
+          meta={`${exceptions.length} validation hold${exceptions.length === 1 ? "" : "s"} — waive with written justification or reject/void`}
+          padded={false}
+        >
+          <ul className="divide-y divide-rule-paper">
+            {exceptions.map((ex) => {
+              const reasonVal = exNotes[ex.invoice_id] ?? "";
+              const busy = acting === ex.invoice_id;
+              return (
+                <li key={ex.invoice_id} className="space-y-3 px-4 py-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/invoices/${ex.invoice_id}`}
+                          className="font-display text-[19px] text-ink underline decoration-rule-paper underline-offset-4 hover:decoration-structure"
+                        >
+                          {ex.vendor_name || "Unread document"}
+                        </Link>
+                        <StatusToken status="needs_review" />
+                        <span className="num text-[11.5px] text-ink-2">
+                          {ex.invoice_number || shortRef(ex.invoice_id)}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        {ex.failed_rules.map((r) => (
+                          <span
+                            key={r}
+                            className="num rounded-[2px] border border-hold/40 bg-hold-wash px-1.5 py-[1px] text-[11px] text-hold"
+                          >
+                            {r}
+                          </span>
+                        ))}
+                        <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-2">
+                          · {ex.requires_admin_to_waive ? "Admin to waive" : "Manager+ to waive"} → post-waive: {ex.spend_role_after_waive}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-display text-[22px] leading-none tabular-nums text-ink">
+                        {fmtMoney(ex.amount, ex.currency)}
+                      </p>
+                      <p className="num mt-1 text-[11px] text-ink-2">
+                        {fmtStamp(ex.created_at)}
+                      </p>
+                    </div>
+                  </div>
+
+                  {ex.triage_summary && (
+                    <div className="rounded-[2px] border border-caution/40 bg-caution-wash px-3 py-2">
+                      <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-caution">
+                        AI triage brief
+                        {ex.triage_recommended_action
+                          ? ` · ${ex.triage_recommended_action.replace(/_/g, " ")}`
+                          : ""}
+                      </p>
+                      <p className="mt-1 text-[13px] leading-[1.45] text-ink">
+                        {ex.triage_summary}
+                      </p>
+                    </div>
+                  )}
+
+                  {ex.blocked_reason && (
+                    <p className="font-mono text-[11.5px] text-ink-2">
+                      {ex.blocked_reason}
+                    </p>
+                  )}
+
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <label
+                      htmlFor={`ex-note-${ex.invoice_id}`}
+                      className="sr-only"
+                    >
+                      Justification for {ex.invoice_number || ex.invoice_id}
+                    </label>
+                    <input
+                      id={`ex-note-${ex.invoice_id}`}
+                      type="text"
+                      value={reasonVal}
+                      disabled={busy || !ex.can_current_user_reject}
+                      onChange={(e) =>
+                        setExNotes((prev) => ({
+                          ...prev,
+                          [ex.invoice_id]: e.target.value,
+                        }))
+                      }
+                      placeholder="Written justification (min 10 chars to waive)…"
+                      className="min-h-[34px] flex-1 rounded-[2px] border border-rule bg-paper px-3 py-1.5 text-[13px] text-ink placeholder:text-ink-2 disabled:opacity-50"
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={
+                          busy ||
+                          !ex.can_current_user_waive ||
+                          reasonVal.trim().length < 10
+                        }
+                        onClick={() =>
+                          void resolveException(ex.invoice_id, "waive")
+                        }
+                        className="min-h-[34px] rounded-[3px] bg-structure px-3.5 py-1.5 font-ui text-[12.5px] font-medium text-structure-ink hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        {busy ? "Working…" : "Waive exception"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy || !ex.can_current_user_reject}
+                        onClick={() =>
+                          void resolveException(ex.invoice_id, "reject")
+                        }
+                        className="min-h-[34px] rounded-[3px] border border-hold bg-paper px-3.5 py-1.5 font-ui text-[12.5px] font-medium text-hold hover:bg-hold-wash disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        Reject / Void
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </PaperPanel>
       )}
 
       {/* Resolved approvals ledger (52px row height) */}

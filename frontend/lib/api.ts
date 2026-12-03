@@ -227,12 +227,111 @@ export interface AgentEvent {
   reasoning?: string;
   confidence?: number;
   rule_fired?: string;
+  recommended_action?: string;
+  duration_ms?: number;
   invoice_status?: string;
   document_type?: string;
   vendor_name?: string;
   amount?: number;
   valid?: boolean;
   issues?: Array<{ check: string; severity: string; reason: string }>;
+}
+
+export interface ExceptionItem {
+  invoice_id: string;
+  invoice_number: string;
+  vendor_name: string;
+  amount: number;
+  currency: string;
+  po_number: string | null;
+  created_at: string;
+  failed_rules: string[];
+  requires_admin_to_waive: boolean;
+  spend_role_after_waive: string;
+  triage_summary: string | null;
+  triage_recommended_action: string | null;
+  can_current_user_waive: boolean;
+  can_current_user_reject: boolean;
+  blocked_reason: string | null;
+}
+
+export interface ExceptionResolveResult {
+  invoice_id: string;
+  decision: string;
+  invoice_status: string;
+  approval_request_id: string | null;
+  required_role: string | null;
+  signed_count: number | null;
+  required_signatures: number | null;
+  message: string;
+}
+
+export interface PurchaseOrderLine {
+  id: string;
+  description: string;
+  quantity: number;
+  unit_price: number;
+  total: number;
+}
+
+export interface PurchaseOrderItem {
+  id: string;
+  po_number: string;
+  vendor_name: string;
+  total_amount: number;
+  status: string;
+  created_at: string | null;
+  linked_invoice_count: number;
+  settled_billed_amount: number;
+  line_items: PurchaseOrderLine[];
+}
+
+export interface PurchaseOrderInvoiceRef {
+  id: string;
+  invoice_number: string;
+  vendor_name: string;
+  amount: number;
+  currency: string;
+  status: string;
+  created_at: string | null;
+}
+
+export interface PurchaseOrderDetail extends PurchaseOrderItem {
+  invoices: PurchaseOrderInvoiceRef[];
+}
+
+export interface ControlApprovalRule {
+  id: string;
+  name: string;
+  rule_token: string;
+  min_amount: number;
+  max_amount: number | null;
+  approver_role: string;
+  required_signatures: number;
+  priority: number;
+}
+
+export interface ValidationControlSpec {
+  order: number;
+  check: string;
+  title: string;
+  pass_rule: string | null;
+  fail_rule: string;
+  severity: string;
+  tolerance: string;
+}
+
+export interface ControlRulesResponse {
+  approval_rules: ControlApprovalRule[];
+  validation_controls: ValidationControlSpec[];
+  tolerances: {
+    po_price_tolerance_pct: number;
+    self_consistency_rel_pct: number;
+    self_consistency_floor_usd: number;
+    tax_tolerance_usd: number;
+    vendor_spike_multiplier: number;
+    vision_escalation_confidence: number;
+  };
 }
 
 export class ApiError extends Error {
@@ -315,6 +414,26 @@ export const api = {
   getInvoice: (id: string) => request<InvoiceDetail>(`/api/invoices/${id}`),
   getAudit: (id: string) => request<AuditEntry[]>(`/api/invoices/${id}/audit`),
   listApprovals: () => request<ApprovalRequest[]>("/api/approvals/"),
+  listExceptions: () => request<ExceptionItem[]>("/api/approvals/exceptions"),
+  resolveException: (
+    invoiceId: string,
+    decision: "waive" | "reject",
+    reason?: string,
+  ) =>
+    request<ExceptionResolveResult>(
+      `/api/invoices/${invoiceId}/resolve-exception`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ decision, reason }),
+      },
+    ),
+  purchaseOrders: () => request<PurchaseOrderItem[]>("/api/purchase-orders/"),
+  getPurchaseOrder: (poNumber: string) =>
+    request<PurchaseOrderDetail>(
+      `/api/purchase-orders/${encodeURIComponent(poNumber)}`,
+    ),
+  controlRules: () => request<ControlRulesResponse>("/api/controls/rules"),
   decide: (id: string, decision: "approve" | "reject", comment?: string) =>
     request<{
       approval_status: string;
@@ -355,6 +474,19 @@ export const api = {
       blob.type ||
       "application/octet-stream";
     return { url: URL.createObjectURL(blob), type };
+  },
+  fetchDocumentPreview: async (
+    id: string,
+    page = 0,
+  ): Promise<{ url: string; totalPages: number }> => {
+    const res = await fetchResponse(
+      `/api/invoices/${id}/document/preview?page=${page}`,
+    );
+    const blob = await res.blob();
+    const rawCount = Number(res.headers.get("X-Page-Count") ?? "1");
+    const totalPages =
+      Number.isFinite(rawCount) && rawCount >= 1 ? rawCount : 1;
+    return { url: URL.createObjectURL(blob), totalPages };
   },
   streamUrl: (id: string) => `${API_URL}/api/invoices/${id}/stream`,
   exportUrl: (id: string, format: "json" | "pdf") =>
